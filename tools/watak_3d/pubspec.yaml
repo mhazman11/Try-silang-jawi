@@ -1,0 +1,6 @@
+name: watak_server
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  image: ^4.2.0

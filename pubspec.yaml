@@ -1,0 +1,12 @@
+name: silangjawi_latar
+description: Latar pengembaraan & peta harta karun untuk SilangJawi.
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

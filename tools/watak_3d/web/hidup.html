@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Hidupkan Watak</title>
+<style>html,body{margin:0;background:#cfe8b8}canvas{display:block;margin:0 auto}</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+// Gambar asal 1024 x 1536 (latar telus). Kanvas output 400 x 600 dengan ruang tepi.
+const IW = 1024, IH = 1536, PAD = 28;
+const VW = IW + PAD * 2, VH = (VW * 3) / 2;           // 1080 x 1620
+const OW = 400, OH = 600;
+const DUR = 2.4, FPS = 15, N = Math.round(DUR * FPS);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(OW, OH); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+// Koordinat dunia = piksel gambar, y ke bawah
+const cx = IW / 2, cy = IH - VH / 2 + 40;
+const cam = new THREE.OrthographicCamera(cx - VW / 2, cx + VW / 2, -(cy - VH / 2), -(cy + VH / 2), -10, 10);
+
+const tex = await new THREE.TextureLoader().loadAsync('/ref.webp');
+tex.colorSpace = THREE.SRGBColorSpace;
+tex.anisotropy = 8;
+tex.minFilter = THREE.LinearMipmapLinearFilter;
+const SX = 80, SY = 120;
+const geo = new THREE.PlaneGeometry(IW, IH, SX, SY);
+const pos = geo.attributes.position;
+const base = [];
+for (let i = 0; i < pos.count; i++) base.push([pos.getX(i) + IW / 2, IH / 2 - pos.getY(i)]); // ke piksel
+const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }));
+scene.add(mesh);
+
+const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+const rot = (x, y, ox, oy, ang) => { const c = Math.cos(ang), s = Math.sin(ang); const dx = x - ox, dy = y - oy; return [ox + dx * c - dy * s, oy + dx * s + dy * c]; };
+
+function deform(x0, y0, t) {
+  const a = (t / DUR) * Math.PI * 2;
+  let x = x0, y = y0;
+  // 1. Kepala & topi condong perlahan di sekitar leher
+  const wh = ss(500, 410, y0);
+  if (wh > 0) { const r = rot(x, y, 520, 470, 0.03 * Math.sin(a) * wh); x = r[0]; y = r[1]; }
+  // 2. Tangan menghulur melambai (bahu, kemudian pergelangan)
+  const band = ss(330, 390, y0) * ss(690, 610, y0);
+  const wa = ss(660, 760, x0) * band;
+  if (wa > 0) { const r = rot(x, y, 700, 560, -0.07 * Math.sin(2 * a) * wa); x = r[0]; y = r[1]; }
+  const wf = ss(820, 880, x0) * band;
+  if (wf > 0) { const r = rot(x, y, 850, 510, -0.14 * Math.sin(2 * a + 0.7) * wf); x = r[0]; y = r[1]; }
+  // 3. Skarf berkibar (gelombang bergerak ke hujung)
+  const ws = ss(400, 300, x0) * ss(410, 450, y0) * ss(640, 580, y0);
+  if (ws > 0) {
+    const amp = Math.max(0, (390 - x0) / 350) * 16;
+    y += Math.sin(2 * a - x0 / 70) * amp * ws;
+    x += Math.cos(2 * a - x0 / 70) * amp * 0.35 * ws;
+  }
+  // 4. Bernafas (regang sedikit dari kaki)
+  y = 1460 + (y - 1460) * (1 + 0.007 * Math.sin(2 * a));
+  // 5. Badan bergoyang, kaki kekal di tanah
+  const wb = Math.max(0, (1460 - y0) / 1400);
+  const r = rot(x, y, 520, 1460, 0.016 * Math.sin(a) * wb); x = r[0]; y = r[1];
+  return [x, y];
+}
+
+function setTime(t) {
+  for (let i = 0; i < pos.count; i++) {
+    const [x, y] = deform(base[i][0], base[i][1], t);
+    pos.setXY(i, x - IW / 2, IH / 2 - y);
+  }
+  pos.needsUpdate = true;
+}
+// Tetapkan kamera dalam koordinat three (y ke atas) – mesh berpusat di asalan
+cam.left = -VW / 2; cam.right = VW / 2;
+const offY = (IH / 2) - cy;                 // pusat pandangan relatif pusat mesh
+cam.top = offY + VH / 2; cam.bottom = offY - VH / 2;
+cam.updateProjectionMatrix();
+const fixCam = () => { cam.top = offY + VH / 2; cam.bottom = offY - VH / 2; cam.updateProjectionMatrix(); };
+
+let live = true; const t0 = performance.now();
+renderer.setAnimationLoop(() => {
+  if (!live) return;
+  setTime(((performance.now() - t0) / 1000) % DUR); fixCam(); renderer.render(scene, cam);
+});
+
+window.rakam = async () => {
+  live = false;
+  for (let i = 0; i < N; i++) {
+    setTime(i / FPS); fixCam(); renderer.render(scene, cam);
+    const b = await new Promise(r => renderer.domElement.toBlob(r, 'image/webp', 0.9));
+    await fetch('/wframe?i=' + i, { method: 'POST', body: b });
+  }
+  live = true;
+  const r = await fetch('/wsiap?n=' + N + '&ms=' + Math.round(1000 / FPS) + '&w=' + OW + '&h=' + OH, { method: 'POST' });
+  return r.text();
+};
+document.title = 'siap';
+</script>
+</body>
+</html>

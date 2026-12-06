@@ -1,0 +1,15 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Alat jana animasi watak
+tools/watak_3d/.dart_tool/
+tools/watak_3d/pubspec.lock
+tools/watak_3d/out/
