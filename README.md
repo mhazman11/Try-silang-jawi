@@ -33,6 +33,9 @@ Kapten Lanun** → **Destinasi Akhir** (Peti Harta Ilmu).
 - Petunjuk huruf: −5 ★ (boleh dimatikan dalam Tetapan).
 - Lawan bos: setiap ejaan betul → serangan kilat ke atas lanun; salah → lanun menyerang balas.
   Tenaga lanun habis → lanun terbaring, budak bersorak.
+- Bunyi: lagu tema berulang sepanjang permainan; suara "Alhamdulillah" untuk jawapan betul dan
+  "Astaghfirullah" untuk jawapan salah (`lib/bunyi.dart`, fail di `assets/audio/`). Di pelayar web,
+  lagu tema bermula selepas murid menekan butang pertama.
 - Tetapan: muzik, kesan bunyi, petunjuk, saiz huruf Jawi, **mod guru** (buka semua peringkat),
   set semula kemajuan.
 
@@ -51,7 +54,9 @@ Kapten Lanun** → **Destinasi Akhir** (Peti Harta Ilmu).
 | `lib/widgets/latar_pengembaraan.dart` | Latar pengembaraan setiap skrin |
 | `lib/widgets/watak_pengembara.dart` | Budak pengembara beranimasi (WebP) |
 | `lib/skrin/` | `home`, `profil`, `bab`, `peta`, `permainan`, `halangan`, `lawan_bos`, `destinasi`, `tetapan` |
+| `lib/bunyi.dart` | Lagu tema dan suara Alhamdulillah / Astaghfirullah (pakej `audioplayers`) |
 | `assets/images/` | Latar, peta, watak budak, budak bersorak, Kapten Lanun |
+| `assets/audio/` | `lagu_tema.mp3`, `alhamdulillah.mp3`, `astaghfirullah.mp3` (dijana dengan ElevenLabs) |
 | `tools/watak_3d/` | Alat jana semula animasi watak (`dart run bin/server.dart`) |
 
 ## Tambah atau ubah perkataan
@@ -61,6 +66,5 @@ automatik; `flutter test` menyemak setiap peringkat masih muat dalam grid 9 × 8
 
 ## Belum ada
 
-- Muzik dan kesan bunyi (suis Tetapan sudah disediakan).
 - Kemajuan disimpan dalam memori sahaja (hilang bila app ditutup).
 - Kandungan Pelajaran 2–7.

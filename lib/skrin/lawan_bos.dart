@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/kandungan.dart';
 import '../data/silang.dart';
+import '../bunyi.dart';
 import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/grid_silang.dart';
@@ -117,6 +118,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
     final hasil = _logik.semak();
     if (hasil.betul) {
       kem.tambahBintang(10);
+      Bunyi.betul();
       setState(() {
         _sibuk = true;
         _mesej = 'Serangan Kilat! ${p.kata[k].jawi} (${p.kata[k].rumi}) betul!';
@@ -144,6 +146,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
         _sibuk = true;
         _salah = hasil.salah;
         _nyawa--;
+        Bunyi.salah();
         _mesej = 'Ejaan belum tepat — Kapten Lanun menyerang balas!';
       });
       await _balas.forward(from: 0);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../bunyi.dart';
 import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/ui.dart';
@@ -79,7 +80,10 @@ class SkrinHome extends StatelessWidget {
                       radius: 20,
                       bayang: 6,
                       warna: Colors.white,
-                      onTap: () => pergi(context, const SkrinProfil()),
+                      onTap: () {
+                        Bunyi.segerak();
+                        pergi(context, const SkrinProfil());
+                      },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -97,7 +101,10 @@ class SkrinHome extends StatelessWidget {
                       radius: 20,
                       bayang: 6,
                       warna: W.kuning,
-                      onTap: () => pergi(context, const SkrinBab()),
+                      onTap: () {
+                        Bunyi.segerak();
+                        pergi(context, const SkrinBab());
+                      },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

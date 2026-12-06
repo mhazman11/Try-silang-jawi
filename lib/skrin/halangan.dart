@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../bunyi.dart';
 import '../data/kandungan.dart';
 import '../tema.dart';
 import '../widgets/ui.dart';
@@ -20,7 +21,10 @@ class _SkrinHalanganState extends State<SkrinHalangan> with SingleTickerProvider
   late final AnimationController _masa =
       AnimationController(vsync: this, duration: Duration(seconds: widget.saat))
         ..addStatusListener((s) {
-          if (s == AnimationStatus.completed && _jawapan == null) setState(() => _jawapan = -1);
+          if (s == AnimationStatus.completed && _jawapan == null) {
+            Bunyi.salah();
+            setState(() => _jawapan = -1);
+          }
         })
         ..forward();
   int? _jawapan;
@@ -37,6 +41,11 @@ class _SkrinHalanganState extends State<SkrinHalangan> with SingleTickerProvider
   void _pilih(int i) {
     if (_jawapan != null) return;
     _masa.stop();
+    if (i == widget.soalan.betul) {
+      Bunyi.betul();
+    } else {
+      Bunyi.salah();
+    }
     setState(() => _jawapan = i);
   }
 

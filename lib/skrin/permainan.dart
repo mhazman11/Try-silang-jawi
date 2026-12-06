@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/kandungan.dart';
 import '../data/silang.dart';
+import '../bunyi.dart';
 import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/grid_silang.dart';
@@ -97,10 +98,12 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
         KemajuanScope.baca(context).tambahBintang(10);
         _bintangDapat += 10;
         _pop = _Pop.betul;
+        Bunyi.betul();
       } else {
         _salah = hasil.salah;
         _nyawa--;
         _pop = _nyawa <= 0 ? _Pop.kalah : _Pop.salah;
+        Bunyi.salah();
       }
     });
   }

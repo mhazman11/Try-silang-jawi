@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silangjawi/bunyi.dart';
 import 'package:silangjawi/data/kandungan.dart';
 import 'package:silangjawi/data/silang.dart';
 import 'package:silangjawi/keadaan.dart';
@@ -42,7 +43,10 @@ class _Cermin {
 }
 
 void main() {
-  setUp(() => Fon.google = false);
+  setUp(() {
+    Fon.google = false;
+    Bunyi.dayakan = false;
+  });
 
   testWidgets('Mula Main membuka Pilih Bab, kemudian Peta', (t) async {
     _saizSkrin(t);
