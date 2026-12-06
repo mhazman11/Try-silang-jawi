@@ -42,7 +42,7 @@ Future<void> main() async {
   final out = Directory('$base/out')..createSync(recursive: true);
   final frames = Directory('$base/out/frames')..createSync(recursive: true);
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 8765);
-  print('Pelayan di http://localhost:8765');
+  stdout.writeln('Pelayan di http://localhost:8765');
   await for (final req in server) {
     try {
       final p = req.uri.path;
@@ -52,7 +52,7 @@ Future<void> main() async {
       } else if (req.method == 'GET' && (p == '/hidup.html' || p == '/ref.webp')) {
         req.response.headers.contentType =
             p.endsWith('.html') ? ContentType.html : ContentType('image', 'webp');
-        req.response.add(File('$base/web${p}').readAsBytesSync());
+        req.response.add(File('$base/web$p').readAsBytesSync());
       } else if (req.method == 'POST' && p == '/wframe') {
         final i = int.parse(req.uri.queryParameters['i']!);
         final bytes = await req.fold<List<int>>([], (a, b) => a..addAll(b));

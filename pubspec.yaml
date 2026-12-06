@@ -1,12 +1,17 @@
-name: silangjawi_latar
-description: Latar pengembaraan & peta harta karun untuk SilangJawi.
+name: silangjawi
+description: SilangJawi â€“ permainan interaktif silang kata Jawi Tahun 3.
 publish_to: none
 environment:
-  sdk: ">=3.0.0 <4.0.0"
+  sdk: ">=3.6.0 <4.0.0"
 dependencies:
   flutter:
     sdk: flutter
+  google_fonts: ^9.0.0
 flutter:
   uses-material-design: true
   assets:
     - assets/images/
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

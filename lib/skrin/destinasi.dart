@@ -1,0 +1,134 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../keadaan.dart';
+import '../tema.dart';
+import '../widgets/ui.dart';
+import 'home.dart';
+import 'peta.dart';
+
+/// Destinasi akhir: Peti Harta Ilmu dibuka.
+class SkrinDestinasi extends StatefulWidget {
+  const SkrinDestinasi({super.key});
+
+  @override
+  State<SkrinDestinasi> createState() => _SkrinDestinasiState();
+}
+
+class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = KemajuanScope.of(context);
+    return Pentas(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedBuilder(animation: _a, builder: (context, _) => CustomPaint(painter: _Konfeti(_a.value))),
+          ),
+          Positioned(left: 40, bottom: 20, child: Image.asset('assets/images/budak_sorak.png', height: 300)),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 180),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('دستيناسي اخير', textDirection: TextDirection.rtl, style: Fon.jawi(26, c: W.oren, skala: false)),
+                  Text('Harta Ilmu Ditemui!',
+                      style: Fon.rumi(48, w: FontWeight.w800, h: 1.05)
+                          .copyWith(shadows: const [Shadow(color: Colors.white, offset: Offset(0, 3))])),
+                  const SizedBox(height: 6),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.4, end: 1),
+                    duration: const Duration(milliseconds: 900),
+                    curve: Curves.elasticOut,
+                    builder: (context, s, c) => Transform.scale(scale: s, child: c),
+                    child: const PetiHarta(saiz: 150, terbuka: true),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+                    decoration: kotak(warna: W.krim, radius: 18, sempadan: 3, bayang: 4),
+                    child: Column(
+                      children: [
+                        Text('Tahniah${k.logMasuk ? ', ${k.nama}' : ''}!', style: Fon.rumi(24, w: FontWeight.w800)),
+                        Text('Kamu telah menguasai Pelajaran 1: Perkataan Imbuhan.', style: Fon.rumi(16, w: FontWeight.w600)),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.star_rounded, color: W.emas, size: 28),
+                            Text(' ${k.bintang} bintang dikumpul', style: Fon.rumi(18)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Timbul(
+                        height: 52,
+                        radius: 16,
+                        onTap: () => Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (_) => const SkrinPeta()),
+                          (r) => r.isFirst,
+                        ),
+                        child: Text('Lihat Peta', style: Fon.rumi(19)),
+                      ),
+                      const SizedBox(width: 12),
+                      Timbul(
+                        height: 52,
+                        radius: 16,
+                        warna: W.kuning,
+                        onTap: () => Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (_) => const SkrinHome()),
+                          (r) => false,
+                        ),
+                        child: Text('Laman Utama', style: Fon.rumi(20, w: FontWeight.w800)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Konfeti extends CustomPainter {
+  _Konfeti(this.t);
+  final double t;
+
+  static const _warna = [W.kuning, W.oren, W.hijau, W.ungu, W.merahHati, W.emas];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Random(7);
+    for (var i = 0; i < 60; i++) {
+      final x = r.nextDouble() * size.width;
+      final laju = 0.6 + r.nextDouble() * 0.8;
+      final y = ((r.nextDouble() + t * laju) % 1.0) * (size.height + 20) - 10;
+      final sudut = (t * laju * 2 * pi * 3) + i;
+      canvas.save();
+      canvas.translate(x + sin(sudut) * 8, y);
+      canvas.rotate(sudut);
+      canvas.drawRect(const Rect.fromLTWH(-4, -2.5, 8, 5), Paint()..color = _warna[i % _warna.length]);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Konfeti old) => old.t != t;
+}
