@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../data/bab3.dart';
 import '../data/kandungan.dart';
 import '../tema.dart';
 import '../widgets/ui.dart';
 import 'peta.dart';
+import 'peta_bab3.dart';
 
-/// Nota Ringkas Bab 1 (pop-up selepas murid memilih bab).
+/// Nota Ringkas Bab 1 atau Bab 3 (pop-up selepas murid memilih bab).
 /// Sebelum / Seterusnya di bawah, Langkau di kanan atas.
 class SkrinNota extends StatefulWidget {
-  const SkrinNota({super.key, this.dariPeta = false});
+  const SkrinNota({super.key, this.dariPeta = false, this.bab = 1});
+
+  /// 1 = Perkataan Berimbuhan, 3 = Kata Serapan.
+  final int bab;
 
   /// Dibuka dari butang Nota di peta: Langkau / Mula Main hanya menutup nota.
   final bool dariPeta;
@@ -24,17 +29,20 @@ class _SkrinNotaState extends State<SkrinNota> {
     if (widget.dariPeta) {
       Navigator.of(context).maybePop();
     } else {
-      pergi(context, const SkrinPeta(), ganti: true);
+      pergi(context, widget.bab == 3 ? const SkrinPetaBab3() : const SkrinPeta(), ganti: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final n = notaBab1[_i];
-    final akhir = _i == notaBab1.length - 1;
+    final bab3 = widget.bab == 3;
+    final senarai = bab3 ? notaBab3 : notaBab1;
+    final warna = bab3 ? warnaBab3 : W.oren;
+    final n = senarai[_i];
+    final akhir = _i == senarai.length - 1;
     return Pentas(
       redup: true,
-      latar: 'assets/images/peta_harta_karun.jpg',
+      latar: bab3 ? gambarPetaBab3 : 'assets/images/peta_harta_karun.jpg',
       child: Center(
         child: Container(
           width: 800,
@@ -47,9 +55,9 @@ class _SkrinNotaState extends State<SkrinNota> {
               // Kepala: tajuk, nombor halaman, Langkau.
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 10, 14, 10),
-                decoration: const BoxDecoration(
-                  color: W.oren,
-                  border: Border(bottom: BorderSide(color: W.dakwat, width: 3)),
+                decoration: BoxDecoration(
+                  color: warna,
+                  border: const Border(bottom: BorderSide(color: W.dakwat, width: 3)),
                 ),
                 child: Row(
                   children: [
@@ -59,13 +67,13 @@ class _SkrinNotaState extends State<SkrinNota> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('NOTA RINGKAS · BAB 1 PERKATAAN BERIMBUHAN',
-                              style: Fon.rumi(12, w: FontWeight.w800, c: const Color(0xFFFFD9A0), h: 1.1)),
+                          Text(bab3 ? 'NOTA RINGKAS · BAB 3 KATA SERAPAN INGGERIS & ARAB' : 'NOTA RINGKAS · BAB 1 PERKATAAN BERIMBUHAN',
+                              style: Fon.rumi(12, w: FontWeight.w800, c: bab3 ? const Color(0xFFA5F3FC) : const Color(0xFFFFD9A0), h: 1.1)),
                           Text(n.tajuk, style: Fon.rumi(24, w: FontWeight.w800, c: Colors.white, h: 1.15)),
                         ],
                       ),
                     ),
-                    Text('${_i + 1} / ${notaBab1.length}', style: Fon.rumi(15, c: Colors.white)),
+                    Text('${_i + 1} / ${senarai.length}', style: Fon.rumi(15, c: Colors.white)),
                     const SizedBox(width: 12),
                     Timbul(
                       key: const ValueKey('butang_langkau'),
@@ -99,14 +107,14 @@ class _SkrinNotaState extends State<SkrinNota> {
                         decoration: BoxDecoration(
                           color: W.kuningPucat,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: W.oren, width: 3),
+                          border: Border.all(color: warna, width: 3),
                         ),
                         child: Row(
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8),
-                              decoration: kotak(radius: 8, sempadan: 2, garis: W.oren),
-                              child: Text('FORMULA', style: Fon.rumi(12, w: FontWeight.w800, c: W.oren)),
+                              decoration: kotak(radius: 8, sempadan: 2, garis: warna),
+                              child: Text('FORMULA', style: Fon.rumi(12, w: FontWeight.w800, c: warna)),
                             ),
                             const SizedBox(width: 12),
                             Expanded(child: Text(n.formula, style: Fon.rumi(18, w: FontWeight.w800, h: 1.4))),
@@ -117,7 +125,7 @@ class _SkrinNotaState extends State<SkrinNota> {
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            Text('Huruf awal kata dasar:', style: Fon.rumi(14, c: W.kelabu)),
+                            Text(bab3 ? 'Huruf penting:' : 'Huruf awal kata dasar:', style: Fon.rumi(14, c: W.kelabu)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Directionality(
@@ -194,7 +202,7 @@ class _SkrinNotaState extends State<SkrinNota> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          for (var k = 0; k < notaBab1.length; k++)
+                          for (var k = 0; k < senarai.length; k++)
                             GestureDetector(
                               onTap: () => setState(() => _i = k),
                               child: AnimatedContainer(
@@ -203,7 +211,7 @@ class _SkrinNotaState extends State<SkrinNota> {
                                 width: k == _i ? 28 : 13,
                                 height: 13,
                                 decoration: BoxDecoration(
-                                  color: k == _i ? W.oren : (k < _i ? W.kuning : Colors.white),
+                                  color: k == _i ? warna : (k < _i ? W.kuning : Colors.white),
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(color: W.dakwat, width: 2),
                                 ),

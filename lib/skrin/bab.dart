@@ -12,18 +12,22 @@ class SkrinBab extends StatelessWidget {
 
   static const _warna = [W.oren, W.ungu, W.hijau];
 
-  /// Bab 1 sentiasa dibuka; bab seterusnya dibuka selepas bos bab sebelumnya tewas.
-  static bool dibuka(Kemajuan k, int i) => i == 0 || k.modGuru || (i == 1 && k.selesai >= peringkatBos);
+  /// Bab 1 sentiasa dibuka. Bab 2 & 3 dibuka selepas bos Bab 1 tewas
+  /// (Bab 3 tidak menunggu Bab 2 kerana Bab 2 belum siap).
+  static bool dibuka(Kemajuan k, int i) => i == 0 || k.modGuru || k.selesai >= peringkatBos;
+
+  /// Nombor bab dalam buku bagi kad ke-[i].
+  static int nomborBab(int i) => i + 1;
 
   void _pilih(BuildContext context, Kemajuan k, int i) {
     final b = senaraiBab[i];
     if (dibuka(k, i) && b.ada) {
-      pergi(context, const SkrinNota());
+      pergi(context, SkrinNota(bab: nomborBab(i)));
       return;
     }
     final pesan = dibuka(k, i)
         ? 'Kandungan Bab ${i + 1} sedang disediakan.'
-        : 'Tamatkan Bab $i dahulu untuk membuka Bab ${i + 1}.';
+        : 'Tamatkan Bab 1 dahulu untuk membuka Bab ${i + 1}.';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(pesan, style: Fon.rumi(16, c: Colors.white))));
@@ -82,7 +86,7 @@ class SkrinBab extends StatelessWidget {
     final buka = dibuka(k, i);
     final kepala = _warna[i];
     final jumlah = b.ada ? peringkatBos : 12;
-    final siap = b.ada ? k.selesai.clamp(0, peringkatBos) : 0;
+    final siap = !b.ada ? 0 : (i == 2 ? k.selesaiBab3 : k.selesai).clamp(0, peringkatBos);
     return Semantics(
       button: true,
       label: 'Bab ${i + 1}: ${b.tajuk}${buka ? '' : ', berkunci'}',
@@ -186,7 +190,7 @@ class SkrinBab extends StatelessWidget {
                           children: [
                             Icon(buka ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 22, color: W.dakwat),
                             const SizedBox(width: 4),
-                            Text(buka ? (b.ada ? 'Main · baca nota' : 'Akan datang') : 'Tamatkan Bab $i dahulu',
+                            Text(buka ? (b.ada ? 'Main · baca nota' : 'Akan datang') : 'Tamatkan Bab 1 dahulu',
                                 style: Fon.rumi(17, w: FontWeight.w800)),
                           ],
                         ),

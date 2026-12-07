@@ -17,8 +17,9 @@ const senaraiBab = <Bab>[
       ada: true),
   Bab('Diftong & Vokal Berganding', 'ديفتوڠ دان ووکل برݢنديڠ',
       'Baca perkataan dan ayat diftong (ai, au, oi) serta dua vokal berganding.', ['ڤولاو', 'سوڠاي', 'دوا']),
-  Bab('Kata Ulang (Kata Ganda)', 'کات اولڠ (کات ݢندا)',
-      'Kata ganda penuh dan berimbuhan, ditulis dengan angka dua (٢).', ['بودق٢', 'راما٢', 'کورا٢']),
+  Bab('Kata Serapan Inggeris & Arab', 'کات سراڤن ايڠݢريس دان عرب',
+      'Perkataan pinjaman bahasa Inggeris dan Arab. Belayar ke 3 pulau dan lawan Raksasa Gurita.', ['تيکيت', 'کومڤوتر', 'دعاء'],
+      ada: true),
 ];
 
 /// Satu perkataan dalam silang kata.
@@ -34,13 +35,22 @@ class Perkataan {
 }
 
 class Peringkat {
-  const Peringkat(this.no, this.tahap, this.fokus, this.kata);
+  const Peringkat(this.no, this.tahap, this.fokus, this.kata, {this.bab = 1});
 
   final int no, tahap;
+
+  /// Bab 1 (Perkataan Berimbuhan) atau Bab 3 (Kata Serapan).
+  final int bab;
   final String fokus;
   final List<Perkataan> kata;
 
-  String get namaTahap => const ['', 'Padang Ceria', 'Bukit Berangin', 'Puncak Petir', 'Istana Lanun'][tahap];
+  String get namaTahap => bab == 3
+      ? const ['', 'Pulau Menara Jam', 'Pulau Kota Teknologi', 'Pulau Padang Pasir', 'Pelabuhan Ribut'][tahap]
+      : const ['', 'Padang Ceria', 'Bukit Berangin', 'Puncak Petir', 'Istana Lanun'][tahap];
+
+  /// Had grid: perkataan serapan Bab 3 lebih panjang (cth. ايميݢريسين, 10 huruf).
+  int get maxLajur => bab == 3 ? 11 : 9;
+  int get maxBaris => bab == 3 ? 10 : 8;
 }
 
 /// Peringkat terakhir (bos Kapten Lanun).
@@ -300,7 +310,7 @@ const notaBab1 = <Nota>[
 /// Abjad Jawi (susunan papan huruf).
 const abjadJawi = [
   'ا', 'أ', 'ٴ', 'ب', 'ت', 'ث', 'ج', 'چ', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع',
-  'غ', 'ڠ', 'ف', 'ڤ', 'ق', 'ک', 'ݢ', 'ل', 'م', 'ن', 'و', 'ۏ', 'ه', 'ء', 'ي', 'ى', 'ڽ',
+  'غ', 'ڠ', 'ف', 'ڤ', 'ق', 'ک', 'ݢ', 'ل', 'م', 'ن', 'و', 'ۏ', 'ه', 'ة', 'ء', 'ي', 'ى', 'ڽ',
 ];
 
 const _hurufTambahan = ['ا', 'ب', 'ت', 'د', 'ر', 'س', 'ک', 'ل', 'م', 'ن', 'و', 'ه', 'ي', 'ڤ', 'ج', 'چ', 'ݢ', 'ڠ', 'أ', 'ڽ'];

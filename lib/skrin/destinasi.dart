@@ -7,10 +7,13 @@ import '../tema.dart';
 import '../widgets/ui.dart';
 import 'home.dart';
 import 'peta.dart';
+import 'peta_bab3.dart';
 
-/// Destinasi akhir: Peti Harta Ilmu dibuka.
+/// Destinasi akhir: Peti Harta Ilmu (Bab 1) atau Menara Harta (Bab 3) dibuka.
 class SkrinDestinasi extends StatefulWidget {
-  const SkrinDestinasi({super.key});
+  const SkrinDestinasi({super.key, this.bab = 1});
+
+  final int bab;
 
   @override
   State<SkrinDestinasi> createState() => _SkrinDestinasiState();
@@ -28,7 +31,9 @@ class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     final k = KemajuanScope.of(context);
+    final bab3 = widget.bab == 3;
     return Pentas(
+      latar: bab3 ? 'assets/images/bab3_bos_gurita.jpg' : null,
       child: Stack(
         children: [
           Positioned.fill(
@@ -42,7 +47,7 @@ class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProvid
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('دستيناسي اخير', textDirection: TextDirection.rtl, style: Fon.jawi(26, c: W.oren, skala: false)),
-                  Text('Harta Ilmu Ditemui!',
+                  Text(bab3 ? 'Menara Harta Ditemui!' : 'Harta Ilmu Ditemui!',
                       style: Fon.rumi(48, w: FontWeight.w800, h: 1.05)
                           .copyWith(shadows: const [Shadow(color: Colors.white, offset: Offset(0, 3))])),
                   const SizedBox(height: 6),
@@ -60,7 +65,7 @@ class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProvid
                     child: Column(
                       children: [
                         Text('Tahniah${k.logMasuk ? ', ${k.nama}' : ''}!', style: Fon.rumi(24, w: FontWeight.w800)),
-                        Text('Kamu telah menguasai Pelajaran 1: Perkataan Imbuhan.', style: Fon.rumi(16, w: FontWeight.w600)),
+                        Text(bab3 ? 'Kamu telah menguasai Kata Serapan Inggeris & Arab.' : 'Kamu telah menguasai Pelajaran 1: Perkataan Imbuhan.', style: Fon.rumi(16, w: FontWeight.w600)),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -79,7 +84,7 @@ class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProvid
                         height: 52,
                         radius: 16,
                         onTap: () => Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (_) => const SkrinPeta()),
+                          MaterialPageRoute(builder: (_) => bab3 ? const SkrinPetaBab3() : const SkrinPeta()),
                           (r) => r.isFirst,
                         ),
                         child: Text('Lihat Peta', style: Fon.rumi(19)),

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silangjawi/bunyi.dart';
+import 'package:silangjawi/data/bab3.dart';
 import 'package:silangjawi/data/kandungan.dart';
 import 'package:silangjawi/data/silang.dart';
 import 'package:silangjawi/keadaan.dart';
 import 'package:silangjawi/main.dart';
 import 'package:silangjawi/skrin/lawan_bos.dart';
+import 'package:silangjawi/skrin/lawan_gurita.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,7 +30,7 @@ Widget _bungkus(Widget skrin, Kemajuan k) => KemajuanScope(notifier: k, child: M
 /// Cermin keadaan grid supaya ujian tahu petak mana masih kosong
 /// (petak silang yang sudah diisi tidak perlu ditaip semula).
 class _Cermin {
-  _Cermin(Peringkat p) : susunan = susun([for (final k in p.kata) k.huruf])!;
+  _Cermin(Peringkat p) : susunan = susun([for (final k in p.kata) k.huruf], maxLajur: p.maxLajur, maxBaris: p.maxBaris)!;
   final Susunan susunan;
   final Set<Sel> terisi = {};
 
@@ -60,7 +62,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Pilih Bab'), findsOneWidget);
     expect(find.text('Perkataan Berimbuhan'), findsOneWidget);
-    expect(find.text('Kata Ulang (Kata Ganda)'), findsOneWidget);
+    expect(find.text('Kata Serapan Inggeris & Arab'), findsOneWidget);
 
     // Ketik Bab 1 → nota ringkas muncul.
     await t.tap(find.byKey(const ValueKey('bab_0')));
@@ -259,5 +261,122 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Kuiz Petir'), findsNothing);
     expect(find.bySemanticsLabel(RegExp(r'disambar petir')), findsNothing);
+  });
+
+  testWidgets('Bab 3 berkunci sebelum Bab 1 tamat; Mod Guru membuka nota & peta Bab 3', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    await t.pumpWidget(SilangJawiApp(kemajuan: k));
+    await t.tap(find.byKey(const ValueKey('butang_mula_main')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('bab_2')));
+    await t.pump();
+    expect(find.text('Tamatkan Bab 1 dahulu untuk membuka Bab 3.'), findsOneWidget);
+
+    k.ubah(() => k.modGuru = true);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('bab_2')));
+    await t.pumpAndSettle();
+    expect(find.text('Apa itu kata serapan?'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('butang_langkau')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Peta Pulau Kata Serapan'), findsOneWidget);
+    expect(find.text('15 · Bos: Raksasa Gurita'), findsOneWidget);
+    expect(find.byKey(const ValueKey('nod3_14')), findsOneWidget);
+  });
+
+  testWidgets('Bab 3 peringkat 1: lap kabus, eja kata serapan, dapat bintang Bab 3', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    final p = senaraiPeringkatBab3[0];
+    final cermin = _Cermin(p);
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), k));
+    expect(find.text('KABUS!'), findsOneWidget);
+
+    for (var i = 0; i < p.kata.length; i++) {
+      // Lap semua petak berkabus dahulu.
+      for (var n = 0; n < 40 && find.bySemanticsLabel(RegExp(r'^Petak .*ditutup kabus')).evaluate().isNotEmpty; n++) {
+        await t.tap(find.bySemanticsLabel(RegExp(r'^Petak .*ditutup kabus')).first);
+        await t.pump();
+      }
+      await t.tap(find.byKey(ValueKey('petunjuk_$i')));
+      await t.pump();
+      await cermin.taip(t, i, p.kata[i].huruf);
+      await t.tap(find.byKey(const ValueKey('butang_semak')));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Betul! Hebat!'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('butang_teruskan')));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    expect(find.text('Peringkat 1 Selesai!'), findsOneWidget);
+    expect(k.selesaiBab3, 1);
+    expect(k.selesai, 0);
+    expect(k.bintang, 1);
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('Bab 3 Kota Teknologi: kekunci rosak dibaiki selepas 2 ketukan', (t) async {
+    _saizSkrin(t);
+    final p = senaraiPeringkatBab3[4];
+    expect(p.tahap, 2);
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), Kemajuan()));
+    expect(find.text('KEKUNCI ROSAK!'), findsOneWidget);
+    final rosak = find.bySemanticsLabel(RegExp(r'rosak, ketuk 2 kali lagi'));
+    expect(rosak, findsNWidgets(2));
+    final h = t.getSemantics(rosak.first).label.split(' ')[1];
+    for (var i = 0; i < 2; i++) {
+      await t.tap(find.byKey(ValueKey('kekunci_$h')));
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.bySemanticsLabel(RegExp('Huruf $h rosak')), findsNothing);
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('Bab 3 Padang Pasir: 3 huruf tertimbus pasir', (t) async {
+    _saizSkrin(t);
+    final p = senaraiPeringkatBab3[9];
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), Kemajuan()));
+    expect(find.text('RIBUT PASIR!'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'tertimbus pasir, ketuk 2 kali lagi')), findsNWidgets(3));
+  });
+
+  testWidgets('Lawan Raksasa Gurita: salah → dakwat, betul → gurita tewas', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    final p = senaraiPeringkatBab3.last;
+    final cermin = _Cermin(p);
+    await t.pumpWidget(_bungkus(const SkrinLawanGurita(), k));
+
+    // Ejaan salah dahulu: nyawa −1 dan gurita menyembur dakwat ke petak.
+    await t.tap(find.byKey(const ValueKey('cip_0')));
+    await t.pump();
+    for (var i = 0; i < p.kata[0].huruf.length; i++) {
+      await t.tap(find.byKey(const ValueKey('kekunci_ا')));
+      await t.pump();
+    }
+    await t.tap(find.byKey(const ValueKey('butang_serang')));
+    await t.pump(const Duration(milliseconds: 1000));
+    expect(find.bySemanticsLabel('Nyawa 2 daripada 3'), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(r'^Petak .*ditutup dakwat')), findsWidgets);
+
+    for (var i = 0; i < p.kata.length; i++) {
+      for (var n = 0; n < 40 && find.bySemanticsLabel(RegExp(r'^Petak .*ditutup dakwat')).evaluate().isNotEmpty; n++) {
+        await t.tap(find.bySemanticsLabel(RegExp(r'^Petak .*ditutup dakwat')).first);
+        await t.pump();
+      }
+      await t.tap(find.byKey(ValueKey('cip_$i')));
+      await t.pump();
+      await cermin.taip(t, i, p.kata[i].huruf);
+      await t.tap(find.byKey(const ValueKey('butang_serang')));
+      await t.pump(const Duration(milliseconds: 1100));
+      await t.pump(const Duration(milliseconds: 1300));
+    }
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Raksasa Gurita Tewas!'), findsOneWidget);
+    expect(k.selesaiBab3, peringkatBosBab3);
+    expect(k.papanMarkah, hasLength(1));
   });
 }

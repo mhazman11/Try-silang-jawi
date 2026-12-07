@@ -8,10 +8,20 @@ import '../widgets/ui.dart';
 /// Halangan: pilih ejaan Jawi yang betul sebelum masa tamat (15 saat).
 /// Pulangkan `true` jika lulus.
 class SkrinHalangan extends StatefulWidget {
-  const SkrinHalangan({super.key, required this.soalan, this.saat = 15});
+  const SkrinHalangan({
+    super.key,
+    required this.soalan,
+    this.saat = 15,
+    this.tajuk = 'Halangan!',
+    this.cerita = 'Batu besar menghalang jalan. Pilih ejaan yang betul untuk menolaknya!',
+    this.lulus = 'Hebat! Batu berjaya ditolak.',
+  });
 
   final SoalanHalangan soalan;
   final int saat;
+
+  /// Teks cerita halangan (Bab 1: batu besar, Bab 3: lanun kecil).
+  final String tajuk, cerita, lulus;
 
   @override
   State<SkrinHalangan> createState() => _SkrinHalanganState();
@@ -80,8 +90,8 @@ class _SkrinHalanganState extends State<SkrinHalangan> with SingleTickerProvider
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Halangan!', style: Fon.rumi(28, w: FontWeight.w800, h: 1.1)),
-                          Text('Batu besar menghalang jalan. Pilih ejaan yang betul untuk menolaknya!',
+                          Text(widget.tajuk, style: Fon.rumi(28, w: FontWeight.w800, h: 1.1)),
+                          Text(widget.cerita,
                               style: Fon.rumi(14, w: FontWeight.w600)),
                         ],
                       ),
@@ -142,7 +152,7 @@ class _SkrinHalanganState extends State<SkrinHalangan> with SingleTickerProvider
                 if (_jawapan != null) ...[
                   Text(
                     _lulus
-                        ? 'Hebat! Batu berjaya ditolak.'
+                        ? widget.lulus
                         : '${_jawapan == -1 ? 'Masa tamat!' : 'Belum tepat.'} Jawapan betul: ${q.pilihan[q.betul]}',
                     textAlign: TextAlign.center,
                     style: Fon.rumi(18, c: _lulus ? W.hijau : W.merah),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silangjawi/data/bab3.dart';
 import 'package:silangjawi/data/kandungan.dart';
 import 'package:silangjawi/data/silang.dart';
 
@@ -58,5 +59,37 @@ void main() {
         }
       }
     }
+  });
+
+  test('Bab 3: 15 peringkat kata serapan, semua muat dalam grid 11 x 10', () {
+    expect(senaraiPeringkatBab3, hasLength(peringkatBosBab3));
+    for (final p in senaraiPeringkatBab3) {
+      expect(p.bab, 3);
+      final s = susun([for (final k in p.kata) k.huruf], maxLajur: p.maxLajur, maxBaris: p.maxBaris);
+      expect(s, isNotNull, reason: 'Bab 3 peringkat ${p.no} tidak dapat disusun');
+      expect(s!.letak, hasLength(p.kata.length));
+      for (final l in s.letak) {
+        final h = p.kata[l.kata].huruf;
+        for (var i = 0; i < l.panjang; i++) {
+          expect(s.huruf[l.sel[i]], h[i]);
+        }
+      }
+      // Papan kekunci: semua huruf jawapan, muat 3 baris.
+      final papan = papanHuruf(p.kata);
+      expect(papan.length, lessThanOrEqualTo(18), reason: 'Bab 3 peringkat ${p.no}');
+      for (final k in p.kata) {
+        for (final h in k.huruf) {
+          expect(papan, contains(h));
+        }
+      }
+    }
+  });
+
+  test('Bab 3: halangan lanun kecil ada jawapan betul yang unik', () {
+    for (final q in senaraiHalanganBab3) {
+      expect(q.pilihan.toSet(), hasLength(q.pilihan.length));
+      expect(q.betul, inInclusiveRange(0, q.pilihan.length - 1));
+    }
+    expect(notaBab3, hasLength(11));
   });
 }

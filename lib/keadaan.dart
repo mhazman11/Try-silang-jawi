@@ -62,6 +62,10 @@ class Kemajuan extends ChangeNotifier {
   /// Masa terbaik (saat) bagi setiap peringkat yang telah ditamatkan.
   final Map<int, int> masaPeringkat = {};
 
+  /// Bab 3 (Kata Serapan): peringkat tertinggi yang ditamatkan dan masa terbaik.
+  int selesaiBab3 = 0;
+  final Map<int, int> masaBab3 = {};
+
   /// Pemain yang menamatkan permainan, tersusun ikut mata.
   final List<RekodMarkah> papanMarkah = [];
 
@@ -74,15 +78,17 @@ class Kemajuan extends ChangeNotifier {
   bool get logMasuk => nama.trim().isNotEmpty;
 
   /// Satu bintang bagi setiap peringkat yang ditamatkan.
-  int get bintang => masaPeringkat.length;
+  int get bintang => masaPeringkat.length + masaBab3.length;
 
-  int get jumlahSaat => masaPeringkat.values.fold(0, (a, b) => a + b);
+  Iterable<int> get _semuaMasa => masaPeringkat.values.followedBy(masaBab3.values);
 
-  int get mata => masaPeringkat.values.fold(0, (a, s) => a + mataPeringkat(s));
+  int get jumlahSaat => _semuaMasa.fold(0, (a, b) => a + b);
+
+  int get mata => _semuaMasa.fold(0, (a, s) => a + mataPeringkat(s));
 
   String get namaPapan => logMasuk ? nama : 'Pengembara';
 
-  bool dibuka(int peringkat) => modGuru || peringkat <= selesai + 1;
+  bool dibuka(int peringkat, {int bab = 1}) => modGuru || peringkat <= (bab == 3 ? selesaiBab3 : selesai) + 1;
 
   void simpanProfil(String n, int a, String k) {
     nama = n.trim();
@@ -92,13 +98,18 @@ class Kemajuan extends ChangeNotifier {
   }
 
   /// Tamat peringkat [p] dalam [saat]: bintang hanya sekali, masa terbaik disimpan.
-  void tamatPeringkat(int p, int saat) {
-    if (p > selesai) selesai = p;
-    masaPeringkat[p] = min(masaPeringkat[p] ?? saat, saat);
+  void tamatPeringkat(int p, int saat, {int bab = 1}) {
+    if (bab == 3) {
+      if (p > selesaiBab3) selesaiBab3 = p;
+      masaBab3[p] = min(masaBab3[p] ?? saat, saat);
+    } else {
+      if (p > selesai) selesai = p;
+      masaPeringkat[p] = min(masaPeringkat[p] ?? saat, saat);
+    }
     notifyListeners();
   }
 
-  /// Masukkan pemain ke Papan Markah (dipanggil selepas Kapten Lanun tewas).
+  /// Masukkan pemain ke Papan Markah (dipanggil selepas bos bab tewas).
   /// Pemain yang sama (nama + kelas) hanya disimpan dengan mata terbaiknya.
   void rekodPapanMarkah() {
     final baru = RekodMarkah(nama: namaPapan, kelas: kelas, avatar: avatar, bintang: bintang, saat: jumlahSaat, mata: mata);
@@ -155,6 +166,8 @@ class Kemajuan extends ChangeNotifier {
   void setSemula() {
     selesai = 0;
     masaPeringkat.clear();
+    selesaiBab3 = 0;
+    masaBab3.clear();
     notifyListeners();
   }
 }

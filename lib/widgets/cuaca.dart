@@ -9,7 +9,14 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-enum Cuaca { cerah, salji, ribut }
+//
+// Bab 3 (Kata Serapan):
+// Pulau Menara Jam      : kabus pagi berarak.
+// Pulau Kota Teknologi  : garis imbasan & percikan elektrik.
+// Pulau Padang Pasir    : jerebu kuning & pasir bertiup.
+// Bos (Pelabuhan Ribut) : laut ribut (hujan & kilat seperti Tahap 3).
+
+enum Cuaca { cerah, salji, ribut, kabus, elektrik, pasir, laut }
 
 /// Cuaca bagi setiap tahap (4 = Istana Lanun).
 Cuaca cuacaTahap(int tahap) => switch (tahap) {
@@ -18,18 +25,31 @@ Cuaca cuacaTahap(int tahap) => switch (tahap) {
       _ => Cuaca.cerah,
     };
 
+/// Cuaca bagi setiap pulau Bab 3 (4 = Pelabuhan Ribut).
+Cuaca cuacaBab3(int tahap) => switch (tahap) {
+      1 => Cuaca.kabus,
+      2 => Cuaca.elektrik,
+      3 => Cuaca.pasir,
+      _ => Cuaca.laut,
+    };
+
 /// Gambar latar bagi cuaca (null = latar pengembaraan biasa).
 String? latarCuaca(Cuaca c) => switch (c) {
       Cuaca.salji => 'assets/images/latar_salji.jpg',
       Cuaca.ribut => 'assets/images/latar_petir.jpg',
+      // Latar sementara Bab 3 (dipotong daripada peta pulau).
+      Cuaca.kabus => 'assets/images/bab3_menara_jam.jpg',
+      Cuaca.elektrik => 'assets/images/bab3_teknologi.jpg',
+      Cuaca.pasir => 'assets/images/bab3_padang_pasir.jpg',
+      Cuaca.laut => 'assets/images/bab3_bos_gurita.jpg',
       Cuaca.cerah => null,
     };
 
 /// Bunyi suasana berulang bagi cuaca (lihat [Bunyi.suasana]).
 String? bunyiCuaca(Cuaca c) => switch (c) {
-      Cuaca.salji => 'angin',
-      Cuaca.ribut => 'hujan',
-      Cuaca.cerah => null,
+      Cuaca.salji || Cuaca.pasir => 'angin',
+      Cuaca.ribut || Cuaca.laut => 'hujan',
+      Cuaca.cerah || Cuaca.kabus || Cuaca.elektrik => null,
     };
 
 /// Lapisan cuaca yang bergerak. Letak di atas gambar latar, di bawah kandungan.
@@ -74,9 +94,13 @@ class _KesanCuacaState extends State<KesanCuaca> with TickerProviderStateMixin {
           animation: Listenable.merge([_jam, _sambar]),
           builder: (context, _) => CustomPaint(
             size: Size.infinite,
-            painter: widget.cuaca == Cuaca.salji
-                ? _CatSalji(_jam.value * 60)
-                : _CatRibut(_jam.value * 60, _sambar.isAnimating ? _sambar.value : -1),
+            painter: switch (widget.cuaca) {
+              Cuaca.salji => _CatSalji(_jam.value * 60),
+              Cuaca.kabus => _CatKabus(_jam.value * 60),
+              Cuaca.elektrik => _CatElektrik(_jam.value * 60),
+              Cuaca.pasir => _CatPasir(_jam.value * 60),
+              _ => _CatRibut(_jam.value * 60, _sambar.isAnimating ? _sambar.value : -1),
+            },
           ),
         ),
       ),
@@ -193,6 +217,117 @@ class _CatRibut extends CustomPainter {
 
   @override
   bool shouldRepaint(_CatRibut o) => o.t != t || o.sambar != sambar;
+}
+
+/// Pulau Menara Jam: gumpalan kabus putih berarak perlahan dari kiri ke kanan.
+class _CatKabus extends CustomPainter {
+  _CatKabus(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    canvas.drawRect(Offset.zero & s, Paint()..color = const Color(0x1FFFFFFF));
+    final cat = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 40);
+    for (var i = 0; i < 9; i++) {
+      final laju = 10 + _r(i, 1) * 16;
+      final w = s.width * (0.35 + _r(i, 2) * 0.3);
+      final x = (_r(i, 3) * (s.width + w) + t * laju) % (s.width + w) - w;
+      final y = s.height * (0.08 + _r(i, 4) * 0.85);
+      cat.color = Color.fromRGBO(255, 255, 255, 0.28 + _r(i, 5) * 0.22);
+      canvas.drawOval(Rect.fromLTWH(x, y - 40, w, 80 + _r(i, 6) * 50), cat);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CatKabus o) => o.t != t;
+}
+
+/// Pulau Kota Teknologi: garis imbasan skrin dan percikan elektrik biru.
+class _CatElektrik extends CustomPainter {
+  _CatElektrik(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final garis = Paint()..color = const Color(0x140E7490);
+    for (var y = (t * 30) % 6; y < s.height; y += 6) {
+      canvas.drawRect(Rect.fromLTWH(0, y, s.width, 2), garis);
+    }
+    // Jalur imbasan terang turun perlahan.
+    final yj = (t * 90) % (s.height + 120) - 60;
+    canvas.drawRect(
+      Rect.fromLTWH(0, yj, s.width, 60),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x0067E8F9), Color(0x3367E8F9), Color(0x0067E8F9)],
+        ).createShader(Rect.fromLTWH(0, yj, s.width, 60)),
+    );
+    // Percikan di tepi skrin.
+    final p = Paint()
+      ..color = const Color(0xFF67E8F9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 5; i++) {
+      final kitar = 2.6 + i * 0.7;
+      final f = ((t + i * 1.3) % kitar) / kitar;
+      if (f > 0.12) continue;
+      final c = Offset(_r(i, 1) * s.width, _r(i, 2) * s.height);
+      p.color = Color.fromRGBO(103, 232, 249, 1 - f / 0.12);
+      for (var k = 0; k < 5; k++) {
+        final a = k * 1.26 + i;
+        final path = Path()
+          ..moveTo(c.dx, c.dy)
+          ..lineTo(c.dx + cos(a) * 10, c.dy + sin(a) * 10 + 4)
+          ..lineTo(c.dx + cos(a) * 22, c.dy + sin(a) * 22);
+        canvas.drawPath(path, p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CatElektrik o) => o.t != t;
+}
+
+/// Pulau Padang Pasir: jerebu kuning dan butir pasir ditiup angin.
+class _CatPasir extends CustomPainter {
+  _CatPasir(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    canvas.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x1AF4C26B), Color(0x40E0A84E)],
+        ).createShader(Offset.zero & s),
+    );
+    final butir = Paint();
+    for (var i = 0; i < 90; i++) {
+      final laju = 160 + _r(i, 1) * 220;
+      final x = (_r(i, 2) * (s.width + 100) + t * laju) % (s.width + 100) - 50;
+      final y = (_r(i, 3) * s.height + sin(t * 2 + i) * 10) % s.height;
+      butir.color = Color.fromRGBO(196, 140, 60, 0.35 + _r(i, 4) * 0.4);
+      canvas.drawLine(Offset(x, y), Offset(x - 6 - _r(i, 5) * 10, y + 1), butir..strokeWidth = 2);
+    }
+    // Pusaran pasir besar sekali-sekala.
+    final f = (t % 9) / 9;
+    if (f < 0.4) {
+      final a = sin(f / 0.4 * pi);
+      canvas.drawRect(Offset.zero & s, Paint()..color = Color.fromRGBO(224, 168, 78, 0.18 * a));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CatPasir o) => o.t != t;
 }
 
 /// Panah kilat bercabang dari langit ke [sasaran] (koordinat pentas).
