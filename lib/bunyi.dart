@@ -66,6 +66,43 @@ class Bunyi {
     await segerak();
   }
 
+  // ---------- Bunyi cuaca & cabaran tahap ----------
+
+  static AudioPlayer? _suasana;
+  static String? _suasanaKini;
+  static final _kesan = <AudioPlayer>[];
+  static var _giliran = 0;
+
+  /// Bunyi suasana berulang: 'angin' (Tahap 2), 'hujan' (Tahap 3 & bos), null = henti.
+  static Future<void> suasana(String? nama) async {
+    if (!dayakan) return;
+    final mahu = (_k?.bunyi ?? true) ? nama : null;
+    if (mahu == _suasanaKini) return;
+    _suasanaKini = mahu;
+    try {
+      final p = _suasana ??= AudioPlayer(playerId: 'suasana');
+      await p.stop();
+      if (mahu == null) return;
+      await p.setReleaseMode(ReleaseMode.loop);
+      await p.play(AssetSource('audio/$mahu.mp3'), volume: 0.45);
+    } catch (e) {
+      debugPrint('Bunyi suasana tidak dapat dimainkan: $e');
+    }
+  }
+
+  /// Kesan bunyi pendek: ais_ketuk, ais_pecah, guruh, buka_kunci.
+  static Future<void> kesan(String nama, {double isipadu = 1}) async {
+    if (!dayakan || !(_k?.bunyi ?? true)) return;
+    try {
+      if (_kesan.length < 3) _kesan.add(AudioPlayer(playerId: 'kesan_${_kesan.length}'));
+      final p = _kesan[_giliran++ % _kesan.length];
+      await p.stop();
+      await p.play(AssetSource('audio/$nama.mp3'), volume: isipadu);
+    } catch (e) {
+      debugPrint('Kesan bunyi tidak dapat dimainkan: $e');
+    }
+  }
+
   static Future<void> betul() => _sebut(_alhamdulillah);
 
   static Future<void> salah() => _sebut(_astaghfirullah);

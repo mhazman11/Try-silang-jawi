@@ -7,6 +7,7 @@ import '../data/silang.dart';
 import '../bunyi.dart';
 import '../keadaan.dart';
 import '../tema.dart';
+import '../widgets/cuaca.dart';
 import '../widgets/grid_silang.dart';
 import '../widgets/ui.dart';
 import '../widgets/watak_pengembara.dart';
@@ -43,12 +44,16 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
   Set<Sel> _salah = {};
   String _mesej = 'Eja perkataan dengan betul untuk menyerang!';
 
+  /// Naik setiap serangan kilat → kilatan putih pada langit ribut.
+  int _kilat = 0;
+
   int get _tenaga => p.kata.length - _logik.siap.length;
 
   @override
   void initState() {
     super.initState();
     _mula();
+    Bunyi.suasana('hujan');
   }
 
   void _mula() {
@@ -69,6 +74,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
 
   @override
   void dispose() {
+    Bunyi.suasana(null);
     _serang.dispose();
     _balas.dispose();
     _tewas.dispose();
@@ -119,7 +125,9 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
     if (hasil.betul) {
       kem.tambahBintang(10);
       Bunyi.betul();
+      Bunyi.kesan('guruh', isipadu: 0.8);
       setState(() {
+        _kilat++;
         _sibuk = true;
         _mesej = 'Serangan Kilat! ${p.kata[k].jawi} (${p.kata[k].rumi}) betul!';
       });
@@ -174,6 +182,9 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
   Widget build(BuildContext context) {
     final kem = KemajuanScope.of(context);
     return Pentas(
+      // Istana lanun dalam ribut: hujan, kilat jauh, kilatan setiap serangan.
+      latar: latarCuaca(Cuaca.ribut),
+      lapisan: KesanCuaca(cuaca: Cuaca.ribut, kilat: _kilat),
       child: Stack(
         children: [
           Positioned(top: 8, left: 16, width: _lebarPanel, height: _tinggiPanel, child: _panelPertarungan()),
@@ -215,18 +226,12 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              // Langit & tanah.
+              // Langit ribut di istana lanun: hujan, kilat jauh, kilatan setiap serangan.
               Positioned.fill(
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xFFCDEBFA), Color(0xFFFFF3D6)],
-                    ),
-                  ),
-                ),
+                child: Image.asset(latarCuaca(Cuaca.ribut)!, fit: BoxFit.cover, alignment: const Alignment(0.6, -0.4)),
               ),
+              Positioned.fill(child: KesanCuaca(cuaca: Cuaca.ribut, kilat: _kilat)),
+              // Lantai batu istana.
               Positioned(
                 left: 0,
                 right: 0,
@@ -234,7 +239,11 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                 height: 46,
                 child: Container(
                   decoration: const BoxDecoration(
-                    color: Color(0xFFE9C987),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFA9A3BC), Color(0xFF7D7794)],
+                    ),
                     border: Border(top: BorderSide(color: W.dakwat, width: 3)),
                   ),
                 ),

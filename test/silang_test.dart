@@ -35,6 +35,20 @@ void main() {
     }
   });
 
+  test('kuiz petir: 3 pilihan berbeza, jawapan betul dalam senarai', () {
+    for (final q in senaraiSoalanPetir) {
+      expect(q.pilihan, hasLength(3));
+      expect(q.pilihan.toSet(), hasLength(3), reason: q.rumi);
+      expect(q.betul, inInclusiveRange(0, 2));
+    }
+    // Jawapan yang sama dengan perkataan peringkat mesti dieja serupa.
+    final semua = {for (final p in senaraiPeringkat) ...p.kata.map((k) => k.jawi)};
+    for (final w in ['سيواٴن', 'بوکاٴن', 'بنتوان', 'ڤاکاين', 'سوکاٴي', 'ورناٴي', 'کهوجنن', 'ڤرمولاٴن']) {
+      expect(semua, contains(w));
+      expect(senaraiSoalanPetir.any((q) => q.pilihan[q.betul] == w), isTrue, reason: w);
+    }
+  });
+
   test('papan huruf mengandungi semua huruf jawapan', () {
     for (final p in senaraiPeringkat) {
       final papan = papanHuruf(p.kata);

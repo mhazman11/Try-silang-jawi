@@ -12,21 +12,25 @@ import 'nota.dart';
 import 'permainan.dart';
 
 /// Kedudukan peringkat 1–14 di atas laluan yang dilukis dalam peta
-/// (koordinat pentas 960 x 540, sama seperti storyboard).
+/// (koordinat pentas 960 x 540, sama seperti storyboard). Peta memenuhi
+/// seluruh skrin: tepi putih gambar asal sudah dipotong, tiada bingkai.
 const kedudukanNod = <Offset>[
   // Tahap 1 · Padang Ceria: batu bernombor 1–3.
-  Offset(140, 433), Offset(193, 385), Offset(209, 345),
+  Offset(113, 441), Offset(170, 389), Offset(187, 346),
   // Tahap 2 · Bukit Berangin: laluan salji dan dua jambatan.
-  Offset(372, 408), Offset(453, 400), Offset(493, 350), Offset(467, 300), Offset(543, 257), Offset(517, 200),
+  Offset(363, 414), Offset(451, 405), Offset(494, 351), Offset(466, 297), Offset(548, 251), Offset(520, 189),
   // Tahap 3 · Puncak Petir: depan pintu terowong dan tangga istana.
-  Offset(667, 433), Offset(747, 427), Offset(847, 373), Offset(847, 300), Offset(853, 227),
+  Offset(682, 441), Offset(768, 434), Offset(876, 376), Offset(876, 297), Offset(883, 218),
 ];
 
 /// Peringkat 15 (bos) di pintu istana.
-const kedudukanBos = Offset(866, 156);
+const kedudukanBos = Offset(897, 141);
+
+/// Gambar peta penuh skrin (1920 x 1080).
+const gambarPeta = 'assets/images/peta_harta_karun.jpg';
 
 /// Halangan selepas peringkat 3 dan 9.
-const kedudukanHalangan = <Offset>[Offset(322, 388), Offset(600, 440)];
+const kedudukanHalangan = <Offset>[Offset(309, 392), Offset(610, 448)];
 
 /// Peta Harta Karun: 3 tahap, 14 peringkat + bos lanun (peringkat 15).
 class SkrinPeta extends StatefulWidget {
@@ -68,16 +72,11 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final k = KemajuanScope.of(context);
     return Pentas(
+      // Peta yang sama di belakang supaya tepi skrin bukan 16:9 juga berpeta.
+      latar: gambarPeta,
       child: Stack(
         children: [
-          Positioned.fill(
-            child: Container(
-              margin: const EdgeInsets.all(6),
-              decoration: kotak(radius: 22, sempadan: 4, bayang: 0),
-              clipBehavior: Clip.antiAlias,
-              child: Image.asset('assets/images/peta_harta_karun.jpg', fit: BoxFit.cover),
-            ),
-          ),
+          Positioned.fill(child: Image.asset(gambarPeta, fit: BoxFit.cover)),
           // Penanda halangan.
           for (final h in kedudukanHalangan)
             Positioned(
@@ -92,8 +91,8 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
             ),
           // Label peti harta (peti dilukis dalam gambar peta).
           Positioned(
-            right: 960 - 800,
-            top: 70,
+            right: 20,
+            top: 66,
             child: Pil(
               warna: W.kuningPucat,
               sempadan: 2,

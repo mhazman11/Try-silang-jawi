@@ -29,6 +29,17 @@ formula imbuhan; Sebelum / Seterusnya / Langkau) → **Peta Harta Karun** (3 tah
 di atas laluan peta) → **Permainan silang kata** → **Halangan** (peringkat 3 & 9, pilih ejaan betul
 dalam 15 saat) → **Peringkat 15: Lawan Bos Kapten Lanun** → **Destinasi Akhir** (Peti Harta Ilmu).
 
+- Peta Harta Karun memenuhi seluruh skrin (tiada bingkai).
+- Cuaca & cabaran setiap tahap (`lib/widgets/cuaca.dart`):
+  - Tahap 1 Padang Ceria: cerah, tiada cabaran tambahan.
+  - Tahap 2 Bukit Berangin: latar bersalji, salji turun, tiupan angin, bunyi angin.
+    **Huruf Beku** – beberapa kekunci dibekukan; ketuk 3 kali untuk pecahkan ais (+2 ★).
+    Setiap perkataan betul, angin membekukan 2 huruf lagi.
+  - Tahap 3 Puncak Petir: latar istana dalam ribut, hujan, kilat berkelip, bunyi hujan.
+    **Petir Menyambar** – setiap 18 saat kilat menyambar satu huruf perkataan aktif
+    (skrin berkelip & bergegar, bunyi guruh). Huruf itu berkunci sehingga **Kuiz Petir**
+    dijawab betul (+5 ★).
+  - Lawan Bos: latar ribut yang sama; setiap serangan kilat menyalakan langit.
 - Ejaan betul: +10 ★ dan pecahan imbuhan (cth. *sebuah = se + buah*).
 - Ejaan salah: −1 nyawa (3 nyawa), petak salah ditanda merah.
 - Petunjuk huruf: −5 ★ (boleh dimatikan dalam Tetapan).
@@ -56,8 +67,9 @@ dalam 15 saat) → **Peringkat 15: Lawan Bos Kapten Lanun** → **Destinasi Akhi
 | `lib/widgets/watak_pengembara.dart` | Budak pengembara beranimasi (WebP) |
 | `lib/skrin/` | `home`, `profil`, `bab`, `nota`, `peta`, `permainan`, `halangan`, `lawan_bos`, `destinasi`, `tetapan` |
 | `lib/bunyi.dart` | Lagu tema dan suara Alhamdulillah / Astaghfirullah (pakej `audioplayers`) |
-| `assets/images/` | Latar, peta, watak budak, budak bersorak, Kapten Lanun |
-| `assets/audio/` | `lagu_tema.mp3`, `alhamdulillah.mp3`, `astaghfirullah.mp3` (dijana dengan ElevenLabs) |
+| `assets/images/` | Latar, latar salji & ribut (`latar_salji.jpg`, `latar_petir.jpg`), peta penuh skrin, watak budak, budak bersorak, Kapten Lanun |
+| `lib/widgets/cuaca.dart` | Kesan cuaca (salji, angin, hujan, kilat) dan panah kilat |
+| `assets/audio/` | `lagu_tema.mp3`, `alhamdulillah.mp3`, `astaghfirullah.mp3`, bunyi cuaca `angin`, `hujan`, `guruh`, `ais_ketuk`, `ais_pecah`, `buka_kunci` (dijana dengan ElevenLabs) |
 | `tools/watak_3d/` | Alat jana semula animasi watak (`dart run bin/server.dart`) |
 
 ## Tambah atau ubah perkataan

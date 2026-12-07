@@ -163,4 +163,57 @@ void main() {
     expect(find.text('Kapten Lanun Tewas!'), findsOneWidget);
     expect(k.selesai, peringkatBos);
   });
+
+  testWidgets('Tahap 2: huruf beku pecah selepas 3 ketukan', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    final p = senaraiPeringkat[3]; // Peringkat 4, Bukit Berangin
+    expect(p.tahap, 2);
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), k));
+    expect(find.text('HURUF BEKU!'), findsOneWidget);
+
+    final beku = find.bySemanticsLabel(RegExp(r'beku, ketuk 3 kali lagi'));
+    expect(beku, findsNWidgets(3));
+    final label = t.getSemantics(beku.first).label;
+    final h = label.split(' ')[1];
+    for (var i = 0; i < 3; i++) {
+      await t.tap(find.byKey(ValueKey('kekunci_$h')));
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    // Ais pecah: tiada huruf ditaip, +2 bintang, kekunci biasa semula.
+    expect(k.bintang, 2);
+    expect(find.bySemanticsLabel(RegExp('Huruf $h beku')), findsNothing);
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('Tahap 3: petir menyambar huruf, kuiz membukanya semula', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    final p = senaraiPeringkat[9]; // Peringkat 10, Puncak Petir
+    expect(p.tahap, 3);
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), k));
+    expect(find.text('PETIR!'), findsOneWidget);
+
+    // Meter penuh selepas 18 saat → satu huruf disambar.
+    await t.pump(const Duration(seconds: 19));
+    await t.pump(const Duration(milliseconds: 800));
+    final kena = find.bySemanticsLabel(RegExp(r'disambar petir'));
+    expect(kena, findsOneWidget);
+    final h = t.getSemantics(kena).label.split(' ')[1];
+
+    await t.tap(find.byKey(ValueKey('kekunci_$h')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Kuiz Petir'), findsOneWidget);
+
+    // Cari soalan yang dipaparkan dan pilih jawapan betul.
+    final q = senaraiSoalanPetir.firstWhere((s) => find.text(s.rumi).evaluate().isNotEmpty);
+    await t.tap(find.byKey(ValueKey('kuiz_${(q.betul + 1) % 3}')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Belum tepat!'), findsOneWidget);
+    await t.tap(find.byKey(ValueKey('kuiz_${q.betul}')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Kuiz Petir'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'disambar petir')), findsNothing);
+    expect(k.bintang, 5);
+  });
 }

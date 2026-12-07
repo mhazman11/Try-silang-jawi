@@ -49,11 +49,14 @@ const double lebarPentas = 960, tinggiPentas = 540;
 /// Bingkai setiap skrin: latar pengembaraan memenuhi skrin, kandungan
 /// dilukis pada saiz 960 x 540 dan diskalakan supaya muat semua peranti.
 class Pentas extends StatelessWidget {
-  const Pentas({super.key, required this.child, this.redup = false, this.latar});
+  const Pentas({super.key, required this.child, this.redup = false, this.latar, this.lapisan});
 
   final Widget child;
   final bool redup;
   final String? latar;
+
+  /// Lapisan penuh skrin antara latar dan kandungan (kesan cuaca).
+  final Widget? lapisan;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +65,7 @@ class Pentas extends StatelessWidget {
       body: LatarPengembaraan(
         redup: redup,
         gambar: latar ?? LatarPengembaraan.gambarAsal,
+        lapisan: lapisan,
         // SizedBox.expand memberi FittedBox saiz penuh supaya pentas
         // dibesarkan atau dikecilkan mengikut skrin.
         child: SizedBox.expand(

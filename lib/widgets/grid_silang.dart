@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../data/silang.dart';
@@ -124,6 +126,9 @@ class PapanHuruf extends StatelessWidget {
     this.saiz = 40,
     this.lebar = 440,
     this.disorot = const {},
+    this.beku = const {},
+    this.pecah = const {},
+    this.disambar = const {},
   });
 
   final List<String> huruf;
@@ -131,6 +136,15 @@ class PapanHuruf extends StatelessWidget {
   final VoidCallback? onPadam;
   final double saiz, lebar;
   final Set<String> disorot;
+
+  /// Tahap 2: huruf beku → bilangan ketukan lagi untuk memecahkan ais (1–3).
+  final Map<String, int> beku;
+
+  /// Huruf yang aisnya baru pecah (serpihan ais terbang).
+  final Set<String> pecah;
+
+  /// Tahap 3: huruf yang disambar petir (hangus & berkunci sehingga kuiz dijawab).
+  final Set<String> disambar;
 
   @override
   Widget build(BuildContext context) {
@@ -144,18 +158,31 @@ class PapanHuruf extends StatelessWidget {
           alignment: WrapAlignment.center,
           children: [
             for (final h in huruf)
-              Timbul(
-                key: ValueKey('kekunci_$h'),
-                width: saiz,
-                height: saiz,
-                radius: 10,
-                bayang: 3,
-                sempadan: 2.4,
-                padding: EdgeInsets.zero,
-                warna: disorot.contains(h) ? W.kuningMuda : W.krimPutih,
-                label: 'Huruf $h',
-                onTap: () => onHuruf(h),
-                child: Text(h, style: Fon.jawi(saiz * 0.5, h: 1.2, skala: false)),
+              KesanKekunci(
+                key: ValueKey('kesan_$h'),
+                saiz: saiz,
+                beku: beku[h],
+                pecah: pecah.contains(h),
+                disambar: disambar.contains(h),
+                child: Timbul(
+                  key: ValueKey('kekunci_$h'),
+                  width: saiz,
+                  height: saiz,
+                  radius: 10,
+                  bayang: 3,
+                  sempadan: 2.4,
+                  padding: EdgeInsets.zero,
+                  warna: disambar.contains(h)
+                      ? const Color(0xFF2E2648)
+                      : (disorot.contains(h) ? W.kuningMuda : W.krimPutih),
+                  label: beku.containsKey(h)
+                      ? 'Huruf $h beku, ketuk ${beku[h]} kali lagi'
+                      : (disambar.contains(h) ? 'Huruf $h disambar petir, jawab kuiz' : 'Huruf $h'),
+                  onTap: () => onHuruf(h),
+                  child: Text(h,
+                      style: Fon.jawi(saiz * 0.5,
+                          h: 1.2, skala: false, c: disambar.contains(h) ? const Color(0xFF8D86A8) : W.dakwat)),
+                ),
               ),
             if (onPadam != null)
               Timbul(
@@ -176,6 +203,258 @@ class PapanHuruf extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Hiasan cabaran di atas satu kekunci: blok ais (retak ikut ketukan),
+/// serpihan ais bila pecah, atau kesan hangus berpercik bila disambar petir.
+class KesanKekunci extends StatefulWidget {
+  const KesanKekunci({
+    super.key,
+    required this.child,
+    required this.saiz,
+    this.beku,
+    this.pecah = false,
+    this.disambar = false,
+  });
+
+  final Widget child;
+  final double saiz;
+  final int? beku;
+  final bool pecah, disambar;
+
+  @override
+  State<KesanKekunci> createState() => _KesanKekunciState();
+}
+
+class _KesanKekunciState extends State<KesanKekunci> with TickerProviderStateMixin {
+  late final AnimationController _goyang =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
+  late final AnimationController _serpih =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+  late final AnimationController _percik =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.disambar) _percik.repeat();
+  }
+
+  @override
+  void didUpdateWidget(KesanKekunci lama) {
+    super.didUpdateWidget(lama);
+    if (widget.beku != lama.beku && lama.beku != null) _goyang.forward(from: 0);
+    if (widget.pecah && !lama.pecah) _serpih.forward(from: 0);
+    if (widget.disambar && !lama.disambar) {
+      _goyang.forward(from: 0);
+      _percik.repeat();
+    } else if (!widget.disambar && lama.disambar) {
+      _percik.stop();
+      _serpih.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _goyang.dispose();
+    _serpih.dispose();
+    _percik.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.saiz;
+    final ais = widget.beku != null;
+    return AnimatedBuilder(
+      animation: Listenable.merge([_goyang, _serpih, _percik]),
+      builder: (context, anak) {
+        final g = _goyang.isAnimating ? sin(_goyang.value * pi * 6) * 5 * (1 - _goyang.value) : 0.0;
+        return Transform.translate(
+          offset: Offset(g, 0),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              anak!,
+              if (ais)
+                Positioned.fill(
+                  bottom: 3,
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: _CatAis(widget.beku!)),
+                  ),
+                ),
+              if (widget.disambar)
+                Positioned.fill(
+                  bottom: 3,
+                  child: IgnorePointer(child: CustomPaint(painter: _CatHangus(_percik.value))),
+                ),
+              if (_serpih.isAnimating)
+                Positioned(
+                  left: -s,
+                  top: -s,
+                  width: s * 3,
+                  height: s * 3,
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: _CatSerpih(_serpih.value, widget.disambar || !widget.pecah)),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+class _CatAis extends CustomPainter {
+  _CatAis(this.baki);
+
+  final int baki; // 3 = utuh, 2 = retak, 1 = retak besar
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = RRect.fromRectAndRadius(Offset.zero & s, const Radius.circular(10));
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xD9FFFFFF), Color(0xC7BEE4FF), Color(0xD18CC8F5)],
+        ).createShader(Offset.zero & s),
+    );
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..color = const Color(0xFF5FB2E8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    // Kilauan.
+    final kilau = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(s.width * 0.18, s.height * 0.32), Offset(s.width * 0.32, s.height * 0.18), kilau);
+    canvas.drawLine(Offset(s.width * 0.2, s.height * 0.5), Offset(s.width * 0.5, s.height * 0.2), kilau..strokeWidth = 1.6);
+    // Retak ikut ketukan.
+    final retak = Paint()
+      ..color = const Color(0xFF0F4C78)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round;
+    Offset p(double x, double y) => Offset(s.width * x, s.height * y);
+    if (baki <= 2) {
+      canvas.drawPath(
+          Path()
+            ..moveTo(p(.5, 0).dx, 0)
+            ..lineTo(p(.44, .28).dx, p(.44, .28).dy)
+            ..lineTo(p(.58, .44).dx, p(.58, .44).dy)
+            ..lineTo(p(.4, .66).dx, p(.4, .66).dy)
+            ..lineTo(p(.5, 1).dx, s.height),
+          retak);
+    }
+    if (baki <= 1) {
+      canvas.drawPath(
+          Path()
+            ..moveTo(0, p(0, .36).dy)
+            ..lineTo(p(.24, .42).dx, p(.24, .42).dy)
+            ..lineTo(p(.4, .66).dx, p(.4, .66).dy)
+            ..moveTo(p(.58, .44).dx, p(.58, .44).dy)
+            ..lineTo(p(.8, .3).dx, p(.8, .3).dy)
+            ..lineTo(s.width, p(1, .42).dy)
+            ..moveTo(p(.58, .44).dx, p(.58, .44).dy)
+            ..lineTo(p(.74, .74).dx, p(.74, .74).dy)
+            ..lineTo(p(.94, .86).dx, p(.94, .86).dy),
+          retak);
+    }
+    // Baki ketukan di bucu.
+    final tp = TextPainter(
+      text: TextSpan(text: '$baki×', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F4C78))),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(s.width - tp.width - 4, s.height - tp.height - 1));
+  }
+
+  @override
+  bool shouldRepaint(_CatAis o) => o.baki != baki;
+}
+
+class _CatHangus extends CustomPainter {
+  _CatHangus(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    // Ikon kilat berkelip di bucu dan percikan elektrik.
+    final kuning = Paint()..color = const Color(0xFFFFD43B);
+    final kilat = Path()
+      ..moveTo(s.width * 0.30, s.height * 0.02)
+      ..lineTo(s.width * 0.08, s.height * 0.34)
+      ..lineTo(s.width * 0.20, s.height * 0.34)
+      ..lineTo(s.width * 0.14, s.height * 0.56)
+      ..lineTo(s.width * 0.36, s.height * 0.22)
+      ..lineTo(s.width * 0.24, s.height * 0.22)
+      ..close();
+    canvas.drawPath(kilat, kuning..color = Color.fromRGBO(255, 212, 59, 0.6 + 0.4 * sin(t * pi * 2).abs()));
+    for (var i = 0; i < 4; i++) {
+      final f = (t + i * 0.25) % 1;
+      final a = i * 1.7 + t * 6;
+      final c = Offset(s.width / 2 + cos(a) * s.width * 0.42, s.height / 2 + sin(a) * s.height * 0.42);
+      canvas.drawCircle(c, 2.5 * (1 - f) + 1, Paint()..color = Color.fromRGBO(255, 243, 160, 1 - f));
+    }
+    // Ikon mangga kecil.
+    final m = Paint()
+      ..color = const Color(0xFFFFD43B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2;
+    final b = Rect.fromLTWH(s.width * 0.06, s.height * 0.66, s.width * 0.24, s.height * 0.22);
+    canvas.drawRRect(RRect.fromRectAndRadius(b, const Radius.circular(2)), m);
+    canvas.drawArc(Rect.fromLTWH(b.left + b.width * 0.18, b.top - b.height * 0.6, b.width * 0.64, b.height * 1.1), pi, pi, false, m);
+  }
+
+  @override
+  bool shouldRepaint(_CatHangus o) => o.t != t;
+}
+
+class _CatSerpih extends CustomPainter {
+  _CatSerpih(this.v, this.percikan);
+
+  final double v;
+  final bool percikan; // true = percikan emas (huruf dibuka semula), false = serpihan ais
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final c = Offset(s.width / 2, s.height / 2);
+    final cat = Paint();
+    for (var i = 0; i < 12; i++) {
+      final a = i / 12 * pi * 2 + 0.3;
+      final jarak = s.width * 0.18 + v * s.width * 0.32;
+      final p = c + Offset(cos(a), sin(a)) * jarak + Offset(0, v * v * 24);
+      cat.color = percikan
+          ? Color.fromRGBO(255, 212, 59, 1 - v)
+          : Color.fromRGBO(i.isEven ? 255 : 190, i.isEven ? 255 : 228, 255, 1 - v);
+      canvas.save();
+      canvas.translate(p.dx, p.dy);
+      canvas.rotate(v * 4 + i);
+      canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: 7 - v * 3, height: 5 - v * 2), cat);
+      canvas.restore();
+    }
+    // Gelang cahaya.
+    canvas.drawCircle(
+      c,
+      s.width * 0.18 + v * s.width * 0.25,
+      Paint()
+        ..color = (percikan ? const Color(0xFFFFD43B) : const Color(0xFF78C8FF)).withValues(alpha: 0.8 * (1 - v))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CatSerpih o) => o.v != v;
 }
 
 /// Logik permainan silang kata yang dikongsi skrin Permainan & Lawan Bos.

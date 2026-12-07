@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../data/kandungan.dart';
@@ -5,6 +8,7 @@ import '../data/silang.dart';
 import '../bunyi.dart';
 import '../keadaan.dart';
 import '../tema.dart';
+import '../widgets/cuaca.dart';
 import '../widgets/grid_silang.dart';
 import '../widgets/panel_petunjuk.dart';
 import '../widgets/ui.dart';
@@ -22,7 +26,7 @@ class SkrinPermainan extends StatefulWidget {
   State<SkrinPermainan> createState() => _SkrinPermainanState();
 }
 
-class _SkrinPermainanState extends State<SkrinPermainan> {
+class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStateMixin {
   late Susunan _susunan;
   late LogikSilang _logik;
   late List<String> _papan;
@@ -33,6 +37,31 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
   Set<Sel> _salah = {};
   bool _halanganSelesai = false;
 
+  // ---------- Cuaca & cabaran tahap ----------
+  late final Cuaca _cuaca = cuacaTahap(p.tahap);
+  final _rawak = Random();
+
+  /// Tahap 2: huruf beku → ketukan berbaki.
+  Map<String, int> _beku = {};
+  Set<String> _pecah = {};
+  String? _amaran;
+  Timer? _tutupAmaran;
+
+  /// Tahap 3: huruf disambar petir, meter sambaran seterusnya dan kuiz.
+  Set<String> _disambar = {};
+  int _kilat = 0;
+  Offset _sasaranKilat = Offset.zero;
+  SoalanPetir? _kuiz;
+  String? _hurufKuiz;
+  String _mesejKuiz = '';
+  late final AnimationController _meter = AnimationController(vsync: this, duration: const Duration(seconds: 18))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) _sambar();
+    });
+  late final AnimationController _gegar = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+  late final AnimationController _gegarKuiz =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+
   Peringkat get p => widget.peringkat;
 
   /// Halangan muncul di peringkat 3 dan 9 (penanda kuning pada peta).
@@ -42,6 +71,17 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
   void initState() {
     super.initState();
     _mula();
+    Bunyi.suasana(bunyiCuaca(_cuaca));
+  }
+
+  @override
+  void dispose() {
+    Bunyi.suasana(null);
+    _tutupAmaran?.cancel();
+    _meter.dispose();
+    _gegar.dispose();
+    _gegarKuiz.dispose();
+    super.dispose();
   }
 
   void _mula() {
@@ -54,10 +94,146 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
     _pop = _Pop.tiada;
     _salah = {};
     _halanganSelesai = false;
+    _beku = {};
+    _pecah = {};
+    _disambar = {};
+    _kuiz = null;
+    if (_cuaca == Cuaca.salji) _bekukan(3, amaran: false);
+    if (_cuaca == Cuaca.ribut) _meter.forward(from: 0);
+  }
+
+  /// Huruf daripada perkataan yang belum siap dan ada pada papan huruf.
+  List<String> _hurufPenting() {
+    final semua = <String>{
+      for (var k = 0; k < p.kata.length; k++)
+        if (!_logik.siap.contains(k)) ...p.kata[k].huruf,
+    };
+    return [for (final h in _papan) if (semua.contains(h)) h];
+  }
+
+  /// Tahap 2: angin sejuk membekukan [n] huruf (perlu 3 ketukan untuk pecah).
+  void _bekukan(int n, {bool amaran = true}) {
+    final calon = _hurufPenting()..removeWhere(_beku.containsKey);
+    calon.shuffle(_rawak);
+    for (final h in calon.take(n)) {
+      _beku[h] = 3;
+    }
+    if (amaran && calon.isNotEmpty) _tunjukAmaran('Angin sejuk bertiup! ${min(n, calon.length)} huruf membeku.');
+  }
+
+  void _tunjukAmaran(String s) {
+    _amaran = s;
+    _tutupAmaran?.cancel();
+    _tutupAmaran = Timer(const Duration(milliseconds: 2600), () {
+      if (mounted) setState(() => _amaran = null);
+    });
+  }
+
+  void _ketukAis(String h) {
+    final baki = (_beku[h] ?? 1) - 1;
+    setState(() {
+      if (baki > 0) {
+        _beku[h] = baki;
+        Bunyi.kesan('ais_ketuk');
+      } else {
+        _beku.remove(h);
+        _pecah = {..._pecah, h};
+        Bunyi.kesan('ais_pecah');
+        KemajuanScope.baca(context).tambahBintang(2);
+        _bintangDapat += 2;
+        Timer(const Duration(milliseconds: 700), () {
+          if (mounted) setState(() => _pecah = {..._pecah}..remove(h));
+        });
+      }
+    });
+  }
+
+  /// Tahap 3: petir menyambar satu huruf perkataan aktif apabila meter penuh.
+  void _sambar() {
+    if (!mounted) return;
+    final sedia = _pop == _Pop.tiada && _kuiz == null && (ModalRoute.of(context)?.isCurrent ?? true);
+    if (sedia && _disambar.length < 2) {
+      final aktif = _logik.aktif;
+      var calon = [
+        for (final h in _papan)
+          if (aktif != null && p.kata[aktif].huruf.contains(h) && !_disambar.contains(h)) h,
+      ];
+      if (calon.isEmpty) calon = _hurufPenting()..removeWhere(_disambar.contains);
+      if (calon.isNotEmpty) {
+        final h = calon[_rawak.nextInt(calon.length)];
+        setState(() {
+          _disambar = {..._disambar, h};
+          _kilat++;
+          _sasaranKilat = _letakKekunci(h);
+        });
+        _gegar.forward(from: 0);
+        Bunyi.kesan('guruh');
+      }
+    }
+    _meter.forward(from: 0);
+  }
+
+  /// Pusat kekunci [h] dalam koordinat pentas (ikut susunan Wrap dalam PapanHuruf).
+  Offset _letakKekunci(String h) {
+    const s = 56.0, sp = 6.0, lebar = 450.0, kiri = 494.0, bawah = 540.0 - 14 - 50 - 10;
+    final lebarItem = [for (final _ in _papan) s, s * 1.8];
+    final baris = <List<int>>[[]];
+    var w = 0.0;
+    for (var i = 0; i < lebarItem.length; i++) {
+      final x = lebarItem[i];
+      final perlu = baris.last.isEmpty ? x : w + sp + x;
+      if (perlu > lebar) {
+        baris.add([i]);
+        w = x;
+      } else {
+        baris.last.add(i);
+        w = perlu;
+      }
+    }
+    final atas = bawah - baris.length * s - (baris.length - 1) * sp;
+    final idx = _papan.indexOf(h);
+    for (var r = 0; r < baris.length; r++) {
+      final row = baris[r];
+      if (!row.contains(idx)) continue;
+      final jumlah = row.fold<double>(0, (a, i) => a + lebarItem[i]) + sp * (row.length - 1);
+      var x = kiri + lebar - (lebar - jumlah) / 2;
+      for (final i in row) {
+        if (i == idx) return Offset(x - lebarItem[i] / 2, atas + r * (s + sp) + s / 2);
+        x -= lebarItem[i] + sp;
+      }
+    }
+    return const Offset(720, 380);
+  }
+
+  void _bukaKuiz(String h) {
+    setState(() {
+      _hurufKuiz = h;
+      _kuiz = senaraiSoalanPetir[_rawak.nextInt(senaraiSoalanPetir.length)];
+      _mesejKuiz = '';
+    });
+  }
+
+  void _jawabKuiz(int i) {
+    final q = _kuiz!;
+    if (i == q.betul) {
+      final h = _hurufKuiz!;
+      setState(() {
+        _disambar = {..._disambar}..remove(h);
+        _kuiz = null;
+        KemajuanScope.baca(context).tambahBintang(5);
+        _bintangDapat += 5;
+      });
+      Bunyi.kesan('buka_kunci');
+    } else {
+      setState(() => _mesejKuiz = 'Belum tepat! ${q.tip}');
+      _gegarKuiz.forward(from: 0);
+    }
   }
 
   void _taip(String h) {
-    if (_pop != _Pop.tiada) return;
+    if (_pop != _Pop.tiada || _kuiz != null) return;
+    if (_beku.containsKey(h)) return _ketukAis(h);
+    if (_disambar.contains(h)) return _bukaKuiz(h);
     setState(() {
       _salah = {};
       _logik.taip(h);
@@ -116,6 +292,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
       return;
     }
     _logik.seterusnya();
+    // Tahap 2: setiap perkataan betul, angin membekukan 2 huruf lagi.
+    if (_cuaca == Cuaca.salji) _bekukan(2);
     if (_adaHalangan && !_halanganSelesai && _logik.siap.length == 2) {
       _halanganSelesai = true;
       final lulus = await pergi<bool>(context, SkrinHalangan(soalan: senaraiHalangan[peringkatHalangan[p.no]!]));
@@ -147,7 +325,16 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
     final kem = KemajuanScope.of(context);
     final aktif = _logik.aktif;
     return Pentas(
-      child: Stack(
+      latar: latarCuaca(_cuaca),
+      lapisan: KesanCuaca(cuaca: _cuaca, kilat: _kilat),
+      child: AnimatedBuilder(
+        animation: _gegar,
+        builder: (context, anak) {
+          final v = _gegar.value;
+          final g = _gegar.isAnimating ? (1 - v) * 7 : 0.0;
+          return Transform.translate(offset: Offset(sin(v * pi * 9) * g, cos(v * pi * 7) * g * 0.6), child: anak);
+        },
+        child: Stack(
         children: [
           // Bar atas.
           Positioned(
@@ -239,8 +426,18 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
                   }),
                 ),
                 const Spacer(),
+                if (_cuaca != Cuaca.cerah) ...[_bannerCabaran(), const SizedBox(height: 6)],
                 // Kekunci besar (56 px) supaya mudah ditekan oleh murid.
-                PapanHuruf(huruf: _papan, onHuruf: _taip, onPadam: _padam, saiz: 56, lebar: 450),
+                PapanHuruf(
+                  huruf: _papan,
+                  onHuruf: _taip,
+                  onPadam: _padam,
+                  saiz: 56,
+                  lebar: 450,
+                  beku: _beku,
+                  pecah: _pecah,
+                  disambar: _disambar,
+                ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -282,7 +479,156 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
               ],
             ),
           ),
+          if (_cuaca == Cuaca.ribut) Positioned.fill(child: PanahKilat(sasaran: _sasaranKilat, kali: _kilat)),
+          if (_amaran != null)
+            Positioned(
+              top: 64,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(_amaran),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutBack,
+                  builder: (context, s, c) => Transform.scale(scale: s, child: c),
+                  child: Pil(
+                    warna: const Color(0xFF1B6FA8),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.ac_unit_rounded, color: Colors.white, size: 22),
+                        const SizedBox(width: 8),
+                        Text(_amaran!, style: Fon.rumi(18, w: FontWeight.w800, c: Colors.white)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (_pop != _Pop.tiada) _popUp(context),
+          if (_kuiz != null) _popKuiz(),
+        ],
+      ),
+      ),
+    );
+  }
+
+  /// Jalur cabaran di atas papan huruf (Tahap 2: huruf beku, Tahap 3: petir).
+  Widget _bannerCabaran() {
+    final salji = _cuaca == Cuaca.salji;
+    return Container(
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: kotak(
+        warna: salji ? const Color(0xFF1B6FA8) : const Color(0xFF3B2A86),
+        radius: 12,
+        sempadan: 2.5,
+        garis: salji ? W.dakwat : const Color(0xFFFFD43B),
+      ),
+      child: Row(
+        children: [
+          Icon(salji ? Icons.ac_unit_rounded : Icons.bolt_rounded,
+              color: salji ? Colors.white : const Color(0xFFFFD43B), size: 24),
+          const SizedBox(width: 6),
+          Text(salji ? 'HURUF BEKU!' : 'PETIR!',
+              style: Fon.rumi(15, w: FontWeight.w800, c: salji ? Colors.white : const Color(0xFFFFD43B))),
+          const SizedBox(width: 8),
+          if (salji)
+            Expanded(
+              child: Text('Ketuk huruf berais 3 kali untuk memecahkannya.',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
+            )
+          else ...[
+            Expanded(
+              child: Text('Huruf disambar? Ketik & jawab kuiz.',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 90,
+              height: 12,
+              child: AnimatedBuilder(
+                animation: _meter,
+                builder: (context, _) => ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: _meter.value,
+                    backgroundColor: const Color(0xFFE4E1EE),
+                    valueColor: AlwaysStoppedAnimation(Color.lerp(const Color(0xFFFFD43B), const Color(0xFFFF6A00), _meter.value)!),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Kuiz Petir: jawab betul untuk membuka semula huruf yang disambar.
+  Widget _popKuiz() {
+    final q = _kuiz!;
+    return PopUp(
+      lebar: 520,
+      warna: W.krimPutih,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.bolt_rounded, color: Color(0xFFF4A900), size: 34),
+              Text('Kuiz Petir', style: Fon.rumi(28, w: FontWeight.w800, c: const Color(0xFF3B2A86))),
+              const SizedBox(width: 10),
+              Pil(
+                warna: const Color(0xFF2E2648),
+                sempadan: 2,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text(_hurufKuiz!, style: Fon.jawi(22, h: 1.3, c: const Color(0xFFFFD43B), skala: false)),
+              ),
+            ],
+          ),
+          Text('Jawab betul untuk membuka semula huruf ini.', style: Fon.rumi(15, w: FontWeight.w600, c: W.kelabu)),
+          const SizedBox(height: 8),
+          Text(q.rumi, style: Fon.rumi(17)),
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(color: const Color(0xFFEFEAFF), borderRadius: BorderRadius.circular(12)),
+            child: Text(q.soalan,
+                textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: Fon.jawi(32, h: 1.6, skala: false)),
+          ),
+          AnimatedBuilder(
+            animation: _gegarKuiz,
+            builder: (context, anak) => Transform.translate(
+              offset: Offset(_gegarKuiz.isAnimating ? sin(_gegarKuiz.value * pi * 6) * 10 * (1 - _gegarKuiz.value) : 0, 0),
+              child: anak,
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < q.pilihan.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: Timbul(
+                      key: ValueKey('kuiz_$i'),
+                      height: 64,
+                      radius: 14,
+                      label: 'Pilihan ${q.pilihan[i]}',
+                      onTap: () => _jawabKuiz(i),
+                      child: Text(q.pilihan[i], textDirection: TextDirection.rtl, style: Fon.jawi(28, h: 1.4, skala: false)),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 22,
+            child: Text(_mesejKuiz, style: Fon.rumi(15, c: W.merah)),
+          ),
         ],
       ),
     );
