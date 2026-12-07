@@ -12,7 +12,7 @@ import '../widgets/ui.dart';
 import '../widgets/watak_pengembara.dart';
 import 'destinasi.dart';
 
-/// Peringkat 8: pertarungan dengan Kapten Lanun.
+/// Peringkat 15: pertarungan dengan Kapten Lanun.
 /// Setiap ejaan betul → serangan kilat; salah → lanun menyerang balas.
 class SkrinLawanBos extends StatefulWidget {
   const SkrinLawanBos({super.key});
@@ -34,7 +34,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
   late final AnimationController _apung = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000))
     ..repeat();
 
-  final Peringkat p = senaraiPeringkat[7];
+  final Peringkat p = senaraiPeringkat.last;
   late Susunan _susunan;
   late LogikSilang _logik;
   late List<String> _papan;
@@ -55,7 +55,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
     final kata = [for (final k in p.kata) k.huruf];
     _susunan = susun(kata)!;
     _logik = LogikSilang(_susunan, kata)..seterusnya();
-    _papan = papanHuruf(p.kata, jumlah: 21);
+    _papan = papanHuruf(p.kata, jumlah: 16);
     _nyawa = 3;
     _menang = false;
     _kalah = false;
@@ -129,7 +129,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
         setState(() => _mesej = 'Kapten Lanun tumbang!');
         await _tewas.forward(from: 0);
         if (!mounted) return;
-        kem.tamatPeringkat(8, _nyawa);
+        kem.tamatPeringkat(peringkatBos, _nyawa);
         setState(() {
           _menang = true;
           _sibuk = false;
@@ -479,7 +479,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                 ),
         ),
         const Spacer(),
-        PapanHuruf(huruf: _papan, onHuruf: _taip, onPadam: _padam, saiz: 36, lebar: 516),
+        PapanHuruf(huruf: _papan, onHuruf: _taip, onPadam: _padam, saiz: 52, lebar: 516),
         const SizedBox(height: 8),
         Row(
           children: [

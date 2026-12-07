@@ -4,26 +4,34 @@ import '../data/kandungan.dart';
 import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/ui.dart';
-import 'peta.dart';
+import 'nota.dart';
 
-/// Pilih Bab: 7 pelajaran buku Jawi Tahun 3. Pelajaran 1 dibuka.
-class SkrinBab extends StatefulWidget {
+/// Pilih Bab: 3 bab sahaja (tiada unit). Ketik bab → Nota Ringkas → Peta.
+class SkrinBab extends StatelessWidget {
   const SkrinBab({super.key});
 
-  @override
-  State<SkrinBab> createState() => _SkrinBabState();
-}
+  static const _warna = [W.oren, W.ungu, W.hijau];
 
-class _SkrinBabState extends State<SkrinBab> {
-  int _pilih = 0;
+  /// Bab 1 sentiasa dibuka; bab seterusnya dibuka selepas bos bab sebelumnya tewas.
+  static bool dibuka(Kemajuan k, int i) => i == 0 || k.modGuru || (i == 1 && k.selesai >= peringkatBos);
 
-  bool _dibuka(int i) => i == 0;
+  void _pilih(BuildContext context, Kemajuan k, int i) {
+    final b = senaraiBab[i];
+    if (dibuka(k, i) && b.ada) {
+      pergi(context, const SkrinNota());
+      return;
+    }
+    final pesan = dibuka(k, i)
+        ? 'Kandungan Bab ${i + 1} sedang disediakan.'
+        : 'Tamatkan Bab $i dahulu untuk membuka Bab ${i + 1}.';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(pesan, style: Fon.rumi(16, c: Colors.white))));
+  }
 
   @override
   Widget build(BuildContext context) {
     final k = KemajuanScope.of(context);
-    final p = senaraiPelajaran[_pilih];
-    final buka = _dibuka(_pilih);
     return Pentas(
       child: Stack(
         children: [
@@ -39,143 +47,157 @@ class _SkrinBabState extends State<SkrinBab> {
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
                   child: Text('Pilih Bab', style: Fon.rumi(24, w: FontWeight.w800)),
                 ),
+                const SizedBox(width: 8),
+                Pil(
+                  warna: W.kuningPucat,
+                  sempadan: 2,
+                  child: Text('Buku Jawi Tahun 3 · ketik bab untuk mula', style: Fon.rumi(14)),
+                ),
                 const Spacer(),
                 PilBintang(bintang: k.bintang),
               ],
             ),
           ),
-          // Senarai pelajaran.
           Positioned(
-            top: 76,
+            top: 80,
             left: 16,
-            width: 330,
-            bottom: 14,
-            child: Column(
+            right: 16,
+            bottom: 20,
+            child: Row(
               children: [
-                for (var i = 0; i < senaraiPelajaran.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Timbul(
-                      key: ValueKey('pelajaran_$i'),
-                      height: 58,
-                      radius: 14,
-                      bayang: _pilih == i ? 4 : 2,
-                      sempadan: _pilih == i ? 3.5 : 2.5,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      warna: _pilih == i ? W.kuning : (_dibuka(i) ? Colors.white : const Color(0xFFF1EFEA)),
-                      onTap: () => setState(() => _pilih = i),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: _dibuka(i) ? W.oren : W.kelabu, shape: BoxShape.circle),
-                            child: Text('${i + 1}', style: Fon.rumi(18, c: Colors.white, h: 1)),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('${senaraiPelajaran[i].jenis} · PELAJARAN ${i + 1}',
-                                    style: Fon.rumi(10.5, w: FontWeight.w800, c: W.kelabu, h: 1.1)),
-                                Text(senaraiPelajaran[i].pendek,
-                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(16.5, h: 1.15)),
-                              ],
-                            ),
-                          ),
-                          Icon(_dibuka(i) ? Icons.chevron_right_rounded : Icons.lock_rounded,
-                              color: _dibuka(i) ? W.dakwat : W.kelabu, size: _dibuka(i) ? 28 : 20),
-                        ],
-                      ),
-                    ),
-                  ),
+                for (var i = 0; i < senaraiBab.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 18),
+                  Expanded(child: _kad(context, k, i)),
+                ],
               ],
             ),
           ),
-          // Butiran pelajaran.
-          Positioned(
-            top: 76,
-            left: 362,
-            right: 16,
-            bottom: 14,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
-              decoration: kotak(warna: W.krim, radius: 22, sempadan: 3.5, bayang: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Pil(
-                        warna: p.jenis == 'BACA' ? W.hijauMuda : W.kuningPucat,
-                        sempadan: 2,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                        child: Text('${p.jenis} · PELAJARAN ${_pilih + 1}', style: Fon.rumi(12, w: FontWeight.w800)),
-                      ),
-                      const Spacer(),
-                      Text(p.jawi, textDirection: TextDirection.rtl, style: Fon.jawi(22, c: W.oren, h: 1.4)),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(p.tajuk, style: Fon.rumi(24, w: FontWeight.w800, h: 1.15)),
-                  const SizedBox(height: 10),
-                  Text('UNIT', style: Fon.rumi(12, w: FontWeight.w800, c: W.kelabu)),
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.zero,
+        ],
+      ),
+    );
+  }
+
+  Widget _kad(BuildContext context, Kemajuan k, int i) {
+    final b = senaraiBab[i];
+    final buka = dibuka(k, i);
+    final kepala = _warna[i];
+    final jumlah = b.ada ? peringkatBos : 12;
+    final siap = b.ada ? k.selesai.clamp(0, peringkatBos) : 0;
+    return Semantics(
+      button: true,
+      label: 'Bab ${i + 1}: ${b.tajuk}${buka ? '' : ', berkunci'}',
+      child: GestureDetector(
+        key: ValueKey('bab_$i'),
+        onTap: () => _pilih(context, k, i),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: kotak(warna: buka ? W.krimPutih : const Color(0xFFEEEAE2), radius: 22, sempadan: 3.5, bayang: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                decoration: BoxDecoration(
+                  color: kepala,
+                  border: const Border(bottom: BorderSide(color: W.dakwat, width: 3)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        for (var u = 0; u < p.unit.length; u++)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: Timbul(
-                              key: ValueKey('unit_$u'),
-                              height: 48,
-                              radius: 12,
-                              bayang: 2,
-                              sempadan: 2.2,
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              warna: buka ? Colors.white : const Color(0xFFF1EFEA),
-                              onTap: buka
-                                  ? () => pergi(context, const SkrinPeta())
-                                  : () => ScaffoldMessenger.of(context)
-                                    ..hideCurrentSnackBar()
-                                    ..showSnackBar(SnackBar(
-                                      content: Text('Pelajaran ${_pilih + 1} akan dibuka tidak lama lagi!',
-                                          style: Fon.rumi(16, c: Colors.white)),
-                                    )),
-                              child: Row(
-                                children: [
-                                  Text('${u + 1}.', style: Fon.rumi(16, c: W.oren)),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(p.unit[u].rumi,
-                                        maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(16)),
-                                  ),
-                                  if (p.unit[u].jawi.isNotEmpty)
-                                    Text(p.unit[u].jawi,
-                                        textDirection: TextDirection.rtl, style: Fon.jawi(15, c: W.kelabu, h: 1.3)),
-                                  const SizedBox(width: 8),
-                                  Icon(buka ? Icons.map_rounded : Icons.lock_rounded,
-                                      size: 20, color: buka ? W.hijau : W.kelabu),
-                                ],
-                              ),
-                            ),
-                          ),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: kotak(radius: 12, sempadan: 2),
+                          child: Text('${i + 1}', style: Fon.rumi(24, w: FontWeight.w800, c: kepala, h: 1)),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('BAB ${i + 1}', style: Fon.rumi(14, w: FontWeight.w800, c: Colors.white)),
+                        const Spacer(),
+                        Pil(
+                          warna: buka ? const Color(0xFFBDF0C8) : W.kelabuMuda,
+                          sempadan: 2,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                          child: Text(buka ? 'DIBUKA' : 'BERKUNCI', style: Fon.rumi(11, w: FontWeight.w800)),
+                        ),
                       ],
                     ),
-                  ),
-                  if (buka)
-                    Text('Ketik satu unit untuk membuka Peta Harta Karun.',
-                        style: Fon.rumi(13, w: FontWeight.w600, c: W.kelabu)),
-                ],
+                    const SizedBox(height: 6),
+                    Text(b.tajuk, style: Fon.rumi(22, w: FontWeight.w800, c: Colors.white, h: 1.1)),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(b.jawi,
+                          textDirection: TextDirection.rtl, style: Fon.jawi(20, c: const Color(0xFFFFEBD2), h: 1.6)),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(b.isi, style: Fon.rumi(14, w: FontWeight.w600, c: W.kelabu, h: 1.3)),
+                      const SizedBox(height: 8),
+                      Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final c in b.contoh)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                decoration: kotak(radius: 10, sempadan: 2),
+                                child: Text(c, style: Fon.jawi(18, h: 1.6)),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Text('$jumlah peringkat', style: Fon.rumi(13, w: FontWeight.w800)),
+                          const Spacer(),
+                          Text('$siap / $jumlah', style: Fon.rumi(13, w: FontWeight.w800)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        height: 12,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: kotak(radius: 999, sempadan: 2),
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: siap / jumlah,
+                          child: Container(color: W.hijau),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        height: 48,
+                        alignment: Alignment.center,
+                        decoration: kotak(warna: buka ? W.kuning : const Color(0xFFD6D3CC), radius: 14, sempadan: 3, bayang: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(buka ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 22, color: W.dakwat),
+                            const SizedBox(width: 4),
+                            Text(buka ? (b.ada ? 'Main · baca nota' : 'Akan datang') : 'Tamatkan Bab $i dahulu',
+                                style: Fon.rumi(17, w: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

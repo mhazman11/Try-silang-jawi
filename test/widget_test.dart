@@ -48,7 +48,7 @@ void main() {
     Bunyi.dayakan = false;
   });
 
-  testWidgets('Mula Main membuka Pilih Bab, kemudian Peta', (t) async {
+  testWidgets('Mula Main → Pilih Bab (3 bab) → Nota → Peta 15 peringkat', (t) async {
     _saizSkrin(t);
     await t.pumpWidget(SilangJawiApp());
     expect(find.text('Mula Main'), findsOneWidget);
@@ -57,13 +57,37 @@ void main() {
     await t.tap(find.byKey(const ValueKey('butang_mula_main')));
     await t.pumpAndSettle();
     expect(find.text('Pilih Bab'), findsOneWidget);
-    expect(find.text('Taman Rekreasi'), findsOneWidget);
+    expect(find.text('Perkataan Berimbuhan'), findsOneWidget);
+    expect(find.text('Kata Ulang (Kata Ganda)'), findsOneWidget);
 
-    await t.tap(find.byKey(const ValueKey('unit_0')));
+    // Ketik Bab 1 → nota ringkas muncul.
+    await t.tap(find.byKey(const ValueKey('bab_0')));
+    await t.pumpAndSettle();
+    expect(find.text('Apa itu imbuhan?'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('butang_seterusnya')));
+    await t.pumpAndSettle();
+    expect(find.text('Awalan س، ک، د'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('butang_sebelum')));
+    await t.pumpAndSettle();
+    expect(find.text('Apa itu imbuhan?'), findsOneWidget);
+
+    // Langkau → terus ke peta.
+    await t.tap(find.byKey(const ValueKey('butang_langkau')));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('Peta Harta Karun'), findsOneWidget);
-    expect(find.text('8 · Bos: Kapten Lanun'), findsOneWidget);
+    expect(find.text('15 · Bos: Kapten Lanun'), findsOneWidget);
+    expect(find.byKey(const ValueKey('nod_14')), findsOneWidget);
+  });
+
+  testWidgets('Bab 2 berkunci sebelum Bab 1 tamat', (t) async {
+    _saizSkrin(t);
+    await t.pumpWidget(SilangJawiApp());
+    await t.tap(find.byKey(const ValueKey('butang_mula_main')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('bab_1')));
+    await t.pump();
+    expect(find.text('Tamatkan Bab 1 dahulu untuk membuka Bab 2.'), findsOneWidget);
   });
 
   testWidgets('Log Masuk menyimpan nama murid', (t) async {
@@ -121,7 +145,7 @@ void main() {
   testWidgets('Lawan bos: semua ejaan betul menewaskan Kapten Lanun', (t) async {
     _saizSkrin(t);
     final k = Kemajuan();
-    final p = senaraiPeringkat[7];
+    final p = senaraiPeringkat.last;
     final cermin = _Cermin(p);
     await t.pumpWidget(_bungkus(const SkrinLawanBos(), k));
 
@@ -137,6 +161,6 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('Kapten Lanun Tewas!'), findsOneWidget);
-    expect(k.selesai, 8);
+    expect(k.selesai, peringkatBos);
   });
 }

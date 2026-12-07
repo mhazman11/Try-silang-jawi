@@ -8,21 +8,27 @@ import '../tema.dart';
 import '../widgets/ui.dart';
 import 'destinasi.dart';
 import 'lawan_bos.dart';
+import 'nota.dart';
 import 'permainan.dart';
 
-/// Kedudukan peringkat 1–7 pada peta (koordinat pentas 960 x 540).
+/// Kedudukan peringkat 1–14 di atas laluan yang dilukis dalam peta
+/// (koordinat pentas 960 x 540, sama seperti storyboard).
 const kedudukanNod = <Offset>[
-  Offset(140, 432),
-  Offset(193, 386),
-  Offset(209, 343),
-  Offset(452, 392),
-  Offset(490, 298),
-  Offset(528, 215),
-  Offset(718, 366),
+  // Tahap 1 · Padang Ceria: batu bernombor 1–3.
+  Offset(140, 433), Offset(193, 385), Offset(209, 345),
+  // Tahap 2 · Bukit Berangin: laluan salji dan dua jambatan.
+  Offset(372, 408), Offset(453, 400), Offset(493, 350), Offset(467, 300), Offset(543, 257), Offset(517, 200),
+  // Tahap 3 · Puncak Petir: depan pintu terowong dan tangga istana.
+  Offset(667, 433), Offset(747, 427), Offset(847, 373), Offset(847, 300), Offset(853, 227),
 ];
-const kedudukanBos = Offset(850, 235);
 
-/// Peta Harta Karun: 3 tahap, 7 peringkat + bos lanun (peringkat 8).
+/// Peringkat 15 (bos) di pintu istana.
+const kedudukanBos = Offset(866, 156);
+
+/// Halangan selepas peringkat 3 dan 9.
+const kedudukanHalangan = <Offset>[Offset(322, 388), Offset(600, 440)];
+
+/// Peta Harta Karun: 3 tahap, 14 peringkat + bos lanun (peringkat 15).
 class SkrinPeta extends StatefulWidget {
   const SkrinPeta({super.key});
 
@@ -51,7 +57,7 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
         ));
       return;
     }
-    if (p == 8) {
+    if (p == peringkatBos) {
       pergi(context, const SkrinLawanBos());
     } else {
       pergi(context, SkrinPermainan(peringkat: senaraiPeringkat[p - 1]));
@@ -73,30 +79,26 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
             ),
           ),
           // Penanda halangan.
-          for (final h in const [Offset(300, 380), Offset(560, 420)])
+          for (final h in kedudukanHalangan)
             Positioned(
-              left: h.dx - 16,
-              top: h.dy - 16,
+              left: h.dx - 15,
+              top: h.dy - 15,
               child: Container(
-                width: 32,
-                height: 32,
+                width: 30,
+                height: 30,
                 decoration: kotak(warna: W.kuning, radius: 8, sempadan: 2.5),
                 child: const Icon(Icons.warning_amber_rounded, size: 20, color: W.dakwat),
               ),
             ),
           // Label peti harta (peti dilukis dalam gambar peta).
           Positioned(
-            left: 806 - 52,
-            top: 132,
-            child: Column(
-              children: [
-                Pil(
-                  warna: W.kuningPucat,
-                  sempadan: 2,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                  child: Text('Peti Harta Ilmu', style: Fon.rumi(12, w: FontWeight.w800)),
-                ),
-              ],
+            right: 960 - 800,
+            top: 70,
+            child: Pil(
+              warna: W.kuningPucat,
+              sempadan: 2,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+              child: Text('Peti Harta Ilmu', style: Fon.rumi(12, w: FontWeight.w800)),
             ),
           ),
           for (var i = 0; i < kedudukanNod.length; i++) _nod(context, k, i + 1, kedudukanNod[i]),
@@ -118,14 +120,33 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
                 Pil(
                   warna: W.kuningPucat,
                   sempadan: 2,
-                  child: Text('Pelajaran 1 · Perkataan Imbuhan', style: Fon.rumi(14)),
+                  child: Text('Bab 1 · Perkataan Berimbuhan', style: Fon.rumi(14)),
+                ),
+                const SizedBox(width: 8),
+                Timbul(
+                  key: const ValueKey('butang_nota'),
+                  height: 44,
+                  radius: 12,
+                  bayang: 3,
+                  warna: W.kuning,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  label: 'Buka nota ringkas',
+                  onTap: () => pergi(context, const SkrinNota(dariPeta: true)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.menu_book_rounded, size: 20, color: W.dakwat),
+                      const SizedBox(width: 4),
+                      Text('Nota', style: Fon.rumi(16)),
+                    ],
+                  ),
                 ),
                 const Spacer(),
                 PilBintang(bintang: k.bintang),
               ],
             ),
           ),
-          if (k.selesai >= 8)
+          if (k.selesai >= peringkatBos)
             Positioned(
               right: 20,
               bottom: 18,
@@ -148,7 +169,7 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
     final buka = k.dibuka(p);
     final bintang = k.bintangPeringkat[p] ?? 0;
     final warna = siap ? W.hijau : (kini ? W.oren : (buka ? W.ungu : W.kelabu));
-    const d = 46.0;
+    const d = 38.0;
     return Positioned(
       left: o.dx - d / 2,
       top: o.dy - d / 2,
@@ -160,7 +181,7 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
           onTap: () => _buka(context, p),
           child: SizedBox(
             width: d,
-            height: d + 14,
+            height: d + 10,
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.topCenter,
@@ -187,20 +208,20 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
                   decoration: BoxDecoration(
                     color: warna,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 3.5),
+                    border: Border.all(color: Colors.white, width: 3),
                     boxShadow: const [BoxShadow(color: W.dakwat, offset: Offset(0, 3))],
                   ),
                   child: buka
-                      ? Text('$p', style: Fon.rumi(22, c: Colors.white, h: 1))
-                      : const Icon(Icons.lock_rounded, color: Colors.white, size: 20),
+                      ? Text('$p', style: Fon.rumi(18, c: Colors.white, h: 1))
+                      : const Icon(Icons.lock_rounded, color: Colors.white, size: 17),
                 ),
                 if (siap)
                   Positioned(
-                    top: d - 6,
+                    top: d - 5,
                     child: Row(
                       children: [
                         for (var b = 0; b < 3; b++)
-                          Icon(Icons.star_rounded, size: 15, color: b < bintang ? W.emas : Colors.white70),
+                          Icon(Icons.star_rounded, size: 12, color: b < bintang ? W.emas : Colors.white70),
                       ],
                     ),
                   ),
@@ -213,20 +234,27 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
   }
 
   Widget _nodBos(BuildContext context, Kemajuan k) {
-    final buka = k.dibuka(8);
-    final siap = k.selesai >= 8;
-    const d = 62.0;
+    final buka = k.dibuka(peringkatBos);
+    final siap = k.selesai >= peringkatBos;
+    const d = 56.0;
+    // Label di sebelah kiri nod supaya tidak menutup tangga istana.
     return Positioned(
-      left: kedudukanBos.dx - d / 2,
+      right: lebarPentas - (kedudukanBos.dx + d / 2),
       top: kedudukanBos.dy - d / 2,
       child: Semantics(
         button: true,
-        label: 'Peringkat 8, Bos Kapten Lanun${buka ? '' : ', berkunci'}',
+        label: 'Peringkat $peringkatBos, Bos Kapten Lanun${buka ? '' : ', berkunci'}',
         child: GestureDetector(
-          key: const ValueKey('nod_8'),
-          onTap: () => _buka(context, 8),
-          child: Column(
+          key: const ValueKey('nod_$peringkatBos'),
+          onTap: () => _buka(context, peringkatBos),
+          child: Row(
             children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                decoration: kotak(warna: W.merah, radius: 999, sempadan: 2, garis: W.dakwat),
+                child: Text('$peringkatBos · Bos: Kapten Lanun', style: Fon.rumi(12, c: Colors.white)),
+              ),
+              const SizedBox(width: 6),
               SizedBox(
                 width: d,
                 height: d,
@@ -271,12 +299,6 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
                       ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-                decoration: kotak(warna: W.merah, radius: 999, sempadan: 2, garis: W.dakwat),
-                child: Text('8 · Bos: Kapten Lanun', style: Fon.rumi(12, c: Colors.white)),
               ),
             ],
           ),

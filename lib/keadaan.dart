@@ -14,7 +14,7 @@ class Kemajuan extends ChangeNotifier {
 
   int bintang = 0;
 
-  /// Peringkat tertinggi yang telah ditamatkan (0 = belum ada, 8 = bos tewas).
+  /// Peringkat tertinggi yang telah ditamatkan (0 = belum ada, 15 = bos tewas).
   int selesai = 0;
   final Map<int, int> bintangPeringkat = {};
 

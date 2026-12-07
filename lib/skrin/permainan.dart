@@ -12,7 +12,7 @@ import 'halangan.dart';
 
 enum _Pop { tiada, betul, salah, kalah, menang }
 
-/// Skrin permainan silang kata untuk peringkat 1–7.
+/// Skrin permainan silang kata untuk peringkat 1–14.
 class SkrinPermainan extends StatefulWidget {
   const SkrinPermainan({super.key, required this.peringkat});
 
@@ -35,8 +35,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
 
   Peringkat get p => widget.peringkat;
 
-  /// Halangan muncul di peringkat 3 dan 6 (penanda kuning pada peta).
-  bool get _adaHalangan => p.no == 3 || p.no == 6;
+  /// Halangan muncul di peringkat 3 dan 9 (penanda kuning pada peta).
+  bool get _adaHalangan => peringkatHalangan.containsKey(p.no);
 
   @override
   void initState() {
@@ -118,7 +118,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
     _logik.seterusnya();
     if (_adaHalangan && !_halanganSelesai && _logik.siap.length == 2) {
       _halanganSelesai = true;
-      final lulus = await pergi<bool>(context, SkrinHalangan(soalan: senaraiHalangan[p.no == 3 ? 0 : 3]));
+      final lulus = await pergi<bool>(context, SkrinHalangan(soalan: senaraiHalangan[peringkatHalangan[p.no]!]));
       if (!mounted) return;
       if (lulus == true) {
         KemajuanScope.baca(context).tambahBintang(5);
@@ -160,7 +160,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
                 const SizedBox(width: 12),
                 Pil(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
-                  child: Text('Peringkat ${p.no} · ${p.namaTahap}', style: Fon.rumi(20, w: FontWeight.w800)),
+                  child: Text('Peringkat ${p.no} / $peringkatBos · ${p.namaTahap}', style: Fon.rumi(20, w: FontWeight.w800)),
                 ),
                 const SizedBox(width: 8),
                 Pil(warna: W.kuningPucat, sempadan: 2, child: Text(p.fokus, style: Fon.rumi(13))),
@@ -231,13 +231,15 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
                   kata: p.kata,
                   siap: _logik.siap,
                   aktif: aktif,
+                  padat: true,
                   onPilih: (k) => setState(() {
                     _salah = {};
                     _logik.pilihKata(k);
                   }),
                 ),
                 const Spacer(),
-                PapanHuruf(huruf: _papan, onHuruf: _taip, onPadam: _padam, saiz: 40, lebar: 450),
+                // Kekunci besar (56 px) supaya mudah ditekan oleh murid.
+                PapanHuruf(huruf: _papan, onHuruf: _taip, onPadam: _padam, saiz: 56, lebar: 450),
                 const SizedBox(height: 10),
                 Row(
                   children: [

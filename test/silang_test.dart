@@ -20,6 +20,21 @@ void main() {
     }
   });
 
+  test('Bab 1 ada 15 peringkat dan semua perkataan PDF', () {
+    expect(senaraiPeringkat, hasLength(peringkatBos));
+    expect(senaraiPeringkat.last.no, peringkatBos);
+    final semua = {for (final p in senaraiPeringkat) ...p.kata.map((k) => k.jawi)};
+    for (final w in ['داٴتس', 'ممينوم', 'مميليه', 'منظاهير', 'مڠوکوس', 'مڽوسو', 'سيواٴن', 'يقيني', 'ڤرکمبڠن', 'ڤکرجاٴن']) {
+      expect(semua, contains(w));
+    }
+  });
+
+  test('papan huruf besar muat 3 baris (≤ 18 huruf + padam)', () {
+    for (final p in senaraiPeringkat.take(peringkatBos - 1)) {
+      expect(papanHuruf(p.kata).length, lessThanOrEqualTo(18), reason: 'Peringkat ${p.no}');
+    }
+  });
+
   test('papan huruf mengandungi semua huruf jawapan', () {
     for (final p in senaraiPeringkat) {
       final papan = papanHuruf(p.kata);
