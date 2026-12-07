@@ -142,7 +142,7 @@ class _SkrinHalanganState extends State<SkrinHalangan> with SingleTickerProvider
                 if (_jawapan != null) ...[
                   Text(
                     _lulus
-                        ? 'Hebat! Batu berjaya ditolak. +5 ★'
+                        ? 'Hebat! Batu berjaya ditolak.'
                         : '${_jawapan == -1 ? 'Masa tamat!' : 'Belum tepat.'} Jawapan betul: ${q.pilihan[q.betul]}',
                     textAlign: TextAlign.center,
                     style: Fon.rumi(18, c: _lulus ? W.hijau : W.merah),

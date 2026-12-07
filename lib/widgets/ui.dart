@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../tema.dart';
@@ -135,6 +136,40 @@ class BarisHati extends StatelessWidget {
               child: Icon(Icons.favorite, size: saiz, color: i < nyawa ? W.merahHati : W.kelabuMuda),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Masa dalam bentuk m:ss (cth. 1:05).
+String formatMasa(int saat) => '${saat ~/ 60}:${(saat % 60).toString().padLeft(2, '0')}';
+
+/// Jam randik di bar atas ketika mengeja (dikemas kini setiap saat).
+class PilMasa extends StatelessWidget {
+  const PilMasa({super.key, required this.saat});
+
+  final ValueListenable<int> saat;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: saat,
+      builder: (context, s, _) => Semantics(
+        label: 'Masa ${formatMasa(s)}',
+        child: Pil(
+          key: const ValueKey('pil_masa'),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.timer_rounded, color: W.ungu, size: 22),
+              const SizedBox(width: 4),
+              SizedBox(
+                width: 46,
+                child: Text(formatMasa(s), style: Fon.rumi(18, w: FontWeight.w800)),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

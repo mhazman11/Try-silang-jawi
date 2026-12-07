@@ -8,6 +8,7 @@ import 'package:silangjawi/main.dart';
 import 'package:silangjawi/skrin/lawan_bos.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void _saizSkrin(WidgetTester t) {
   t.view.physicalSize = const Size(1920, 1080);
@@ -44,6 +45,7 @@ class _Cermin {
 
 void main() {
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     Fon.google = false;
     Bunyi.dayakan = false;
   });
@@ -121,9 +123,51 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
     }
     expect(find.text('Peringkat 1 Selesai!'), findsOneWidget);
+    expect(find.text('+1 bintang'), findsOneWidget);
     expect(k.selesai, 1);
-    expect(k.bintang, 40);
-    expect(k.bintangPeringkat[1], 3);
+    // Satu peringkat = satu bintang sahaja, walaupun ada 4 perkataan.
+    expect(k.bintang, 1);
+    expect(k.masaPeringkat.containsKey(1), isTrue);
+    expect(k.mata, mataPeringkat(k.masaPeringkat[1]!));
+  });
+
+  testWidgets('Jam randik berjalan dan petunjuk menambah 15 saat', (t) async {
+    _saizSkrin(t);
+    final p = senaraiPeringkat[0];
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), Kemajuan()));
+    expect(find.text('0:00'), findsOneWidget);
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('0:03'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('butang_petunjuk')));
+    await t.pump();
+    expect(find.text('0:18'), findsOneWidget);
+  });
+
+  testWidgets('Papan Markah: mata ikut bintang dan masa, terpantas di atas', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan()..simpanProfil('Aisyah', 1, '3 Arif');
+    for (var i = 1; i <= 15; i++) {
+      k.tamatPeringkat(i, 60);
+    }
+    k.rekodPapanMarkah();
+    // Pemain kedua lebih pantas → mata lebih tinggi.
+    k
+      ..setSemula()
+      ..simpanProfil('Badrul', 2, '3 Bestari');
+    for (var i = 1; i <= 15; i++) {
+      k.tamatPeringkat(i, 40);
+    }
+    k.rekodPapanMarkah();
+    expect(k.bintang, 15);
+    expect(k.papanMarkah.map((r) => r.nama), ['Badrul', 'Aisyah']);
+    expect(k.papanMarkah.first.mata, 15 * mataPeringkat(40));
+
+    await t.pumpWidget(SilangJawiApp(kemajuan: k));
+    await t.tap(find.byKey(const ValueKey('butang_papan_markah')));
+    await t.pumpAndSettle();
+    expect(find.text('Papan Markah'), findsOneWidget);
+    expect(find.text('Badrul'), findsOneWidget);
+    expect(find.text('${15 * mataPeringkat(60)}'), findsOneWidget);
   });
 
   testWidgets('Ejaan salah mengurangkan nyawa', (t) async {
@@ -162,6 +206,8 @@ void main() {
     }
     expect(find.text('Kapten Lanun Tewas!'), findsOneWidget);
     expect(k.selesai, peringkatBos);
+    expect(k.papanMarkah, hasLength(1));
+    expect(k.papanMarkah.first.bintang, 1);
   });
 
   testWidgets('Tahap 2: huruf beku pecah selepas 3 ketukan', (t) async {
@@ -180,8 +226,7 @@ void main() {
       await t.tap(find.byKey(ValueKey('kekunci_$h')));
       await t.pump(const Duration(milliseconds: 100));
     }
-    // Ais pecah: tiada huruf ditaip, +2 bintang, kekunci biasa semula.
-    expect(k.bintang, 2);
+    // Ais pecah: tiada huruf ditaip, kekunci biasa semula.
     expect(find.bySemanticsLabel(RegExp('Huruf $h beku')), findsNothing);
     await t.pump(const Duration(seconds: 3));
   });
@@ -214,6 +259,5 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Kuiz Petir'), findsNothing);
     expect(find.bySemanticsLabel(RegExp(r'disambar petir')), findsNothing);
-    expect(k.bintang, 5);
   });
 }

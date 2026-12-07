@@ -1,22 +1,69 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'tema.dart';
 
 const kelasPilihan = ['3 Arif', '3 Bestari', '3 Cerdik', '3 Dinamik'];
 
-/// Kemajuan murid & tetapan (disimpan dalam memori semasa app dibuka).
+/// Mata setiap peringkat = [mataBintang] untuk bintangnya + bonus masa
+/// ([hadMasa] − saat menjawab, sekurang-kurangnya 0). Lebih cepat → lebih tinggi.
+const mataBintang = 100, hadMasa = 180;
+
+/// Petunjuk huruf menambah masa sebanyak ini (saat).
+const dendaPetunjuk = 15;
+
+int mataPeringkat(int saat) => mataBintang + max(0, hadMasa - saat);
+
+/// Satu baris dalam Papan Markah (pemain yang menamatkan permainan).
+class RekodMarkah {
+  const RekodMarkah({
+    required this.nama,
+    required this.kelas,
+    required this.avatar,
+    required this.bintang,
+    required this.saat,
+    required this.mata,
+  });
+
+  final String nama, kelas;
+  final int avatar, bintang, saat, mata;
+
+  Map<String, Object> keJson() =>
+      {'nama': nama, 'kelas': kelas, 'avatar': avatar, 'bintang': bintang, 'saat': saat, 'mata': mata};
+
+  static RekodMarkah dariJson(Map<String, dynamic> j) => RekodMarkah(
+        nama: j['nama'] as String,
+        kelas: j['kelas'] as String,
+        avatar: j['avatar'] as int,
+        bintang: j['bintang'] as int,
+        saat: j['saat'] as int,
+        mata: j['mata'] as int,
+      );
+
+  /// Mata tertinggi dahulu; jika sama, masa paling cepat dahulu.
+  static int banding(RekodMarkah a, RekodMarkah b) => a.mata != b.mata ? b.mata - a.mata : a.saat - b.saat;
+}
+
+/// Kemajuan murid & tetapan. Kemajuan peringkat disimpan dalam memori;
+/// Papan Markah disimpan dalam peranti (shared_preferences).
 class Kemajuan extends ChangeNotifier {
+  static const _kunciPapan = 'papan_markah';
+
   String nama = '';
   int avatar = 0;
   String kelas = kelasPilihan.first;
 
-  int bintang = 0;
-
   /// Peringkat tertinggi yang telah ditamatkan (0 = belum ada, 15 = bos tewas).
   int selesai = 0;
-  final Map<int, int> bintangPeringkat = {};
+
+  /// Masa terbaik (saat) bagi setiap peringkat yang telah ditamatkan.
+  final Map<int, int> masaPeringkat = {};
+
+  /// Pemain yang menamatkan permainan, tersusun ikut mata.
+  final List<RekodMarkah> papanMarkah = [];
 
   bool muzik = true;
   bool bunyi = true;
@@ -25,6 +72,15 @@ class Kemajuan extends ChangeNotifier {
   double saizJawi = 1.0;
 
   bool get logMasuk => nama.trim().isNotEmpty;
+
+  /// Satu bintang bagi setiap peringkat yang ditamatkan.
+  int get bintang => masaPeringkat.length;
+
+  int get jumlahSaat => masaPeringkat.values.fold(0, (a, b) => a + b);
+
+  int get mata => masaPeringkat.values.fold(0, (a, s) => a + mataPeringkat(s));
+
+  String get namaPapan => logMasuk ? nama : 'Pengembara';
 
   bool dibuka(int peringkat) => modGuru || peringkat <= selesai + 1;
 
@@ -35,15 +91,58 @@ class Kemajuan extends ChangeNotifier {
     notifyListeners();
   }
 
-  void tambahBintang(int b) {
-    bintang = max(0, bintang + b);
+  /// Tamat peringkat [p] dalam [saat]: bintang hanya sekali, masa terbaik disimpan.
+  void tamatPeringkat(int p, int saat) {
+    if (p > selesai) selesai = p;
+    masaPeringkat[p] = min(masaPeringkat[p] ?? saat, saat);
     notifyListeners();
   }
 
-  void tamatPeringkat(int p, int bintangDapat) {
-    if (p > selesai) selesai = p;
-    bintangPeringkat[p] = max(bintangPeringkat[p] ?? 0, bintangDapat);
+  /// Masukkan pemain ke Papan Markah (dipanggil selepas Kapten Lanun tewas).
+  /// Pemain yang sama (nama + kelas) hanya disimpan dengan mata terbaiknya.
+  void rekodPapanMarkah() {
+    final baru = RekodMarkah(nama: namaPapan, kelas: kelas, avatar: avatar, bintang: bintang, saat: jumlahSaat, mata: mata);
+    final i = papanMarkah.indexWhere((r) => r.nama == baru.nama && r.kelas == baru.kelas);
+    if (i >= 0) {
+      if (RekodMarkah.banding(baru, papanMarkah[i]) >= 0) return;
+      papanMarkah.removeAt(i);
+    }
+    papanMarkah
+      ..add(baru)
+      ..sort(RekodMarkah.banding);
     notifyListeners();
+    _simpanPapan();
+  }
+
+  Future<void> muatPapanMarkah() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      final senarai = sp.getStringList(_kunciPapan) ?? const [];
+      // Gabung dengan rekod dalam memori; setiap pemain kekal dengan mata terbaiknya.
+      final terbaik = <String, RekodMarkah>{};
+      for (final r in [
+        ...papanMarkah,
+        for (final s in senarai) RekodMarkah.dariJson(jsonDecode(s) as Map<String, dynamic>),
+      ]) {
+        final kunci = '${r.nama}|${r.kelas}';
+        final ada = terbaik[kunci];
+        if (ada == null || RekodMarkah.banding(r, ada) < 0) terbaik[kunci] = r;
+      }
+      papanMarkah
+        ..clear()
+        ..addAll(terbaik.values)
+        ..sort(RekodMarkah.banding);
+      notifyListeners();
+    } catch (_) {
+      // Storan tidak tersedia: papan markah kekal dalam memori sahaja.
+    }
+  }
+
+  Future<void> _simpanPapan() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.setStringList(_kunciPapan, [for (final r in papanMarkah) jsonEncode(r.keJson())]);
+    } catch (_) {}
   }
 
   void ubah(void Function() f) {
@@ -52,10 +151,10 @@ class Kemajuan extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Set semula kemajuan (Papan Markah tidak dipadam).
   void setSemula() {
-    bintang = 0;
     selesai = 0;
-    bintangPeringkat.clear();
+    masaPeringkat.clear();
     notifyListeners();
   }
 }

@@ -31,7 +31,10 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   late LogikSilang _logik;
   late List<String> _papan;
   int _nyawa = 3;
-  int _bintangDapat = 0;
+
+  /// Jam randik peringkat (berhenti semasa pop-up & skrin halangan).
+  final _saat = ValueNotifier<int>(0);
+  Timer? _jam;
   _Pop _pop = _Pop.tiada;
   int? _kataTerakhir;
   Set<Sel> _salah = {};
@@ -72,11 +75,18 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     super.initState();
     _mula();
     Bunyi.suasana(bunyiCuaca(_cuaca));
+    _jam = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _pop != _Pop.tiada) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      _saat.value++;
+    });
   }
 
   @override
   void dispose() {
     Bunyi.suasana(null);
+    _jam?.cancel();
+    _saat.dispose();
     _tutupAmaran?.cancel();
     _meter.dispose();
     _gegar.dispose();
@@ -90,7 +100,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     _logik = LogikSilang(_susunan, kata)..seterusnya();
     _papan = papanHuruf(p.kata);
     _nyawa = 3;
-    _bintangDapat = 0;
+    _saat.value = 0;
     _pop = _Pop.tiada;
     _salah = {};
     _halanganSelesai = false;
@@ -139,8 +149,6 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
         _beku.remove(h);
         _pecah = {..._pecah, h};
         Bunyi.kesan('ais_pecah');
-        KemajuanScope.baca(context).tambahBintang(2);
-        _bintangDapat += 2;
         Timer(const Duration(milliseconds: 700), () {
           if (mounted) setState(() => _pecah = {..._pecah}..remove(h));
         });
@@ -220,8 +228,6 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
       setState(() {
         _disambar = {..._disambar}..remove(h);
         _kuiz = null;
-        KemajuanScope.baca(context).tambahBintang(5);
-        _bintangDapat += 5;
       });
       Bunyi.kesan('buka_kunci');
     } else {
@@ -248,15 +254,11 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     });
   }
 
+  /// Petunjuk huruf: masa ditambah [dendaPetunjuk] saat.
   void _petunjuk() {
-    final k = KemajuanScope.baca(context);
     if (_logik.aktif == null) return;
-    if (k.bintang < 5) {
-      _pesan('Perlu sekurang-kurangnya 5 bintang untuk petunjuk.');
-      return;
-    }
     setState(() {
-      if (_logik.petunjuk()) k.tambahBintang(-5);
+      if (_logik.petunjuk()) _saat.value += dendaPetunjuk;
     });
   }
 
@@ -271,8 +273,6 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     setState(() {
       _kataTerakhir = k;
       if (hasil.betul) {
-        KemajuanScope.baca(context).tambahBintang(10);
-        _bintangDapat += 10;
         _pop = _Pop.betul;
         Bunyi.betul();
       } else {
@@ -287,7 +287,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   Future<void> _teruskan() async {
     setState(() => _pop = _Pop.tiada);
     if (_logik.semuaSiap) {
-      KemajuanScope.baca(context).tamatPeringkat(p.no, _nyawa);
+      KemajuanScope.baca(context).tamatPeringkat(p.no, _saat.value);
       setState(() => _pop = _Pop.menang);
       return;
     }
@@ -296,12 +296,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     if (_cuaca == Cuaca.salji) _bekukan(2);
     if (_adaHalangan && !_halanganSelesai && _logik.siap.length == 2) {
       _halanganSelesai = true;
-      final lulus = await pergi<bool>(context, SkrinHalangan(soalan: senaraiHalangan[peringkatHalangan[p.no]!]));
+      await pergi<bool>(context, SkrinHalangan(soalan: senaraiHalangan[peringkatHalangan[p.no]!]));
       if (!mounted) return;
-      if (lulus == true) {
-        KemajuanScope.baca(context).tambahBintang(5);
-        _bintangDapat += 5;
-      }
     }
     setState(() {});
   }
@@ -350,8 +346,16 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
                   child: Text('Peringkat ${p.no} / $peringkatBos · ${p.namaTahap}', style: Fon.rumi(20, w: FontWeight.w800)),
                 ),
                 const SizedBox(width: 8),
-                Pil(warna: W.kuningPucat, sempadan: 2, child: Text(p.fokus, style: Fon.rumi(13))),
+                Flexible(
+                  child: Pil(
+                    warna: W.kuningPucat,
+                    sempadan: 2,
+                    child: Text(p.fokus, maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13)),
+                  ),
+                ),
                 const Spacer(),
+                PilMasa(saat: _saat),
+                const SizedBox(width: 8),
                 Pil(child: BarisHati(nyawa: _nyawa)),
                 const SizedBox(width: 8),
                 PilBintang(bintang: kem.bintang),
@@ -453,7 +457,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
                           children: [
                             const Icon(Icons.lightbulb_rounded, color: W.emas),
                             const SizedBox(width: 4),
-                            Text('Petunjuk −5★', style: Fon.rumi(16)),
+                            Text('Petunjuk +${dendaPetunjuk}s', style: Fon.rumi(16)),
                           ],
                         ),
                       ),
@@ -647,11 +651,6 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
               Text('Betul! Hebat!', style: Fon.rumi(32, w: FontWeight.w800, c: W.hijau)),
               Text(k.jawi, textDirection: TextDirection.rtl, style: Fon.jawi(48, h: 1.5)),
               Text('${k.rumi}  =  ${k.pecahan}', style: Fon.rumi(20)),
-              const SizedBox(height: 6),
-              Pil(
-                warna: W.kuningPucat,
-                child: Text('+10 ★', style: Fon.rumi(20, w: FontWeight.w800, c: W.oren)),
-              ),
               const SizedBox(height: 14),
               Timbul(
                 key: const ValueKey('butang_teruskan'),
@@ -731,20 +730,37 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
             children: [
               Text('Peringkat ${p.no} Selesai!', style: Fon.rumi(32, w: FontWeight.w800)),
               const SizedBox(height: 4),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.elasticOut,
+                builder: (context, s, c) => Transform.scale(scale: s, child: c),
+                child: const Icon(Icons.star_rounded, size: 84, color: W.emas),
+              ),
+              Text('+1 bintang', style: Fon.rumi(20, w: FontWeight.w800, c: W.oren)),
+              const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  for (var b = 0; b < 3; b++)
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: 1),
-                      duration: Duration(milliseconds: 400 + b * 220),
-                      curve: Curves.elasticOut,
-                      builder: (context, s, c) => Transform.scale(scale: s, child: c),
-                      child: Icon(Icons.star_rounded, size: b == 1 ? 72 : 56, color: b < _nyawa ? W.emas : W.kelabuMuda),
+                  Pil(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.timer_rounded, color: W.ungu, size: 20),
+                        const SizedBox(width: 4),
+                        Text('Masa ${formatMasa(_saat.value)}', style: Fon.rumi(17)),
+                      ],
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  Pil(
+                    warna: W.kuningMuda,
+                    child: Text('${mataPeringkat(_saat.value)} mata', style: Fon.rumi(17, w: FontWeight.w800)),
+                  ),
                 ],
               ),
-              Text('Kamu kumpul $_bintangDapat ★ dalam peringkat ini.', style: Fon.rumi(17, w: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text('Lebih cepat menjawab, lebih banyak mata!', style: Fon.rumi(15, w: FontWeight.w600, c: W.kelabu)),
               const SizedBox(height: 16),
               Timbul(
                 key: const ValueKey('butang_ke_peta'),

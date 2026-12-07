@@ -6,6 +6,7 @@ import '../tema.dart';
 import '../widgets/ui.dart';
 import '../widgets/watak_pengembara.dart';
 import 'bab.dart';
+import 'papan_markah.dart';
 import 'profil.dart';
 import 'tetapan.dart';
 
@@ -40,6 +41,18 @@ class SkrinHome extends StatelessWidget {
                   PilBintang(bintang: k.bintang),
                   const SizedBox(width: 8),
                 ],
+                Timbul(
+                  key: const ValueKey('butang_papan_markah'),
+                  width: 48,
+                  height: 48,
+                  radius: 14,
+                  padding: EdgeInsets.zero,
+                  warna: W.kuning,
+                  label: 'Papan Markah',
+                  onTap: () => pergi(context, const SkrinPapanMarkah()),
+                  child: const Icon(Icons.emoji_events_rounded, size: 28, color: W.dakwat),
+                ),
+                const SizedBox(width: 8),
                 Timbul(
                   width: 48,
                   height: 48,

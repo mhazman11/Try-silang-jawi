@@ -28,6 +28,7 @@ class _SilangJawiAppState extends State<SilangJawiApp> with WidgetsBindingObserv
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Bunyi.pasang(widget.kemajuan);
+    widget.kemajuan.muatPapanMarkah();
     // Di telefon lagu tema terus bermula; di pelayar web ia bermula
     // selepas ketikan pertama (lihat butang di laman utama).
     Bunyi.segerak();

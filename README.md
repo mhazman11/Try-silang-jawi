@@ -29,20 +29,27 @@ formula imbuhan; Sebelum / Seterusnya / Langkau) → **Peta Harta Karun** (3 tah
 di atas laluan peta) → **Permainan silang kata** → **Halangan** (peringkat 3 & 9, pilih ejaan betul
 dalam 15 saat) → **Peringkat 15: Lawan Bos Kapten Lanun** → **Destinasi Akhir** (Peti Harta Ilmu).
 
-- Peta Harta Karun memenuhi seluruh skrin (tiada bingkai).
+- Peta Harta Karun memenuhi seluruh skrin sampai ke hujung pada semua saiz skrin (tiada bingkai/latar lain);
+  semua nombor peringkat sentiasa kelihatan.
 - Cuaca & cabaran setiap tahap (`lib/widgets/cuaca.dart`):
   - Tahap 1 Padang Ceria: cerah, tiada cabaran tambahan.
   - Tahap 2 Bukit Berangin: latar bersalji, salji turun, tiupan angin, bunyi angin.
-    **Huruf Beku** – beberapa kekunci dibekukan; ketuk 3 kali untuk pecahkan ais (+2 ★).
+    **Huruf Beku** – beberapa kekunci dibekukan; ketuk 3 kali untuk pecahkan ais.
     Setiap perkataan betul, angin membekukan 2 huruf lagi.
   - Tahap 3 Puncak Petir: latar istana dalam ribut, hujan, kilat berkelip, bunyi hujan.
     **Petir Menyambar** – setiap 18 saat kilat menyambar satu huruf perkataan aktif
     (skrin berkelip & bergegar, bunyi guruh). Huruf itu berkunci sehingga **Kuiz Petir**
-    dijawab betul (+5 ★).
+    dijawab betul.
   - Lawan Bos: latar ribut yang sama; setiap serangan kilat menyalakan langit.
-- Ejaan betul: +10 ★ dan pecahan imbuhan (cth. *sebuah = se + buah*).
+- Ejaan betul: pecahan imbuhan ditunjukkan (cth. *sebuah = se + buah*).
+- **Bintang**: 1 peringkat selesai = 1 bintang sahaja (maksimum 15).
+- **Jam randik** di bar atas (sebelah nyawa) ketika mengeja; berhenti semasa pop-up dan halangan.
+- **Mata**: setiap peringkat = 100 (bintang) + bonus masa (180 − saat menjawab, minimum 0).
+  Lebih cepat menjawab, lebih tinggi mata. Masa terbaik setiap peringkat disimpan.
+- **Papan Markah** (butang trofi sebelah Tetapan di laman utama): pemain yang menewaskan
+  Kapten Lanun, disusun ikut mata (jika sama, masa paling cepat di atas). Disimpan dalam peranti.
 - Ejaan salah: −1 nyawa (3 nyawa), petak salah ditanda merah.
-- Petunjuk huruf: −5 ★ (boleh dimatikan dalam Tetapan).
+- Petunjuk huruf: +15 saat pada jam (boleh dimatikan dalam Tetapan).
 - Lawan bos: setiap ejaan betul → serangan kilat ke atas lanun; salah → lanun menyerang balas.
   Tenaga lanun habis → lanun terbaring, budak bersorak.
 - Bunyi: lagu tema berulang sepanjang permainan; suara "Alhamdulillah" untuk jawapan betul dan
@@ -57,7 +64,7 @@ dalam 15 saat) → **Peringkat 15: Lawan Bos Kapten Lanun** → **Destinasi Akhi
 |---|---|
 | `lib/main.dart` | Titik mula, orientasi landskap, `KemajuanScope` |
 | `lib/tema.dart` | Warna `W`, fon `Fon` (Baloo 2 + Noto Naskh Arabic), `Pentas` 960 × 540 yang diskalakan, `pergi()` |
-| `lib/keadaan.dart` | `Kemajuan` – profil, bintang, peringkat selesai, tetapan |
+| `lib/keadaan.dart` | `Kemajuan` – profil, bintang (1 setiap peringkat), masa terbaik, mata, Papan Markah, tetapan |
 | `lib/data/kandungan.dart` | 3 bab, 15 peringkat (perkataan Jawi, Rumi, pecahan, ayat), soalan halangan, nota ringkas |
 | `lib/data/silang.dart` | Penjana susunan silang kata automatik (kanan ke kiri) |
 | `lib/widgets/grid_silang.dart` | `GridSilang`, `PapanHuruf` dan `LogikSilang` (taip, padam, semak, petunjuk) |
@@ -65,7 +72,7 @@ dalam 15 saat) → **Peringkat 15: Lawan Bos Kapten Lanun** → **Destinasi Akhi
 | `lib/widgets/ui.dart` | Butang `Timbul`, `Pil`, `BarisHati`, `PopUp` dsb. |
 | `lib/widgets/latar_pengembaraan.dart` | Latar pengembaraan setiap skrin |
 | `lib/widgets/watak_pengembara.dart` | Budak pengembara beranimasi (WebP) |
-| `lib/skrin/` | `home`, `profil`, `bab`, `nota`, `peta`, `permainan`, `halangan`, `lawan_bos`, `destinasi`, `tetapan` |
+| `lib/skrin/` | `home`, `profil`, `bab`, `nota`, `peta`, `permainan`, `halangan`, `lawan_bos`, `destinasi`, `tetapan`, `papan_markah` |
 | `lib/bunyi.dart` | Lagu tema dan suara Alhamdulillah / Astaghfirullah (pakej `audioplayers`) |
 | `assets/images/` | Latar, latar salji & ribut (`latar_salji.jpg`, `latar_petir.jpg`), peta penuh skrin, watak budak, budak bersorak, Kapten Lanun |
 | `lib/widgets/cuaca.dart` | Kesan cuaca (salji, angin, hujan, kilat) dan panah kilat |
@@ -80,5 +87,5 @@ besar (56 px) muat 3 baris. Kedudukan nombor peringkat pada peta ada dalam `kedu
 
 ## Belum ada
 
-- Kemajuan disimpan dalam memori sahaja (hilang bila app ditutup).
+- Kemajuan peringkat disimpan dalam memori sahaja (hilang bila app ditutup); Papan Markah disimpan dalam peranti.
 - Kandungan permainan Bab 2 (Diftong & Vokal Berganding) dan Bab 3 (Kata Ulang).

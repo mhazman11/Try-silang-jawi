@@ -26,6 +26,11 @@ const kedudukanNod = <Offset>[
 /// Peringkat 15 (bos) di pintu istana.
 const kedudukanBos = Offset(897, 141);
 
+/// Kawasan peta yang mesti sentiasa kelihatan (semua nod, label & bos).
+const kawasanNod = Rect.fromLTRB(70, 50, 945, 490);
+
+const _dNod = 38.0, _dBos = 56.0;
+
 /// Gambar peta penuh skrin (1920 x 1080).
 const gambarPeta = 'assets/images/peta_harta_karun.jpg';
 
@@ -71,161 +76,202 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final k = KemajuanScope.of(context);
-    return Pentas(
-      // Peta yang sama di belakang supaya tepi skrin bukan 16:9 juga berpeta.
-      latar: gambarPeta,
-      child: Stack(
-        children: [
-          Positioned.fill(child: Image.asset(gambarPeta, fit: BoxFit.cover)),
-          // Penanda halangan.
-          for (final h in kedudukanHalangan)
+    return Scaffold(
+      backgroundColor: const Color(0xFF8FC5E8),
+      body: LayoutBuilder(builder: (context, c) {
+        final w = c.maxWidth, h = c.maxHeight;
+        // Peta "cover": memenuhi skrin sampai ke hujung, tanpa bingkai atau
+        // latar lain di belakang. Bahagian yang dipotong dihadkan supaya semua
+        // nod (kawasanNod) sentiasa kelihatan; jika skrin terlalu jauh dari
+        // 16:9 (cth. tablet 4:3) gambar diregang sedikit, bukan dibingkai.
+        final cover = max(w / lebarPentas, h / tinggiPentas);
+        final vw = (w / cover).clamp(kawasanNod.width, lebarPentas);
+        final vh = (h / cover).clamp(kawasanNod.height, tinggiPentas);
+        final sx = w / vw, sy = h / vh, u = min(sx, sy);
+        final x0 = (kawasanNod.center.dx - vw / 2).clamp(0.0, lebarPentas - vw);
+        final y0 = (kawasanNod.center.dy - vh / 2).clamp(0.0, tinggiPentas - vh);
+        Offset ke(Offset o) => Offset((o.dx - x0) * sx, (o.dy - y0) * sy);
+
+        // Letak [anak] pada titik peta [o]; [sauh] ialah titik anak (pecahan saiznya).
+        Widget letak(Offset o, Widget anak, {Offset sauh = const Offset(-0.5, -0.5), Offset anjak = Offset.zero}) {
+          final s = ke(o) + anjak * u;
+          return Positioned(
+            left: s.dx,
+            top: s.dy,
+            child: Transform.scale(
+              scale: u,
+              alignment: Alignment.topLeft,
+              child: FractionalTranslation(translation: sauh, child: anak),
+            ),
+          );
+        }
+
+        // Bar atas & butang: saiz ikut skrin (seperti skrin lain), lebar penuh.
+        final ui = min(w / lebarPentas, h / tinggiPentas);
+        return Stack(
+          children: [
             Positioned(
-              left: h.dx - 15,
-              top: h.dy - 15,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: kotak(warna: W.kuning, radius: 8, sempadan: 2.5),
-                child: const Icon(Icons.warning_amber_rounded, size: 20, color: W.dakwat),
+              left: -x0 * sx,
+              top: -y0 * sy,
+              width: lebarPentas * sx,
+              height: tinggiPentas * sy,
+              child: Image.asset(gambarPeta, fit: BoxFit.fill),
+            ),
+            // Penanda halangan.
+            for (final o in kedudukanHalangan)
+              letak(
+                o,
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: kotak(warna: W.kuning, radius: 8, sempadan: 2.5),
+                  child: const Icon(Icons.warning_amber_rounded, size: 20, color: W.dakwat),
+                ),
+              ),
+            // Label peti harta (peti dilukis dalam gambar peta).
+            letak(
+              const Offset(805, 108),
+              Pil(
+                warna: W.kuningPucat,
+                sempadan: 2,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                child: Text('Peti Harta Ilmu', style: Fon.rumi(12, w: FontWeight.w800)),
               ),
             ),
-          // Label peti harta (peti dilukis dalam gambar peta).
-          Positioned(
-            right: 20,
-            top: 66,
-            child: Pil(
-              warna: W.kuningPucat,
-              sempadan: 2,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-              child: Text('Peti Harta Ilmu', style: Fon.rumi(12, w: FontWeight.w800)),
-            ),
-          ),
-          for (var i = 0; i < kedudukanNod.length; i++) _nod(context, k, i + 1, kedudukanNod[i]),
-          _nodBos(context, k),
-          // Bar atas.
-          Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: Row(
-              children: [
-                const ButangKembali(),
-                const SizedBox(width: 12),
-                Pil(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-                  child: Text('Peta Harta Karun', style: Fon.rumi(22, w: FontWeight.w800)),
-                ),
-                const SizedBox(width: 8),
-                Pil(
-                  warna: W.kuningPucat,
-                  sempadan: 2,
-                  child: Text('Bab 1 · Perkataan Berimbuhan', style: Fon.rumi(14)),
-                ),
-                const SizedBox(width: 8),
-                Timbul(
-                  key: const ValueKey('butang_nota'),
-                  height: 44,
-                  radius: 12,
-                  bayang: 3,
-                  warna: W.kuning,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  label: 'Buka nota ringkas',
-                  onTap: () => pergi(context, const SkrinNota(dariPeta: true)),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.menu_book_rounded, size: 20, color: W.dakwat),
-                      const SizedBox(width: 4),
-                      Text('Nota', style: Fon.rumi(16)),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                PilBintang(bintang: k.bintang),
-              ],
-            ),
-          ),
-          if (k.selesai >= peringkatBos)
-            Positioned(
-              right: 20,
-              bottom: 18,
-              child: Timbul(
-                warna: W.kuning,
-                radius: 16,
-                height: 48,
-                onTap: () => pergi(context, const SkrinDestinasi()),
-                child: Text('Buka Peti Harta', style: Fon.rumi(18, w: FontWeight.w800)),
+            for (var i = 0; i < kedudukanNod.length; i++)
+              letak(kedudukanNod[i], _nod(context, k, i + 1), sauh: const Offset(-0.5, -_dNod / 2 / (_dNod + 10))),
+            letak(kedudukanBos, _nodBos(context, k), sauh: const Offset(-1, -0.5), anjak: const Offset(_dBos / 2, 0)),
+            Positioned.fill(
+              child: FittedBox(
+                fit: BoxFit.fill,
+                child: SizedBox(width: w / ui, height: h / ui, child: _lapisanUi(context, k)),
               ),
             ),
-        ],
-      ),
+          ],
+        );
+      }),
     );
   }
 
-  Widget _nod(BuildContext context, Kemajuan k, int p, Offset o) {
+  /// Bar atas dan butang peti (di atas peta, tidak menghalang ketikan nod).
+  Widget _lapisanUi(BuildContext context, Kemajuan k) {
+    return Stack(
+      children: [
+        Positioned(
+          top: 16,
+          left: 16,
+          right: 16,
+          child: Row(
+            children: [
+              const ButangKembali(),
+              const SizedBox(width: 12),
+              Pil(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+                child: Text('Peta Harta Karun', style: Fon.rumi(22, w: FontWeight.w800)),
+              ),
+              const SizedBox(width: 8),
+              Pil(
+                warna: W.kuningPucat,
+                sempadan: 2,
+                child: Text('Bab 1 · Perkataan Berimbuhan', style: Fon.rumi(14)),
+              ),
+              const SizedBox(width: 8),
+              Timbul(
+                key: const ValueKey('butang_nota'),
+                height: 44,
+                radius: 12,
+                bayang: 3,
+                warna: W.kuning,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                label: 'Buka nota ringkas',
+                onTap: () => pergi(context, const SkrinNota(dariPeta: true)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.menu_book_rounded, size: 20, color: W.dakwat),
+                    const SizedBox(width: 4),
+                    Text('Nota', style: Fon.rumi(16)),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              PilBintang(bintang: k.bintang),
+            ],
+          ),
+        ),
+        if (k.selesai >= peringkatBos)
+          Positioned(
+            right: 20,
+            bottom: 18,
+            child: Timbul(
+              warna: W.kuning,
+              radius: 16,
+              height: 48,
+              onTap: () => pergi(context, const SkrinDestinasi()),
+              child: Text('Buka Peti Harta', style: Fon.rumi(18, w: FontWeight.w800)),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _nod(BuildContext context, Kemajuan k, int p) {
     final siap = p <= k.selesai;
     final kini = p == k.selesai + 1;
     final buka = k.dibuka(p);
-    final bintang = k.bintangPeringkat[p] ?? 0;
+    final adaBintang = k.masaPeringkat.containsKey(p);
     final warna = siap ? W.hijau : (kini ? W.oren : (buka ? W.ungu : W.kelabu));
-    const d = 38.0;
-    return Positioned(
-      left: o.dx - d / 2,
-      top: o.dy - d / 2,
-      child: Semantics(
-        button: true,
-        label: 'Peringkat $p${siap ? ', selesai' : buka ? '' : ', berkunci'}',
-        child: GestureDetector(
-          key: ValueKey('nod_$p'),
-          onTap: () => _buka(context, p),
-          child: SizedBox(
-            width: d,
-            height: d + 10,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.topCenter,
-              children: [
-                if (kini)
-                  AnimatedBuilder(
-                    animation: _denyut,
-                    builder: (context, _) => Transform.scale(
-                      scale: 1 + _denyut.value * 0.5,
-                      child: Container(
-                        width: d,
-                        height: d,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: W.oren.withValues(alpha: 1 - _denyut.value), width: 4),
-                        ),
+    const d = _dNod;
+    return Semantics(
+      button: true,
+      label: 'Peringkat $p${siap ? ', selesai' : buka ? '' : ', berkunci'}',
+      child: GestureDetector(
+        key: ValueKey('nod_$p'),
+        onTap: () => _buka(context, p),
+        child: SizedBox(
+          width: d,
+          height: d + 10,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              if (kini)
+                AnimatedBuilder(
+                  animation: _denyut,
+                  builder: (context, _) => Transform.scale(
+                    scale: 1 + _denyut.value * 0.5,
+                    child: Container(
+                      width: d,
+                      height: d,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: W.oren.withValues(alpha: 1 - _denyut.value), width: 4),
                       ),
                     ),
                   ),
-                Container(
-                  width: d,
-                  height: d,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: warna,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 3),
-                    boxShadow: const [BoxShadow(color: W.dakwat, offset: Offset(0, 3))],
-                  ),
-                  child: buka
-                      ? Text('$p', style: Fon.rumi(18, c: Colors.white, h: 1))
-                      : const Icon(Icons.lock_rounded, color: Colors.white, size: 17),
                 ),
-                if (siap)
-                  Positioned(
-                    top: d - 5,
-                    child: Row(
-                      children: [
-                        for (var b = 0; b < 3; b++)
-                          Icon(Icons.star_rounded, size: 12, color: b < bintang ? W.emas : Colors.white70),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+              Container(
+                width: d,
+                height: d,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: warna,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 3),
+                  boxShadow: const [BoxShadow(color: W.dakwat, offset: Offset(0, 3))],
+                ),
+                child: buka
+                    ? Text('$p', style: Fon.rumi(18, c: Colors.white, h: 1))
+                    : const Icon(Icons.lock_rounded, color: Colors.white, size: 17),
+              ),
+              // Satu bintang bagi setiap peringkat yang ditamatkan.
+              if (adaBintang)
+                const Positioned(
+                  top: d - 8,
+                  child: Icon(Icons.star_rounded,
+                      size: 18, color: W.emas, shadows: [Shadow(color: W.dakwat, offset: Offset(0, 1.5))]),
+                ),
+            ],
           ),
         ),
       ),
@@ -235,72 +281,69 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
   Widget _nodBos(BuildContext context, Kemajuan k) {
     final buka = k.dibuka(peringkatBos);
     final siap = k.selesai >= peringkatBos;
-    const d = 56.0;
+    const d = _dBos;
     // Label di sebelah kiri nod supaya tidak menutup tangga istana.
-    return Positioned(
-      right: lebarPentas - (kedudukanBos.dx + d / 2),
-      top: kedudukanBos.dy - d / 2,
-      child: Semantics(
-        button: true,
-        label: 'Peringkat $peringkatBos, Bos Kapten Lanun${buka ? '' : ', berkunci'}',
-        child: GestureDetector(
-          key: const ValueKey('nod_$peringkatBos'),
-          onTap: () => _buka(context, peringkatBos),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-                decoration: kotak(warna: W.merah, radius: 999, sempadan: 2, garis: W.dakwat),
-                child: Text('$peringkatBos · Bos: Kapten Lanun', style: Fon.rumi(12, c: Colors.white)),
-              ),
-              const SizedBox(width: 6),
-              SizedBox(
-                width: d,
-                height: d,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _denyut,
-                      builder: (context, _) => Transform.scale(
-                        scale: 1 + _denyut.value * 0.45,
-                        child: Container(
-                          width: d,
-                          height: d,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: W.merah.withValues(alpha: 0.35 * (1 - _denyut.value)),
-                          ),
+    return Semantics(
+      button: true,
+      label: 'Peringkat $peringkatBos, Bos Kapten Lanun${buka ? '' : ', berkunci'}',
+      child: GestureDetector(
+        key: const ValueKey('nod_$peringkatBos'),
+        onTap: () => _buka(context, peringkatBos),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              decoration: kotak(warna: W.merah, radius: 999, sempadan: 2, garis: W.dakwat),
+              child: Text('$peringkatBos · Bos: Kapten Lanun', style: Fon.rumi(12, c: Colors.white)),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: d,
+              height: d,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  AnimatedBuilder(
+                    animation: _denyut,
+                    builder: (context, _) => Transform.scale(
+                      scale: 1 + _denyut.value * 0.45,
+                      child: Container(
+                        width: d,
+                        height: d,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: W.merah.withValues(alpha: 0.35 * (1 - _denyut.value)),
                         ),
                       ),
                     ),
-                    Container(
-                      width: d,
-                      height: d,
-                      decoration: BoxDecoration(
-                        color: siap ? W.hijau : W.merah,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 4),
-                        boxShadow: const [BoxShadow(color: W.dakwat, offset: Offset(0, 4))],
-                      ),
-                      child: CustomPaint(painter: _Tengkorak()),
+                  ),
+                  Container(
+                    width: d,
+                    height: d,
+                    decoration: BoxDecoration(
+                      color: siap ? W.hijau : W.merah,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 4),
+                      boxShadow: const [BoxShadow(color: W.dakwat, offset: Offset(0, 4))],
                     ),
-                    if (!buka)
-                      const Positioned(
-                        right: -4,
-                        bottom: -4,
-                        child: CircleAvatar(
-                          radius: 12,
-                          backgroundColor: W.dakwat,
-                          child: Icon(Icons.lock_rounded, color: Colors.white, size: 14),
-                        ),
+                    child: CustomPaint(painter: _Tengkorak()),
+                  ),
+                  if (!buka)
+                    const Positioned(
+                      right: -4,
+                      bottom: -4,
+                      child: CircleAvatar(
+                        radius: 12,
+                        backgroundColor: W.dakwat,
+                        child: Icon(Icons.lock_rounded, color: Colors.white, size: 14),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -322,8 +365,8 @@ class _Tengkorak extends CustomPainter {
     canvas.drawLine(c + Offset(15, 10) * s, c + Offset(-15, 22) * s, tulang);
     canvas.drawCircle(c + Offset(0, -4) * s, 13 * s, putih);
     canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: c + Offset(0, 9) * s, width: 14 * s, height: 8 * s),
-            Radius.circular(2 * s)),
+        RRect.fromRectAndRadius(
+            Rect.fromCenter(center: c + Offset(0, 9) * s, width: 14 * s, height: 8 * s), Radius.circular(2 * s)),
         putih);
     final mata = Paint()..color = W.merah;
     canvas.drawCircle(c + Offset(-5, -4) * s, 3.6 * s, mata);
@@ -379,7 +422,8 @@ class _Peti extends CustomPainter {
       canvas.drawCircle(Offset(w / 2, h * 0.42), w * 0.6, cahaya);
     }
 
-    final badan = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.08, h * 0.45, w * 0.84, h * 0.5), Radius.circular(w * 0.04));
+    final badan =
+        RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.08, h * 0.45, w * 0.84, h * 0.5), Radius.circular(w * 0.04));
     canvas.drawRRect(badan, kayu);
     canvas.drawRRect(badan, garis);
 

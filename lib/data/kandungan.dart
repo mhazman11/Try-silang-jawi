@@ -290,9 +290,9 @@ const notaBab1 = <Nota>[
   Nota(
     'Cara bermain',
     '1) Baca petunjuk Mendatar / Menegak.  2) Ketik petak kosong.  3) Tekan huruf Jawi pada papan kekunci (kanan ke kiri).  '
-        '4) Tekan Semak. Betul: +10 bintang dan suara "Alhamdulillah". Salah: nyawa −1 dan suara "Astaghfirullah".',
+        '4) Tekan Semak. Betul: suara "Alhamdulillah". Salah: nyawa −1 dan suara "Astaghfirullah". Tamat peringkat: 1 bintang. Jawab lebih cepat untuk mata lebih tinggi!',
     'Kata dasar dahulu → pilih imbuhan → semak huruf yang gugur',
-    [('Petunjuk', '−5 ★'), ('Nyawa', '3 hati'), ('Halangan', '15 saat'), ('Peringkat 15', 'Kapten Lanun')],
+    [('Petunjuk', '+15 saat'), ('Nyawa', '3 hati'), ('Halangan', '15 saat'), ('Peringkat 15', 'Kapten Lanun')],
     'Buka semula nota ini bila-bila masa melalui butang Nota di peta.',
   ),
 ];

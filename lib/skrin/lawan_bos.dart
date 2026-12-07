@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -41,6 +42,10 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
   late List<String> _papan;
   int _nyawa = 3;
   bool _menang = false, _kalah = false, _sibuk = false;
+
+  /// Jam randik pertarungan (berhenti selepas menang / kalah).
+  final _saat = ValueNotifier<int>(0);
+  Timer? _jam;
   Set<Sel> _salah = {};
   String _mesej = 'Eja perkataan dengan betul untuk menyerang!';
 
@@ -54,6 +59,11 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
     super.initState();
     _mula();
     Bunyi.suasana('hujan');
+    _jam = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _menang || _kalah) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      _saat.value++;
+    });
   }
 
   void _mula() {
@@ -62,6 +72,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
     _logik = LogikSilang(_susunan, kata)..seterusnya();
     _papan = papanHuruf(p.kata, jumlah: 16);
     _nyawa = 3;
+    _saat.value = 0;
     _menang = false;
     _kalah = false;
     _sibuk = false;
@@ -75,6 +86,8 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
   @override
   void dispose() {
     Bunyi.suasana(null);
+    _jam?.cancel();
+    _saat.dispose();
     _serang.dispose();
     _balas.dispose();
     _tewas.dispose();
@@ -100,15 +113,11 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
     });
   }
 
+  /// Petunjuk huruf: masa ditambah [dendaPetunjuk] saat.
   void _petunjuk() {
-    final k = KemajuanScope.baca(context);
     if (_kunci || _logik.aktif == null) return;
-    if (k.bintang < 5) {
-      _pesan('Perlu sekurang-kurangnya 5 bintang untuk petunjuk.');
-      return;
-    }
     setState(() {
-      if (_logik.petunjuk()) k.tambahBintang(-5);
+      if (_logik.petunjuk()) _saat.value += dendaPetunjuk;
     });
   }
 
@@ -123,7 +132,6 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
     final kem = KemajuanScope.baca(context);
     final hasil = _logik.semak();
     if (hasil.betul) {
-      kem.tambahBintang(10);
       Bunyi.betul();
       Bunyi.kesan('guruh', isipadu: 0.8);
       setState(() {
@@ -134,10 +142,14 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
       await _serang.forward(from: 0);
       if (!mounted) return;
       if (_logik.semuaSiap) {
+        final masa = _saat.value;
         setState(() => _mesej = 'Kapten Lanun tumbang!');
         await _tewas.forward(from: 0);
         if (!mounted) return;
-        kem.tamatPeringkat(peringkatBos, _nyawa);
+        _saat.value = masa;
+        kem
+          ..tamatPeringkat(peringkatBos, masa)
+          ..rekodPapanMarkah();
         setState(() {
           _menang = true;
           _sibuk = false;
@@ -333,6 +345,8 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    PilMasa(saat: _saat),
                   ],
                 ),
               ),
@@ -502,7 +516,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                   children: [
                     const Icon(Icons.lightbulb_rounded, color: W.emas, size: 20),
                     const SizedBox(width: 4),
-                    Text('Petunjuk −5★', style: Fon.rumi(15)),
+                    Text('Petunjuk +${dendaPetunjuk}s', style: Fon.rumi(15)),
                   ],
                 ),
               ),
@@ -542,9 +556,29 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
           Text('Kapten Lanun Tewas!', style: Fon.rumi(34, w: FontWeight.w800)),
           Text('Kamu mengeja semua perkataan imbuhan dengan betul.',
               textAlign: TextAlign.center, style: Fon.rumi(17, w: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Pil(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star_rounded, color: W.emas, size: 22),
+                    Text(' +1  ·  Masa ${formatMasa(_saat.value)}', style: Fon.rumi(17)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Pil(
+                warna: W.kuningMuda,
+                child: Text('Jumlah ${KemajuanScope.of(context).mata} mata', style: Fon.rumi(17, w: FontWeight.w800)),
+              ),
+            ],
+          ),
           const SizedBox(height: 4),
-          BarisHati(nyawa: _nyawa, saiz: 28),
-          const SizedBox(height: 16),
+          Text('Nama kamu kini dalam Papan Markah!', style: Fon.rumi(15, w: FontWeight.w600, c: W.kelabu)),
+          const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

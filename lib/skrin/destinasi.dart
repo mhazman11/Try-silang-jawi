@@ -65,7 +65,7 @@ class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProvid
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(Icons.star_rounded, color: W.emas, size: 28),
-                            Text(' ${k.bintang} bintang dikumpul', style: Fon.rumi(18)),
+                            Text(' ${k.bintang} bintang · ${k.mata} mata · masa ${formatMasa(k.jumlahSaat)}', style: Fon.rumi(18)),
                           ],
                         ),
                       ],
