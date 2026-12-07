@@ -24,7 +24,7 @@ void main() {
     expect(senaraiPeringkat, hasLength(peringkatBos));
     expect(senaraiPeringkat.last.no, peringkatBos);
     final semua = {for (final p in senaraiPeringkat) ...p.kata.map((k) => k.jawi)};
-    for (final w in ['داٴتس', 'ممينوم', 'مميليه', 'منظاهير', 'مڠوکوس', 'مڽوسو', 'سيواٴن', 'يقيني', 'ڤرکمبڠن', 'ڤکرجاٴن']) {
+    for (final w in ['دأتس', 'ممينوم', 'مميليه', 'منظاهير', 'مڠوکوس', 'مڽوسو', 'سيواٴن', 'يقيني', 'ڤرکمبڠن', 'ڤکرجاٴن']) {
       expect(semua, contains(w));
     }
   });

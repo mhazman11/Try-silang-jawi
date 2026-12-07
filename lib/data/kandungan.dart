@@ -13,7 +13,7 @@ class Bab {
 
 const senaraiBab = <Bab>[
   Bab('Perkataan Berimbuhan', 'ڤرکاتاٴن برايمبوهن',
-      'Awalan, akhiran dan apitan. Semua perkataan dari buku dimainkan dalam 3 tahap.', ['داٴتس', 'ممينوم', 'ڤکرجاٴن'],
+      'Awalan, akhiran dan apitan. Semua perkataan dari buku dimainkan dalam 3 tahap.', ['دأتس', 'ممينوم', 'ڤکرجاٴن'],
       ada: true),
   Bab('Diftong & Vokal Berganding', 'ديفتوڠ دان ووکل برݢنديڠ',
       'Baca perkataan dan ayat diftong (ai, au, oi) serta dua vokal berganding.', ['ڤولاو', 'سوڠاي', 'دوا']),
@@ -53,8 +53,8 @@ const senaraiPeringkat = <Peringkat>[
   // TAHAP 1 · Padang Ceria
   Peringkat(1, 1, 'Awalan س، ک، د', [
     Perkataan('سأيکور', 'seekor', 'se + ekor', 'Abang nampak ___ burung di dahan.'),
-    Perkataan('داٴتس', 'di atas', 'di + atas', 'Buku itu diletakkan ___ meja.'),
-    Perkataan('کاٴتس', 'ke atas', 'ke + atas', 'Layang-layang terbang tinggi ___.'),
+    Perkataan('دأتس', 'di atas', 'di + atas', 'Buku itu diletakkan ___ meja.'),
+    Perkataan('کأتس', 'ke atas', 'ke + atas', 'Layang-layang terbang tinggi ___.'),
     Perkataan('سبواه', 'sebuah', 'se + buah', 'Adik ada ___ buku cerita baharu.'),
   ]),
   Peringkat(2, 1, 'Awalan س، ک، د', [
@@ -77,14 +77,14 @@ const senaraiPeringkat = <Peringkat>[
     Perkataan('ڤواڠي', 'pewangi', 'pe + wangi', 'Ibu menyembur ___ di dalam bilik.'),
   ]),
   Peringkat(5, 2, 'Awalan م، ڤم، مم', [
-    Perkataan('منايق', 'menaik', 'me + naik', 'Belon itu ___ tinggi ke langit.'),
+    Perkataan('مناءيق', 'menaik', 'me + naik', 'Belon itu ___ tinggi ke langit.'),
     Perkataan('مياقيني', 'meyakini', 'me + yakin + i', 'Saya ___ kebolehan diri sendiri.'),
     Perkataan('ڤمبورو', 'pemburu', 'pem + buru', '___ itu masuk ke dalam hutan.'),
     Perkataan('مميليه', 'memilih', 'mem + pilih', 'Kakak ___ baju berwarna biru.'),
   ]),
   Peringkat(6, 2, 'Awalan مم، ڤن، من', [
     Perkataan('ممفوکوس', 'memfokus', 'mem + fokus', 'Murid ___ kepada pelajaran.'),
-    Perkataan('ممورنيس', 'memvarnis', 'mem + varnis', 'Ayah ___ meja kayu itu.'),
+    Perkataan('ممۏرنيس', 'memvarnis', 'mem + varnis', 'Ayah ___ meja kayu itu.'),
     Perkataan('ڤنتدبير', 'pentadbir', 'pen + tadbir', 'Guru besar ialah ___ sekolah.'),
     Perkataan('منجاهيت', 'menjahit', 'men + jahit', 'Nenek ___ baju raya.'),
   ]),
@@ -178,16 +178,16 @@ const notaBab1 = <Nota>[
     'Imbuhan ialah huruf yang ditambah pada kata dasar untuk membentuk perkataan baharu. Ada 3 jenis: awalan (di depan), '
         'akhiran (di belakang) dan apitan (depan dan belakang). Jawi ditulis dari kanan ke kiri, jadi awalan berada di sebelah KANAN.',
     'Imbuhan + Kata dasar = Perkataan berimbuhan',
-    [('Awalan', 'د + اتس = داٴتس'), ('Akhiran', 'بنتو + ان = بنتوان'), ('Apitan', 'ڤ + کرجا + ٴن = ڤکرجاٴن'), ('Kata dasar', 'کرجا')],
+    [('Awalan', 'د + اتس = دأتس'), ('Akhiran', 'بنتو + ان = بنتوان'), ('Apitan', 'ڤ + کرجا + ٴن = ڤکرجاٴن'), ('Kata dasar', 'کرجا')],
     'Imbuhan sentiasa ditulis BERSAMBUNG dengan kata dasar, tidak dijarakkan.',
   ),
   Nota(
     'Awalan س، ک، د',
-    'Awalan se-, ke- dan di- ditulis dengan satu huruf sahaja: س، ک، د. Jika kata dasar bermula dengan bunyi vokal '
-        '(contoh: atas, ekor), tambah tanda hamzah selepas awalan.',
-    'س / ک / د + kata dasar   ·   kata dasar bermula vokal → tambah ٴ',
-    [('di atas', 'د + اتس = داٴتس'), ('ke atas', 'ک + اتس = کاٴتس'), ('seekor', 'س + ايکور = سأيکور'), ('sebuah', 'س + بواه = سبواه')],
-    'Dalam Jawi, di- juga ditulis bersambung: داٴتس',
+    'Awalan se-, ke- dan di- ditulis dengan satu huruf sahaja: س، ک، د. Jika kata dasar bermula dengan alif '
+        '(contoh: atas, ekor), huruf alif itu ditulis dengan hamzah: أ.',
+    'س / ک / د + kata dasar   ·   ا di awal kata dasar → أ',
+    [('di atas', 'د + اتس = دأتس'), ('ke atas', 'ک + اتس = کأتس'), ('seekor', 'س + ايکور = سأيکور'), ('sebuah', 'س + بواه = سبواه')],
+    'Dalam Jawi, di- juga ditulis bersambung: دأتس',
   ),
   Nota(
     'Awalan بر، تر، ڤر',
@@ -200,7 +200,7 @@ const notaBab1 = <Nota>[
     'Awalan ڤ / م',
     'Awalan pe- / me- ditulis ڤ atau م sahaja apabila kata dasar bermula dengan huruf dalam petak di bawah.',
     'ڤ / م + kata dasar',
-    [('perawat', 'ڤ + راوت = ڤراوت'), ('pelabur', 'ڤ + لابور = ڤلابور'), ('meminum', 'م + مينوم = ممينوم'), ('menaik', 'م + نايق = منايق')],
+    [('perawat', 'ڤ + راوت = ڤراوت'), ('pelabur', 'ڤ + لابور = ڤلابور'), ('meminum', 'م + مينوم = ممينوم'), ('menaik', 'م + نايق = مناءيق')],
     'Huruf pertama kata dasar dikekalkan.',
     huruf: ['ر', 'ل', 'م', 'ن', 'و', 'ي'],
   ),
@@ -209,7 +209,7 @@ const notaBab1 = <Nota>[
     'Awalan pem- / mem- digunakan apabila kata dasar bermula dengan huruf dalam petak di bawah. Jika kata dasar bermula dengan ڤ, '
         'huruf ڤ itu DIGUGURKAN.',
     'ڤم / مم + kata dasar   ·   ڤ di awal kata dasar → gugur',
-    [('pemburu', 'ڤم + بورو = ڤمبورو'), ('memfokus', 'مم + فوکوس = ممفوکوس'), ('memvarnis', 'مم + ورنيس = ممورنيس'), ('memilih', 'مم + ڤيليه = مميليه')],
+    [('pemburu', 'ڤم + بورو = ڤمبورو'), ('memfokus', 'مم + فوکوس = ممفوکوس'), ('memvarnis', 'مم + ۏرنيس = ممۏرنيس'), ('memilih', 'مم + ڤيليه = مميليه')],
     'pilih → memilih: ڤ hilang, jadi tulis مميليه (bukan ممڤيليه).',
     huruf: ['ب', 'ف', 'ڤ', 'و'],
   ),

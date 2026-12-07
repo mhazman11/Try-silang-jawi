@@ -190,7 +190,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> {
                         siap: _logik.siap,
                         aktif: aktif,
                         salah: _salah,
-                        lebarMaks: 430,
+                        // Ruang dalam kad: 462 − 2×14 padding − 2×3.5 garis = 427.
+                        lebarMaks: 420,
                         tinggiMaks: 340,
                         saizMaks: 50,
                         onTapSel: (s) => setState(() {

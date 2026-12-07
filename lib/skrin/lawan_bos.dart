@@ -23,7 +23,7 @@ class SkrinLawanBos extends StatefulWidget {
 
 // Kedudukan dalam panel pertarungan (928 x 228).
 const _lebarPanel = 928.0, _tinggiPanel = 228.0;
-const _budak = Offset(150, 112), _lanun = Offset(772, 112);
+const _budak = Offset(150, 136), _lanun = Offset(772, 136);
 
 double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 
@@ -242,35 +242,35 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
               // Bayang.
               for (final x in [_budak.dx, _lanun.dx])
                 Positioned(
-                  left: x - 60,
-                  bottom: 18,
+                  left: x - 52,
+                  bottom: 8,
                   child: Container(
-                    width: 120,
+                    width: 104,
                     height: 16,
                     decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(99)),
                   ),
                 ),
               // Watak budak.
               Positioned(
-                left: _budak.dx - 70 + lunge + goyangBudak,
-                bottom: 22 - apungBudak - sorak,
+                left: _budak.dx - 55 + lunge + goyangBudak,
+                bottom: 12 - apungBudak - sorak,
                 child: _tint(
                   merahBudak,
                   _menang
-                      ? Image.asset('assets/images/budak_sorak.png', height: 190)
-                      : const WatakPengembara(lebar: 128),
+                      ? Image.asset('assets/images/budak_sorak.png', height: 150)
+                      : const WatakPengembara(lebar: 100),
                 ),
               ),
               // Watak lanun.
               Positioned(
-                left: _lanun.dx - 72 + goyangLanun + serbu + (tw > 0 ? tw * 24 : 0),
-                bottom: 22 - apungLanun,
+                left: _lanun.dx - 58 + goyangLanun + serbu + (tw > 0 ? tw * 24 : 0),
+                bottom: 12 - apungLanun,
                 child: Transform.rotate(
                   angle: sudutTewas,
                   alignment: Alignment.bottomCenter,
                   child: _tint(
                     terserang,
-                    Transform.flip(flipX: true, child: Image.asset('assets/images/lanun.png', height: 196)),
+                    Transform.flip(flipX: true, child: Image.asset('assets/images/lanun.png', height: 150)),
                   ),
                 ),
               ),
@@ -279,7 +279,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                 for (var i = 0; i < 3; i++)
                   Positioned(
                     left: _lanun.dx + 70 + cos(ap * 2 * pi + i * 2.1) * 34,
-                    top: 150 + sin(ap * 2 * pi + i * 2.1) * 10,
+                    top: 175 + sin(ap * 2 * pi + i * 2.1) * 10,
                     child: const Icon(Icons.star_rounded, color: W.kuning, size: 24),
                   ),
               // Serangan kilat & kesan.
@@ -319,8 +319,8 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Pengembara ', style: Fon.rumi(15)),
-                          BarisHati(nyawa: _nyawa, saiz: 22),
+                          Text('Pengembara ', style: Fon.rumi(13)),
+                          BarisHati(nyawa: _nyawa, saiz: 18),
                         ],
                       ),
                     ),
@@ -335,12 +335,12 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Kapten Lanun ', style: Fon.rumi(15, c: W.maroon)),
+                      Text('Kapten Lanun ', style: Fon.rumi(13, c: W.maroon)),
                       for (var i = 0; i < p.kata.length; i++)
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
-                          width: 22,
-                          height: 14,
+                          width: 18,
+                          height: 12,
                           margin: const EdgeInsets.only(left: 3),
                           decoration: BoxDecoration(
                             color: i < _tenaga ? W.merah : W.kelabuMuda,
@@ -396,8 +396,8 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
           siap: _logik.siap,
           aktif: _logik.aktif,
           salah: _salah,
-          lebarMaks: 372,
-          tinggiMaks: 262,
+          lebarMaks: 366,
+          tinggiMaks: 254,
           saizMaks: 42,
           onTapSel: (s) {
             if (_kunci) return;
@@ -500,7 +500,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
             const Spacer(),
             Timbul(
               key: const ValueKey('butang_serang'),
-              width: 190,
+              width: 215,
               height: 44,
               radius: 14,
               warna: W.kuning,
