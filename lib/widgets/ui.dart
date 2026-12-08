@@ -70,16 +70,18 @@ class Timbul extends StatelessWidget {
   }
 }
 
-/// Butang kembali (segi empat kecil dengan anak panah).
+/// Butang kembali (segi empat kecil dengan anak panah), diikuti butang
+/// rumah untuk terus ke laman utama (boleh dimatikan dengan [rumah]).
 class ButangKembali extends StatelessWidget {
-  const ButangKembali({super.key, this.onTap, this.label = 'Kembali'});
+  const ButangKembali({super.key, this.onTap, this.label = 'Kembali', this.rumah = true});
 
   final VoidCallback? onTap;
   final String label;
+  final bool rumah;
 
   @override
   Widget build(BuildContext context) {
-    return Timbul(
+    final kembali = Timbul(
       width: 44,
       height: 44,
       radius: 12,
@@ -88,6 +90,32 @@ class ButangKembali extends StatelessWidget {
       label: label,
       onTap: onTap ?? () => Navigator.of(context).maybePop(),
       child: const Icon(Icons.chevron_left_rounded, size: 32, color: W.dakwat),
+    );
+    if (!rumah) return kembali;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [kembali, const SizedBox(width: 8), const ButangRumah()],
+    );
+  }
+}
+
+/// Butang rumah: tutup semua skrin dan kembali ke laman utama.
+class ButangRumah extends StatelessWidget {
+  const ButangRumah({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Timbul(
+      key: const ValueKey('butang_rumah'),
+      width: 44,
+      height: 44,
+      radius: 12,
+      bayang: 3,
+      padding: EdgeInsets.zero,
+      warna: W.kuning,
+      label: 'Laman utama',
+      onTap: () => Navigator.of(context).popUntil((r) => r.isFirst),
+      child: const Icon(Icons.home_rounded, size: 26, color: W.dakwat),
     );
   }
 }

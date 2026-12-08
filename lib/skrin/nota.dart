@@ -61,6 +61,8 @@ class _SkrinNotaState extends State<SkrinNota> {
                 ),
                 child: Row(
                   children: [
+                    const ButangRumah(),
+                    const SizedBox(width: 12),
                     const Icon(Icons.menu_book_rounded, color: Colors.white, size: 30),
                     const SizedBox(width: 10),
                     Expanded(

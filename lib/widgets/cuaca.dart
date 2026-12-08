@@ -37,7 +37,6 @@ Cuaca cuacaBab3(int tahap) => switch (tahap) {
 String? latarCuaca(Cuaca c) => switch (c) {
       Cuaca.salji => 'assets/images/latar_salji.jpg',
       Cuaca.ribut => 'assets/images/latar_petir.jpg',
-      // Latar sementara Bab 3 (dipotong daripada peta pulau).
       Cuaca.kabus => 'assets/images/bab3_menara_jam.jpg',
       Cuaca.elektrik => 'assets/images/bab3_teknologi.jpg',
       Cuaca.pasir => 'assets/images/bab3_padang_pasir.jpg',
@@ -47,9 +46,13 @@ String? latarCuaca(Cuaca c) => switch (c) {
 
 /// Bunyi suasana berulang bagi cuaca (lihat [Bunyi.suasana]).
 String? bunyiCuaca(Cuaca c) => switch (c) {
-      Cuaca.salji || Cuaca.pasir => 'angin',
-      Cuaca.ribut || Cuaca.laut => 'hujan',
-      Cuaca.cerah || Cuaca.kabus || Cuaca.elektrik => null,
+      Cuaca.cerah => 'suasana_padang',
+      Cuaca.salji => 'angin',
+      Cuaca.ribut => 'hujan',
+      Cuaca.kabus => 'suasana_menara',
+      Cuaca.elektrik => 'suasana_teknologi',
+      Cuaca.pasir => 'suasana_gurun',
+      Cuaca.laut => 'suasana_laut',
     };
 
 /// Lapisan cuaca yang bergerak. Letak di atas gambar latar, di bawah kandungan.

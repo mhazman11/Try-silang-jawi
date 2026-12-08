@@ -10,6 +10,7 @@ import 'package:silangjawi/skrin/lawan_bos.dart';
 import 'package:silangjawi/skrin/lawan_gurita.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
+import 'package:silangjawi/widgets/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void _saizSkrin(WidgetTester t) {
@@ -131,6 +132,30 @@ void main() {
     expect(k.bintang, 1);
     expect(k.masaPeringkat.containsKey(1), isTrue);
     expect(k.mata, mataPeringkat(k.masaPeringkat[1]!));
+
+    // Terus ke peringkat seterusnya tanpa kembali ke peta.
+    expect(find.text('Peringkat Seterusnya'), findsOneWidget);
+    // Fon ujian lebar menolak butang keluar kotak; panggil terus.
+    t.widget<Timbul>(find.byKey(const ValueKey('butang_peringkat_seterusnya'))).onTap!();
+    await t.pumpAndSettle();
+    expect(find.textContaining('Peringkat 2 / 15'), findsOneWidget);
+    expect(find.text('Peringkat 1 Selesai!'), findsNothing);
+  });
+
+  testWidgets('Butang rumah di setiap skrin kembali ke laman utama', (t) async {
+    _saizSkrin(t);
+    await t.pumpWidget(SilangJawiApp(kemajuan: Kemajuan()..modGuru = true));
+    await t.tap(find.byKey(const ValueKey('butang_mula_main')));
+    await t.pumpAndSettle();
+    expect(find.text('Pilih Bab'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('bab_0')));
+    await t.pumpAndSettle();
+    // Nota → butang rumah terus ke laman utama.
+    expect(find.byKey(const ValueKey('butang_rumah')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('butang_rumah')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('butang_mula_main')), findsOneWidget);
+    expect(find.text('Pilih Bab'), findsNothing);
   });
 
   testWidgets('Jam randik berjalan dan petunjuk menambah 15 saat', (t) async {

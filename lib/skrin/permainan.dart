@@ -14,6 +14,8 @@ import '../widgets/grid_silang.dart';
 import '../widgets/panel_petunjuk.dart';
 import '../widgets/ui.dart';
 import 'halangan.dart';
+import 'lawan_bos.dart';
+import 'lawan_gurita.dart';
 
 enum _Pop { tiada, betul, salah, kalah, menang }
 
@@ -91,7 +93,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   void initState() {
     super.initState();
     _mula();
-    Bunyi.suasana(bunyiCuaca(_cuaca));
+    Bunyi.suasana(bunyiCuaca(_cuaca), pemilik: this);
     _jam = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _pop != _Pop.tiada) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -101,7 +103,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
 
   @override
   void dispose() {
-    Bunyi.suasana(null);
+    Bunyi.lepasSuasana(this);
     _jam?.cancel();
     _saat.dispose();
     _tutupAmaran?.cancel();
@@ -385,6 +387,21 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
       _salah = {};
       _pop = _Pop.tiada;
     });
+  }
+
+  /// Peringkat selepas ini ialah bos (Istana Lanun / Raksasa Gurita).
+  bool get _seterusnyaBos => p.no + 1 >= (_bab3 ? peringkatBosBab3 : peringkatBos);
+
+  /// Terus ke peringkat seterusnya tanpa kembali ke peta.
+  void _keSeterusnya() {
+    final Widget skrin;
+    if (_seterusnyaBos) {
+      skrin = _bab3 ? const SkrinLawanGurita() : const SkrinLawanBos();
+    } else {
+      final senarai = _bab3 ? senaraiPeringkatBab3 : senaraiPeringkat;
+      skrin = SkrinPermainan(peringkat: senarai[p.no]);
+    }
+    pergi(context, skrin, ganti: true);
   }
 
   void _pesan(String s) {
@@ -846,7 +863,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
         );
       case _Pop.menang:
         return PopUp(
-          lebar: 480,
+          lebar: 520,
           warna: W.kuningPucat,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -885,14 +902,42 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
               const SizedBox(height: 4),
               Text('Lebih cepat menjawab, lebih banyak mata!', style: Fon.rumi(15, w: FontWeight.w600, c: W.kelabu)),
               const SizedBox(height: 16),
-              Timbul(
-                key: const ValueKey('butang_ke_peta'),
-                width: 220,
-                height: 52,
-                radius: 16,
-                warna: W.kuning,
-                onTap: () => Navigator.of(context).maybePop(),
-                child: Text('Ke Peta', style: Fon.rumi(22, w: FontWeight.w800)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Timbul(
+                    key: const ValueKey('butang_ke_peta'),
+                    height: 52,
+                    radius: 16,
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.map_rounded, size: 22, color: W.dakwat),
+                        const SizedBox(width: 6),
+                        Text('Ke Peta', style: Fon.rumi(20)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Timbul(
+                    key: const ValueKey('butang_peringkat_seterusnya'),
+                    height: 52,
+                    radius: 16,
+                    warna: W.kuning,
+                    label: _seterusnyaBos ? 'Lawan bos' : 'Peringkat ${p.no + 1}',
+                    onTap: _keSeterusnya,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_seterusnyaBos ? 'Lawan Bos!' : 'Peringkat Seterusnya',
+                            style: Fon.rumi(20, w: FontWeight.w800)),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.arrow_forward_rounded, size: 24, color: W.dakwat),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

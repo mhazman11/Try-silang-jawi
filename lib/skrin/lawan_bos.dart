@@ -58,7 +58,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
   void initState() {
     super.initState();
     _mula();
-    Bunyi.suasana('hujan');
+    Bunyi.suasana('hujan', pemilik: this);
     _jam = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _menang || _kalah) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -85,7 +85,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
 
   @override
   void dispose() {
-    Bunyi.suasana(null);
+    Bunyi.lepasSuasana(this);
     _jam?.cancel();
     _saat.dispose();
     _serang.dispose();
