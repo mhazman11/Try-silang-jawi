@@ -66,6 +66,10 @@ class Kemajuan extends ChangeNotifier {
   /// Masa terbaik (saat) bagi setiap peringkat yang telah ditamatkan.
   final Map<int, int> masaPeringkat = {};
 
+  /// Bab 2 (Diftong, Vokal Berganding & Kata Ganda).
+  int selesaiBab2 = 0;
+  final Map<int, int> masaBab2 = {};
+
   /// Bab 3 (Kata Serapan): peringkat tertinggi yang ditamatkan dan masa terbaik.
   int selesaiBab3 = 0;
   final Map<int, int> masaBab3 = {};
@@ -82,9 +86,9 @@ class Kemajuan extends ChangeNotifier {
   bool get logMasuk => nama.trim().isNotEmpty;
 
   /// Satu bintang bagi setiap peringkat yang ditamatkan.
-  int get bintang => masaPeringkat.length + masaBab3.length;
+  int get bintang => masaPeringkat.length + masaBab2.length + masaBab3.length;
 
-  Iterable<int> get _semuaMasa => masaPeringkat.values.followedBy(masaBab3.values);
+  Iterable<int> get _semuaMasa => masaPeringkat.values.followedBy(masaBab2.values).followedBy(masaBab3.values);
 
   int get jumlahSaat => _semuaMasa.fold(0, (a, b) => a + b);
 
@@ -92,7 +96,13 @@ class Kemajuan extends ChangeNotifier {
 
   String get namaPapan => logMasuk ? nama : 'Pengembara';
 
-  bool dibuka(int peringkat, {int bab = 1}) => modGuru || peringkat <= (bab == 3 ? selesaiBab3 : selesai) + 1;
+  bool dibuka(int peringkat, {int bab = 1}) => modGuru || peringkat <= selesaiBab(bab) + 1;
+
+  /// Peringkat tertinggi yang ditamatkan dalam [bab].
+  int selesaiBab(int bab) => switch (bab) { 2 => selesaiBab2, 3 => selesaiBab3, _ => selesai };
+
+  /// Masa terbaik setiap peringkat dalam [bab].
+  Map<int, int> masaBab(int bab) => switch (bab) { 2 => masaBab2, 3 => masaBab3, _ => masaPeringkat };
 
   void simpanProfil(String n, int a, String k) {
     nama = n.trim();
@@ -103,7 +113,10 @@ class Kemajuan extends ChangeNotifier {
 
   /// Tamat peringkat [p] dalam [saat]: bintang hanya sekali, masa terbaik disimpan.
   void tamatPeringkat(int p, int saat, {int bab = 1}) {
-    if (bab == 3) {
+    if (bab == 2) {
+      if (p > selesaiBab2) selesaiBab2 = p;
+      masaBab2[p] = min(masaBab2[p] ?? saat, saat);
+    } else if (bab == 3) {
       if (p > selesaiBab3) selesaiBab3 = p;
       masaBab3[p] = min(masaBab3[p] ?? saat, saat);
     } else {
@@ -172,6 +185,8 @@ class Kemajuan extends ChangeNotifier {
   void setSemula() {
     selesai = 0;
     masaPeringkat.clear();
+    selesaiBab2 = 0;
+    masaBab2.clear();
     selesaiBab3 = 0;
     masaBab3.clear();
     notifyListeners();

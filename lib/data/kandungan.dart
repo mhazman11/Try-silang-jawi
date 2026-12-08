@@ -16,7 +16,9 @@ const senaraiBab = <Bab>[
       'Awalan, akhiran dan apitan. Semua perkataan dari buku dimainkan dalam 3 tahap.', ['دأتس', 'ممينوم', 'ڤکرجاٴن'],
       ada: true),
   Bab('Diftong & Vokal Berganding', 'ديفتوڠ دان ووکل برݢنديڠ',
-      'Baca perkataan dan ayat diftong (ai, au, oi) serta dua vokal berganding.', ['ڤولاو', 'سوڠاي', 'دوا']),
+      'Diftong (ai, au, oi), vokal berganding dan kata ganda. Teroka gua kelawar, gunung berapi dan hutan rimba.',
+      ['ڤولاو', 'لاءوت', 'بوکو٢'],
+      ada: true),
   Bab('Kata Serapan Inggeris & Arab', 'کات سراڤن ايڠݢريس دان عرب',
       'Perkataan pinjaman bahasa Inggeris dan Arab. Belayar ke 3 pulau dan lawan Raksasa Gurita.', ['تيکيت', 'کومڤوتر', 'دعاء'],
       ada: true),
@@ -39,18 +41,22 @@ class Peringkat {
 
   final int no, tahap;
 
-  /// Bab 1 (Perkataan Berimbuhan) atau Bab 3 (Kata Serapan).
+  /// Bab 1 (Perkataan Berimbuhan), Bab 2 (Diftong, Vokal Berganding & Kata Ganda)
+  /// atau Bab 3 (Kata Serapan).
   final int bab;
   final String fokus;
   final List<Perkataan> kata;
 
-  String get namaTahap => bab == 3
-      ? const ['', 'Pulau Menara Jam', 'Pulau Kota Teknologi', 'Pulau Padang Pasir', 'Pelabuhan Ribut'][tahap]
-      : const ['', 'Padang Ceria', 'Bukit Berangin', 'Puncak Petir', 'Istana Lanun'][tahap];
+  String get namaTahap => switch (bab) {
+        3 => const ['', 'Pulau Menara Jam', 'Pulau Kota Teknologi', 'Pulau Padang Pasir', 'Pelabuhan Ribut'][tahap],
+        2 => const ['', 'Gua Kelawar', 'Gunung Berapi', 'Hutan Rimba', 'Sarang Raja Kelawar'][tahap],
+        _ => const ['', 'Padang Ceria', 'Bukit Berangin', 'Puncak Petir', 'Istana Lanun'][tahap],
+      };
 
-  /// Had grid: perkataan serapan Bab 3 lebih panjang (cth. ايميݢريسين, 10 huruf).
-  int get maxLajur => bab == 3 ? 11 : 9;
-  int get maxBaris => bab == 3 ? 10 : 8;
+  /// Had grid: perkataan serapan Bab 3 (cth. ايميݢريسين, 10 huruf) dan kata
+  /// ganda separa Bab 2 (cth. برجالن-جالن, 11 huruf) lebih panjang.
+  int get maxLajur => switch (bab) { 2 => 12, 3 => 11, _ => 9 };
+  int get maxBaris => switch (bab) { 2 => 11, 3 => 10, _ => 8 };
 }
 
 /// Peringkat terakhir (bos Kapten Lanun).

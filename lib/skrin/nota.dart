@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../data/bab2.dart';
 import '../data/bab3.dart';
 import '../data/kandungan.dart';
 import '../tema.dart';
 import '../widgets/ui.dart';
 import 'peta.dart';
+import 'peta_bab2.dart';
 import 'peta_bab3.dart';
 
-/// Nota Ringkas Bab 1 atau Bab 3 (pop-up selepas murid memilih bab).
+/// Nota Ringkas Bab 1, 2 atau 3 (pop-up selepas murid memilih bab).
 /// Sebelum / Seterusnya di bawah, Langkau di kanan atas.
 class SkrinNota extends StatefulWidget {
   const SkrinNota({super.key, this.dariPeta = false, this.bab = 1});
 
-  /// 1 = Perkataan Berimbuhan, 3 = Kata Serapan.
+  /// 1 = Perkataan Berimbuhan, 2 = Diftong & Kata Ganda, 3 = Kata Serapan.
   final int bab;
 
   /// Dibuka dari butang Nota di peta: Langkau / Mula Main hanya menutup nota.
@@ -29,20 +31,21 @@ class _SkrinNotaState extends State<SkrinNota> {
     if (widget.dariPeta) {
       Navigator.of(context).maybePop();
     } else {
-      pergi(context, widget.bab == 3 ? const SkrinPetaBab3() : const SkrinPeta(), ganti: true);
+      pergi(context, switch (widget.bab) { 2 => const SkrinPetaBab2(), 3 => const SkrinPetaBab3(), _ => const SkrinPeta() },
+          ganti: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final bab3 = widget.bab == 3;
-    final senarai = bab3 ? notaBab3 : notaBab1;
-    final warna = bab3 ? warnaBab3 : W.oren;
+    final bab = widget.bab;
+    final senarai = switch (bab) { 2 => notaBab2, 3 => notaBab3, _ => notaBab1 };
+    final warna = switch (bab) { 2 => warnaBab2, 3 => warnaBab3, _ => W.oren };
     final n = senarai[_i];
     final akhir = _i == senarai.length - 1;
     return Pentas(
       redup: true,
-      latar: bab3 ? gambarPetaBab3 : 'assets/images/peta_harta_karun.jpg',
+      latar: switch (bab) { 2 => gambarPetaBab2, 3 => gambarPetaBab3, _ => 'assets/images/peta_harta_karun.jpg' },
       child: Center(
         child: Container(
           width: 800,
@@ -69,8 +72,20 @@ class _SkrinNotaState extends State<SkrinNota> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(bab3 ? 'NOTA RINGKAS · BAB 3 KATA SERAPAN INGGERIS & ARAB' : 'NOTA RINGKAS · BAB 1 PERKATAAN BERIMBUHAN',
-                              style: Fon.rumi(12, w: FontWeight.w800, c: bab3 ? const Color(0xFFA5F3FC) : const Color(0xFFFFD9A0), h: 1.1)),
+                          Text(
+                              switch (bab) {
+                                2 => 'NOTA RINGKAS · BAB 2 DIFTONG, VOKAL BERGANDING & KATA GANDA',
+                                3 => 'NOTA RINGKAS · BAB 3 KATA SERAPAN INGGERIS & ARAB',
+                                _ => 'NOTA RINGKAS · BAB 1 PERKATAAN BERIMBUHAN',
+                              },
+                              style: Fon.rumi(12,
+                                  w: FontWeight.w800,
+                                  c: switch (bab) {
+                                    2 => const Color(0xFFDDD6FE),
+                                    3 => const Color(0xFFA5F3FC),
+                                    _ => const Color(0xFFFFD9A0),
+                                  },
+                                  h: 1.1)),
                           Text(n.tajuk, style: Fon.rumi(24, w: FontWeight.w800, c: Colors.white, h: 1.15)),
                         ],
                       ),
@@ -127,7 +142,7 @@ class _SkrinNotaState extends State<SkrinNota> {
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            Text(bab3 ? 'Huruf penting:' : 'Huruf awal kata dasar:', style: Fon.rumi(14, c: W.kelabu)),
+                            Text(bab == 1 ? 'Huruf awal kata dasar:' : 'Huruf penting:', style: Fon.rumi(14, c: W.kelabu)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Directionality(

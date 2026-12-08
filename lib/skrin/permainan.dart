@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../data/bab2.dart';
 import '../data/bab3.dart';
 import '../data/kandungan.dart';
 import '../data/silang.dart';
@@ -11,11 +12,13 @@ import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/cuaca.dart';
 import '../widgets/grid_silang.dart';
+import '../widgets/haiwan_bab2.dart';
 import '../widgets/panel_petunjuk.dart';
 import '../widgets/ui.dart';
 import 'halangan.dart';
 import 'lawan_bos.dart';
 import 'lawan_gurita.dart';
+import 'lawan_kelawar.dart';
 
 enum _Pop { tiada, betul, salah, kalah, menang }
 
@@ -44,20 +47,31 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   bool _halanganSelesai = false;
 
   // ---------- Cuaca & cabaran tahap ----------
-  late final Cuaca _cuaca = _bab3 ? cuacaBab3(p.tahap) : cuacaTahap(p.tahap);
+  late final Cuaca _cuaca = cuacaBab(p.bab, p.tahap);
   final _rawak = Random();
 
+  bool get _bab2 => p.bab == 2;
   bool get _bab3 => p.bab == 3;
+
+  /// Bab 2: serbuan lahar / kelawar / monyet yang sedang dilukis.
+  JenisSerbuan _jenisSerbuan = JenisSerbuan.lahar;
+  List<Offset> _sasaranSerbuan = const [];
+  int _serbuan = 0;
 
   /// Huruf dihalang pada papan kekunci (Bab 1 Tahap 2: ais, Kota Teknologi:
   /// kekunci rosak, Padang Pasir: pasir) → ketukan berbaki.
-  bool get _adaHalangKekunci => _cuaca == Cuaca.salji || _cuaca == Cuaca.elektrik || _cuaca == Cuaca.pasir;
+  bool get _adaHalangKekunci => const {Cuaca.salji, Cuaca.elektrik, Cuaca.pasir, Cuaca.gunung, Cuaca.hutan}.contains(_cuaca);
   GayaHalang get _gayaHalang => switch (_cuaca) {
         Cuaca.elektrik => GayaHalang.rosak,
         Cuaca.pasir => GayaHalang.pasir,
+        Cuaca.gunung => GayaHalang.batu,
+        Cuaca.hutan => GayaHalang.monyet,
         _ => GayaHalang.ais,
       };
-  int get _ketukanHalang => _cuaca == Cuaca.salji ? 3 : 2;
+  int get _ketukanHalang => _cuaca == Cuaca.salji || _cuaca == Cuaca.gunung ? 3 : 2;
+
+  /// Gunung Berapi & Gua Kelawar: gangguan datang setiap kali meter penuh.
+  bool get _adaMeter => _cuaca == Cuaca.ribut || _cuaca == Cuaca.gunung || _cuaca == Cuaca.gua;
 
   /// Pulau Menara Jam: petak yang ditutup kabus (ketik untuk lap).
   Set<Sel> _kabus = {};
@@ -86,7 +100,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   Peringkat get p => widget.peringkat;
 
   /// Halangan muncul di peringkat 3 dan 9 (Bab 3: 4 dan 9) – penanda kuning pada peta.
-  Map<int, int> get _halangan => _bab3 ? peringkatHalanganBab3 : peringkatHalangan;
+  Map<int, int> get _halangan => switch (p.bab) { 2 => peringkatHalanganBab2, 3 => peringkatHalanganBab3, _ => peringkatHalangan };
   bool get _adaHalangan => _halangan.containsKey(p.no);
 
   @override
@@ -128,9 +142,12 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     _disambar = {};
     _kabus = {};
     _kuiz = null;
-    if (_adaHalangKekunci) _bekukan(_cuaca == Cuaca.elektrik ? 2 : 3, amaran: false);
+    if (_adaHalangKekunci) {
+      _bekukan(switch (_cuaca) { Cuaca.elektrik || Cuaca.hutan => 2, Cuaca.gunung => 1, _ => 3 }, amaran: false);
+    }
     if (_cuaca == Cuaca.kabus) _tutupKabus(5, amaran: false);
-    if (_cuaca == Cuaca.ribut) _meter.forward(from: 0);
+    if (_cuaca == Cuaca.gua) _tutupKabus(3, amaran: false);
+    if (_adaMeter) _meter.forward(from: 0);
   }
 
   /// Pulau Menara Jam: kabus menutup [n] petak kosong.
@@ -140,7 +157,11 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
         if (!_logik.isian.containsKey(e.key) && !_kabus.contains(e.key)) e.key,
     ]..shuffle(_rawak);
     _kabus = {..._kabus, ...calon.take(n)};
-    if (amaran && calon.isNotEmpty) _tunjukAmaran('Kabus tebal! ${min(n, calon.length)} petak ditutup kabus.');
+    if (amaran && calon.isNotEmpty) {
+      _tunjukAmaran(_cuaca == Cuaca.gua
+          ? 'Kelawar menyerbu! ${min(n, calon.length)} petak dihinggapi kelawar.'
+          : 'Kabus tebal! ${min(n, calon.length)} petak ditutup kabus.');
+    }
   }
 
   /// Petak seterusnya yang akan diisi dalam perkataan aktif.
@@ -156,7 +177,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   void _tekanSel(Sel s) {
     if (_kabus.contains(s)) {
       setState(() => _kabus = {..._kabus}..remove(s));
-      Bunyi.kesan('buka_kunci', isipadu: 0.5);
+      Bunyi.kesan(_cuaca == Cuaca.gua ? 'kelawar' : 'buka_kunci', isipadu: 0.5);
       return;
     }
     setState(() {
@@ -178,17 +199,59 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   void _bekukan(int n, {bool amaran = true}) {
     final calon = _hurufPenting()..removeWhere(_beku.containsKey);
     calon.shuffle(_rawak);
-    for (final h in calon.take(n)) {
+    final pilih = calon.take(n).toList();
+    for (final h in pilih) {
       _beku[h] = _ketukanHalang;
+    }
+    if (amaran && pilih.isNotEmpty && _cuaca == Cuaca.hutan) {
+      _serbu(JenisSerbuan.monyet, [for (final h in pilih) _letakKekunci(h)]);
+      Bunyi.kesan('monyet');
     }
     if (amaran && calon.isNotEmpty) {
       final m = min(n, calon.length);
       _tunjukAmaran(switch (_cuaca) {
         Cuaca.elektrik => 'Litar pintas! $m kekunci rosak.',
         Cuaca.pasir => 'Ribut pasir! $m huruf tertimbus.',
+        Cuaca.hutan => 'Monyet nakal! $m huruf diduduki monyet.',
         _ => 'Angin sejuk bertiup! $m huruf membeku.',
       });
     }
+  }
+
+  void _serbu(JenisSerbuan jenis, List<Offset> sasaran) {
+    _jenisSerbuan = jenis;
+    _sasaranSerbuan = sasaran;
+    _serbuan++;
+  }
+
+  /// Gunung Berapi: lahar menyembur ke 2 huruf, kemudian keras menjadi batu.
+  void _letus() {
+    final calon = _hurufPenting()..removeWhere(_beku.containsKey);
+    if (calon.isEmpty || _beku.length >= 4) return;
+    calon.shuffle(_rawak);
+    final pilih = calon.take(2).toList();
+    setState(() => _serbu(JenisSerbuan.lahar, [for (final h in pilih) _letakKekunci(h)]));
+    _gegar.forward(from: 0);
+    Bunyi.kesan('lahar');
+    Timer(const Duration(milliseconds: 650), () {
+      if (!mounted) return;
+      setState(() {
+        for (final h in pilih) {
+          _beku[h] = _ketukanHalang;
+        }
+        _tunjukAmaran('Gunung meletus! ${pilih.length} huruf disimbah lahar & jadi batu.');
+      });
+    });
+  }
+
+  /// Gua Kelawar: sekawan kelawar hinggap pada 2 petak kosong.
+  void _kawanan() {
+    if (_kabus.length >= 5) return;
+    setState(() {
+      _serbu(JenisSerbuan.kelawar, const [Offset(200, 220), Offset(290, 300)]);
+      _tutupKabus(2);
+    });
+    Bunyi.kesan('kelawar');
   }
 
   void _tunjukAmaran(String s) {
@@ -203,13 +266,14 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     final baki = (_beku[h] ?? 1) - 1;
     setState(() {
       final ais = _cuaca == Cuaca.salji;
+      final batu = _cuaca == Cuaca.gunung;
       if (baki > 0) {
         _beku[h] = baki;
-        Bunyi.kesan('ais_ketuk', isipadu: ais ? 1 : 0.6);
+        Bunyi.kesan(batu ? 'batu_ketuk' : 'ais_ketuk', isipadu: ais || batu ? 1 : 0.6);
       } else {
         _beku.remove(h);
         _pecah = {..._pecah, h};
-        Bunyi.kesan(ais ? 'ais_pecah' : 'buka_kunci');
+        Bunyi.kesan(ais ? 'ais_pecah' : (batu ? 'batu_pecah' : (_cuaca == Cuaca.hutan ? 'monyet' : 'buka_kunci')));
         Timer(const Duration(milliseconds: 700), () {
           if (mounted) setState(() => _pecah = {..._pecah}..remove(h));
         });
@@ -221,6 +285,11 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   void _sambar() {
     if (!mounted) return;
     final sedia = _pop == _Pop.tiada && _kuiz == null && (ModalRoute.of(context)?.isCurrent ?? true);
+    if (_cuaca != Cuaca.ribut) {
+      if (sedia) _cuaca == Cuaca.gunung ? _letus() : _kawanan();
+      _meter.forward(from: 0);
+      return;
+    }
     if (sedia && _disambar.length < 2) {
       final aktif = _logik.aktif;
       var calon = [
@@ -303,7 +372,9 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     if (_disambar.contains(h)) return _bukaKuiz(h);
     final seterusnya = _petakSeterusnya;
     if (seterusnya != null && _kabus.contains(seterusnya)) {
-      _tunjukAmaran('Petak itu ditutup kabus. Ketik petak untuk lap dahulu.');
+      _tunjukAmaran(_cuaca == Cuaca.gua
+          ? 'Ada kelawar di petak itu! Ketik petak untuk halau dahulu.'
+          : 'Petak itu ditutup kabus. Ketik petak untuk lap dahulu.');
       setState(() {});
       return;
     }
@@ -360,21 +431,29 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     }
     _logik.seterusnya();
     // Setiap perkataan betul: cabaran pulau / tahap datang semula.
-    if (_adaHalangKekunci) _bekukan(_cuaca == Cuaca.elektrik ? 1 : 2);
+    if (_adaHalangKekunci && _cuaca != Cuaca.gunung) _bekukan(_cuaca == Cuaca.elektrik ? 1 : 2);
     if (_cuaca == Cuaca.kabus) _tutupKabus(3);
+    if (_cuaca == Cuaca.gua) _tutupKabus(2);
     if (_adaHalangan && !_halanganSelesai && _logik.siap.length == 2) {
       _halanganSelesai = true;
       final i = _halangan[p.no]!;
       await pergi<bool>(
         context,
-        _bab3
-            ? SkrinHalangan(
-                soalan: senaraiHalanganBab3[i],
-                tajuk: 'Lanun Kecil!',
-                cerita: 'Bot lanun kecil menghalang laluan kapal. Pilih ejaan yang betul untuk mengusirnya!',
-                lulus: 'Hebat! Lanun kecil melarikan diri.',
-              )
-            : SkrinHalangan(soalan: senaraiHalangan[i]),
+        switch (p.bab) {
+          2 => SkrinHalangan(
+              soalan: senaraiHalanganBab2[i],
+              tajuk: 'Kelawar Penjaga!',
+              cerita: 'Kelawar penjaga menghalang laluan. Pilih ejaan yang betul untuk menghalaunya!',
+              lulus: 'Hebat! Kelawar penjaga terbang pergi.',
+            ),
+          3 => SkrinHalangan(
+              soalan: senaraiHalanganBab3[i],
+              tajuk: 'Lanun Kecil!',
+              cerita: 'Bot lanun kecil menghalang laluan kapal. Pilih ejaan yang betul untuk mengusirnya!',
+              lulus: 'Hebat! Lanun kecil melarikan diri.',
+            ),
+          _ => SkrinHalangan(soalan: senaraiHalangan[i]),
+        },
       );
       if (!mounted) return;
     }
@@ -390,15 +469,15 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   }
 
   /// Peringkat selepas ini ialah bos (Istana Lanun / Raksasa Gurita).
-  bool get _seterusnyaBos => p.no + 1 >= (_bab3 ? peringkatBosBab3 : peringkatBos);
+  bool get _seterusnyaBos => p.no + 1 >= switch (p.bab) { 2 => peringkatBosBab2, 3 => peringkatBosBab3, _ => peringkatBos };
 
   /// Terus ke peringkat seterusnya tanpa kembali ke peta.
   void _keSeterusnya() {
     final Widget skrin;
     if (_seterusnyaBos) {
-      skrin = _bab3 ? const SkrinLawanGurita() : const SkrinLawanBos();
+      skrin = switch (p.bab) { 2 => const SkrinLawanKelawar(), 3 => const SkrinLawanGurita(), _ => const SkrinLawanBos() };
     } else {
-      final senarai = _bab3 ? senaraiPeringkatBab3 : senaraiPeringkat;
+      final senarai = switch (p.bab) { 2 => senaraiPeringkatBab2, 3 => senaraiPeringkatBab3, _ => senaraiPeringkat };
       skrin = SkrinPermainan(peringkat: senarai[p.no]);
     }
     pergi(context, skrin, ganti: true);
@@ -480,6 +559,7 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
                         tinggiMaks: 340,
                         saizMaks: 50,
                         tutup: _kabus,
+                        gayaTutup: _cuaca == Cuaca.gua ? GayaTutup.kelawar : GayaTutup.kabus,
                         onTapSel: _tekanSel,
                       ),
                     ),
@@ -577,6 +657,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
             ),
           ),
           if (_cuaca == Cuaca.ribut) Positioned.fill(child: PanahKilat(sasaran: _sasaranKilat, kali: _kilat)),
+          if (_bab2)
+            Positioned.fill(child: Serbuan(jenis: _jenisSerbuan, sasaran: _sasaranSerbuan, kali: _serbuan)),
           if (_amaran != null)
             Positioned(
               top: 64,
@@ -612,17 +694,27 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
     );
   }
 
-  String get _tipSalah => !_bab3
-      ? 'Ingat: imbuhan ditulis bersambung dengan kata dasar.'
-      : (p.tahap >= 3
-          ? 'Ingat: istilah Arab biasanya kekal ejaan asal.'
-          : 'Ingat: eja ikut bunyi sebutan Melayu (ڤ ݢ ۏ چ ڠ).');
+  String get _tipSalah => switch (p.bab) {
+        2 => switch (p.tahap) {
+            1 => 'Ingat: diftong ai, au, oi ditulis TANPA hamzah.',
+            2 => 'Ingat: vokal berganding au, ai, ui perlu hamzah (ء); ua, ia, iu tidak.',
+            3 => 'Ingat: kata ganda penuh guna ٢; kata ganda separa guna sempang (-).',
+            _ => 'Ingat: sebut perlahan-lahan dan kira suku katanya.',
+          },
+        3 => p.tahap >= 3
+            ? 'Ingat: istilah Arab biasanya kekal ejaan asal.'
+            : 'Ingat: eja ikut bunyi sebutan Melayu (ڤ ݢ ۏ چ ڠ).',
+        _ => 'Ingat: imbuhan ditulis bersambung dengan kata dasar.',
+      };
 
   IconData get _ikonCabaran => switch (_cuaca) {
         Cuaca.kabus => Icons.cloud_rounded,
         Cuaca.elektrik => Icons.electric_bolt_rounded,
         Cuaca.pasir => Icons.air_rounded,
         Cuaca.ribut => Icons.bolt_rounded,
+        Cuaca.gua => Icons.nightlight_round,
+        Cuaca.gunung => Icons.local_fire_department_rounded,
+        Cuaca.hutan => Icons.forest_rounded,
         _ => Icons.ac_unit_rounded,
       };
 
@@ -631,12 +723,58 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
         Cuaca.elektrik => const Color(0xFF0E7490),
         Cuaca.pasir => const Color(0xFFB45309),
         Cuaca.ribut => const Color(0xFF3B2A86),
+        Cuaca.gua => const Color(0xFF4C1D95),
+        Cuaca.gunung => const Color(0xFFC2410C),
+        Cuaca.hutan => const Color(0xFF15803D),
         _ => const Color(0xFF1B6FA8),
       };
 
   /// Jalur cabaran di atas papan huruf (Tahap 2: huruf beku, Tahap 3: petir,
   /// Bab 3: kabus, kekunci rosak, ribut pasir).
   Widget _bannerCabaran() {
+    if (_bab2) {
+      final (tajuk, arahan) = switch (_cuaca) {
+        Cuaca.gua => ('KELAWAR!', 'Petak ada kelawar? Ketik petak untuk halau.'),
+        Cuaca.gunung => ('LAHAR!', 'Huruf jadi batu? Ketuk 3 kali untuk pecahkan.'),
+        _ => ('MONYET NAKAL!', 'Ketuk huruf yang diduduki monyet 2 kali.'),
+      };
+      return Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: kotak(warna: _warnaCabaran, radius: 12, sempadan: 2.5),
+        child: Row(
+          children: [
+            Icon(_ikonCabaran, color: Colors.white, size: 24),
+            const SizedBox(width: 6),
+            Text(tajuk, style: Fon.rumi(15, w: FontWeight.w800, c: Colors.white)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(arahan,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
+            ),
+            if (_adaMeter) ...[
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 70,
+                height: 12,
+                child: AnimatedBuilder(
+                  animation: _meter,
+                  builder: (context, _) => ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: _meter.value,
+                      backgroundColor: const Color(0xFFE4E1EE),
+                      valueColor: AlwaysStoppedAnimation(
+                          Color.lerp(const Color(0xFFFFD43B), const Color(0xFFFF3D00), _meter.value)!),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     if (_bab3) {
       final (tajuk, arahan) = switch (_cuaca) {
         Cuaca.kabus => ('KABUS!', 'Petak berkabus? Ketik petak untuk lap.'),

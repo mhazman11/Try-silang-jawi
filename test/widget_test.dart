@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:silangjawi/bunyi.dart';
+import 'package:silangjawi/data/bab2.dart';
 import 'package:silangjawi/data/bab3.dart';
 import 'package:silangjawi/data/kandungan.dart';
 import 'package:silangjawi/data/silang.dart';
@@ -9,6 +10,7 @@ import 'package:silangjawi/main.dart';
 import 'package:silangjawi/papan_dalam_talian.dart';
 import 'package:silangjawi/skrin/lawan_bos.dart';
 import 'package:silangjawi/skrin/lawan_gurita.dart';
+import 'package:silangjawi/skrin/lawan_kelawar.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
 import 'package:silangjawi/widgets/ui.dart';
@@ -422,5 +424,128 @@ void main() {
     expect(find.text('Raksasa Gurita Tewas!'), findsOneWidget);
     expect(k.selesaiBab3, peringkatBosBab3);
     expect(k.papanMarkah, hasLength(1));
+  });
+
+  testWidgets('Bab 2: Mod Guru membuka nota & peta Gua dan Gunung Berapi', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    await t.pumpWidget(SilangJawiApp(kemajuan: k));
+    await t.tap(find.byKey(const ValueKey('butang_mula_main')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('bab_1')));
+    await t.pump();
+    expect(find.text('Tamatkan Bab 1 dahulu untuk membuka Bab 2.'), findsOneWidget);
+
+    k.ubah(() => k.modGuru = true);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('bab_1')));
+    await t.pumpAndSettle();
+    expect(find.text('Apa itu diftong?'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('butang_langkau')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Peta Gua & Gunung Berapi'), findsOneWidget);
+    expect(find.text('15 · Bos: Raja Kelawar'), findsOneWidget);
+    expect(find.byKey(const ValueKey('nod2_14')), findsOneWidget);
+  });
+
+  testWidgets('Bab 2 Gua Kelawar: halau kelawar, eja diftong, dapat bintang Bab 2', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    final p = senaraiPeringkatBab2[0];
+    final cermin = _Cermin(p);
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), k));
+    expect(find.text('KELAWAR!'), findsOneWidget);
+    final kelawar = find.bySemanticsLabel(RegExp(r'^Petak .*ditutup kelawar, ketik untuk halau'));
+    expect(kelawar, findsNWidgets(3));
+
+    for (var i = 0; i < p.kata.length; i++) {
+      for (var n = 0; n < 40 && kelawar.evaluate().isNotEmpty; n++) {
+        await t.tap(kelawar.first);
+        await t.pump();
+      }
+      await t.tap(find.byKey(ValueKey('petunjuk_$i')));
+      await t.pump();
+      await cermin.taip(t, i, p.kata[i].huruf);
+      await t.tap(find.byKey(const ValueKey('butang_semak')));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Betul! Hebat!'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('butang_teruskan')));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    expect(find.text('Peringkat 1 Selesai!'), findsOneWidget);
+    expect(k.selesaiBab2, 1);
+    expect(k.selesai, 0);
+    expect(k.bintang, 1);
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('Bab 2 Gunung Berapi: lahar jadi batu, pecah selepas 3 ketukan', (t) async {
+    _saizSkrin(t);
+    final p = senaraiPeringkatBab2[4];
+    expect(p.tahap, 2);
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), Kemajuan()));
+    expect(find.text('LAHAR!'), findsOneWidget);
+    final batu = find.bySemanticsLabel(RegExp(r'menjadi batu, ketuk 3 kali lagi'));
+    expect(batu, findsOneWidget);
+    final h = t.getSemantics(batu).label.split(' ')[1];
+    for (var i = 0; i < 3; i++) {
+      await t.tap(find.byKey(ValueKey('kekunci_$h')));
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.bySemanticsLabel(RegExp('Huruf $h menjadi batu')), findsNothing);
+
+    // Meter penuh → gunung meletus, 2 huruf lagi disimbah lahar.
+    await t.pump(const Duration(seconds: 18));
+    await t.pump(const Duration(milliseconds: 800));
+    expect(find.bySemanticsLabel(RegExp(r'menjadi batu, ketuk 3 kali lagi')), findsNWidgets(2));
+    await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('Bab 2 Hutan Rimba: monyet duduk atas 2 huruf', (t) async {
+    _saizSkrin(t);
+    final p = senaraiPeringkatBab2[9];
+    expect(p.tahap, 3);
+    await t.pumpWidget(_bungkus(SkrinPermainan(peringkat: p), Kemajuan()));
+    expect(find.text('MONYET NAKAL!'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'diduduki monyet, ketuk 2 kali lagi')), findsNWidgets(2));
+  });
+
+  testWidgets('Lawan Raja Kelawar: salah → kelawar hinggap, betul → Raja Kelawar tewas', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    final p = senaraiPeringkatBab2.last;
+    final cermin = _Cermin(p);
+    await t.pumpWidget(_bungkus(const SkrinLawanKelawar(), k));
+
+    await t.tap(find.byKey(const ValueKey('cip_0')));
+    await t.pump();
+    for (var i = 0; i < p.kata[0].huruf.length; i++) {
+      await t.tap(find.byKey(const ValueKey('kekunci_ت')));
+      await t.pump();
+    }
+    await t.tap(find.byKey(const ValueKey('butang_serang')));
+    await t.pump(const Duration(milliseconds: 1000));
+    expect(find.bySemanticsLabel('Nyawa 2 daripada 3'), findsWidgets);
+    final kelawar = find.bySemanticsLabel(RegExp(r'^Petak .*ditutup kelawar'));
+    expect(kelawar, findsWidgets);
+
+    for (var i = 0; i < p.kata.length; i++) {
+      for (var n = 0; n < 40 && kelawar.evaluate().isNotEmpty; n++) {
+        await t.tap(kelawar.first);
+        await t.pump();
+      }
+      await t.tap(find.byKey(ValueKey('cip_$i')));
+      await t.pump();
+      await cermin.taip(t, i, p.kata[i].huruf);
+      await t.tap(find.byKey(const ValueKey('butang_serang')));
+      await t.pump(const Duration(milliseconds: 1100));
+      await t.pump(const Duration(milliseconds: 1300));
+    }
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Raja Kelawar Tewas!'), findsOneWidget);
+    expect(k.selesaiBab2, peringkatBosBab2);
   });
 }

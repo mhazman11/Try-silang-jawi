@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silangjawi/data/bab2.dart';
 import 'package:silangjawi/data/bab3.dart';
 import 'package:silangjawi/data/kandungan.dart';
 import 'package:silangjawi/data/silang.dart';
@@ -91,5 +92,44 @@ void main() {
       expect(q.betul, inInclusiveRange(0, q.pilihan.length - 1));
     }
     expect(notaBab3, hasLength(11));
+  });
+
+  test('Bab 2: 15 peringkat diftong, vokal berganding & kata ganda, semua muat dalam grid', () {
+    expect(senaraiPeringkatBab2, hasLength(peringkatBosBab2));
+    for (final p in senaraiPeringkatBab2) {
+      expect(p.bab, 2);
+      final s = susun([for (final k in p.kata) k.huruf], maxLajur: p.maxLajur, maxBaris: p.maxBaris);
+      expect(s, isNotNull, reason: 'Bab 2 peringkat ${p.no} tidak dapat disusun');
+      expect(s!.letak, hasLength(p.kata.length));
+      for (final l in s.letak) {
+        final h = p.kata[l.kata].huruf;
+        for (var i = 0; i < l.panjang; i++) {
+          expect(s.huruf[l.sel[i]], h[i]);
+        }
+      }
+      // Angka ٢ dan sempang tidak pernah menjadi titik silang.
+      for (final e in s.milik.entries) {
+        if (e.value.length > 1) expect(bolehSilang(s.huruf[e.key]!), isTrue, reason: 'Bab 2 peringkat ${p.no}');
+      }
+      final papan = papanHuruf(p.kata);
+      expect(papan.length, lessThanOrEqualTo(18), reason: 'Bab 2 peringkat ${p.no}');
+      for (final k in p.kata) {
+        for (final h in k.huruf) {
+          expect(papan, contains(h));
+        }
+      }
+    }
+  });
+
+  test('Bab 2: halangan, nota dan kata ganda', () {
+    for (final q in senaraiHalanganBab2) {
+      expect(q.pilihan.toSet(), hasLength(q.pilihan.length));
+      expect(q.betul, inInclusiveRange(0, q.pilihan.length - 1));
+    }
+    expect(notaBab2, hasLength(10));
+    final semua = {for (final p in senaraiPeringkatBab2) ...p.kata.map((k) => k.jawi)};
+    for (final w in ['ڤولاو', 'سوڠاي', 'امبوي', 'بواه', 'لاءوت', 'کوءيه', 'بوکو٢', 'برجالن-جالن', 'بواه-بواهن']) {
+      expect(semua, contains(w));
+    }
   });
 }

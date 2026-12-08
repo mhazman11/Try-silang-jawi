@@ -13,7 +13,7 @@ class SkrinBab extends StatelessWidget {
   static const _warna = [W.oren, W.ungu, W.hijau];
 
   /// Bab 1 sentiasa dibuka. Bab 2 & 3 dibuka selepas bos Bab 1 tewas
-  /// (Bab 3 tidak menunggu Bab 2 kerana Bab 2 belum siap).
+  /// (Bab 3 tidak perlu menunggu Bab 2).
   static bool dibuka(Kemajuan k, int i) => i == 0 || k.modGuru || k.selesai >= peringkatBos;
 
   /// Nombor bab dalam buku bagi kad ke-[i].
@@ -86,7 +86,7 @@ class SkrinBab extends StatelessWidget {
     final buka = dibuka(k, i);
     final kepala = _warna[i];
     final jumlah = b.ada ? peringkatBos : 12;
-    final siap = !b.ada ? 0 : (i == 2 ? k.selesaiBab3 : k.selesai).clamp(0, peringkatBos);
+    final siap = !b.ada ? 0 : k.selesaiBab(i + 1).clamp(0, peringkatBos);
     return Semantics(
       button: true,
       label: 'Bab ${i + 1}: ${b.tajuk}${buka ? '' : ', berkunci'}',

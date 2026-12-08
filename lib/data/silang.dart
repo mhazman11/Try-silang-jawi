@@ -34,6 +34,9 @@ class Susunan {
   Letak letakKata(int k) => letak.firstWhere((l) => l.kata == k);
 }
 
+/// Angka ٢ dan tanda sempang (kata ganda) tidak dijadikan titik silang.
+bool bolehSilang(String h) => h != '٢' && h != '-';
+
 /// Susun perkataan supaya setiap satu bersilang dengan yang lain.
 /// Pulangkan susunan paling padat, atau null jika tidak muat.
 Susunan? susun(List<List<String>> kata, {int maxLajur = 9, int maxBaris = 8}) {
@@ -66,7 +69,7 @@ Susunan? susun(List<List<String>> kata, {int maxLajur = 9, int maxBaris = 8}) {
         if (d.length != 1) continue;
         final turun = !d.first;
         for (var i = 0; i < w.length; i++) {
-          if (w[i] != e.value) continue;
+          if (w[i] != e.value || !bolehSilang(w[i])) continue;
           final r0 = e.key.$1 - (turun ? i : 0);
           final c0 = e.key.$2 - (turun ? 0 : i);
           if (!_boleh(g, arah, w, r0, c0, turun)) continue;
@@ -116,7 +119,7 @@ bool _boleh(Map<Sel, String> g, Map<Sel, Set<bool>> arah, List<String> w, int r0
     final s = (r0 + dr * k, c0 + dc * k);
     final ada = g[s];
     if (ada != null) {
-      if (ada != w[k] || arah[s]!.contains(turun)) return false;
+      if (ada != w[k] || !bolehSilang(ada) || arah[s]!.contains(turun)) return false;
       silang++;
     } else {
       final jiran = turun ? [(s.$1, s.$2 - 1), (s.$1, s.$2 + 1)] : [(s.$1 - 1, s.$2), (s.$1 + 1, s.$2)];

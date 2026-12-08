@@ -58,6 +58,25 @@ dalam 15 saat) → **Peringkat 15: Lawan Bos Kapten Lanun** → **Destinasi Akhi
 - Tetapan: muzik, kesan bunyi, petunjuk, saiz huruf Jawi, **mod guru** (buka semua peringkat),
   set semula kemajuan.
 
+## Bab 2: Diftong, Vokal Berganding & Kata Ganda
+
+Pilih Bab → Bab 2 (dibuka selepas Bab 1 tamat, atau Mod Guru) → **Nota Ringkas** 10 halaman
+(diftong au/ai/oi, vokal berganding ua/ia/iu dan au/ai/ui dengan hamzah, kata ganda penuh ٢ dan
+separa -) → **Peta Gua & Gunung Berapi** → 14 peringkat + bos. Data: `lib/data/bab2.dart`.
+
+| Kawasan | Peringkat | Tajuk | Gangguan |
+|---|---|---|---|
+| Gua Kelawar | 1–4 | Diftong | Kelawar hinggap pada petak grid (ketik untuk halau); kawanan baru datang setiap kali meter penuh dan selepas setiap jawapan betul |
+| Gunung Berapi | 5–9 | Vokal berganding | Gunung meletus setiap kali meter penuh: lahar terkena kekunci huruf dan keras menjadi **batu**; ketuk 3 kali untuk pecahkan |
+| Hutan Rimba | 10–14 | Kata ganda | Monyet nakal duduk atas kekunci (ketuk 2 kali); 2 lagi datang selepas setiap jawapan betul |
+| Sarang Raja Kelawar | 15 | Campuran | Bos: ejaan betul → suar cahaya menyilaukan Raja Kelawar; salah → kawanan kelawar menutup petak dan −1 nyawa |
+
+- Halangan **Kelawar Penjaga** selepas peringkat 4 dan 9.
+- Angka ٢ dan tanda sempang (-) ialah kekunci tersendiri dan tidak dijadikan titik silang dalam grid.
+- Latar (`bab2_*.jpg`) dan bunyi (`suasana_gua/gunung/hutan`, `lahar`, `kelawar`, `batu_ketuk`,
+  `batu_pecah`, `monyet`) dijana dengan ElevenLabs. Skrin: `peta_bab2.dart`, `lawan_kelawar.dart`;
+  watak kelawar, monyet dan lahar dilukis dalam `lib/widgets/haiwan_bab2.dart`.
+
 ## Struktur kod
 
 | Laluan | Isi |
@@ -88,4 +107,3 @@ besar (56 px) muat 3 baris. Kedudukan nombor peringkat pada peta ada dalam `kedu
 ## Belum ada
 
 - Kemajuan peringkat disimpan dalam memori sahaja (hilang bila app ditutup); Papan Markah disimpan dalam peranti.
-- Kandungan permainan Bab 2 (Diftong & Vokal Berganding) dan Bab 3 (Kata Ulang).
