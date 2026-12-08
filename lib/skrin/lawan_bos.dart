@@ -147,9 +147,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
         await _tewas.forward(from: 0);
         if (!mounted) return;
         _saat.value = masa;
-        kem
-          ..tamatPeringkat(peringkatBos, masa)
-          ..rekodPapanMarkah();
+        kem.tamatPeringkat(peringkatBos, masa);
         setState(() {
           _menang = true;
           _sibuk = false;

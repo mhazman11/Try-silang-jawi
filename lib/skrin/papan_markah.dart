@@ -3,19 +3,50 @@ import 'package:flutter/material.dart';
 import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/ui.dart';
+import '../papan_dalam_talian.dart';
 import 'profil.dart';
 
-/// Papan Markah: pemain yang menamatkan permainan (Kapten Lanun tewas),
-/// disusun ikut mata. Mata = 100 setiap bintang + bonus masa setiap peringkat.
-class SkrinPapanMarkah extends StatelessWidget {
+/// Papan Markah: semua murid yang bermain, disusun ikut mata.
+/// Mata = 100 setiap bintang + bonus masa setiap peringkat.
+///
+/// Jika Firebase dikonfigurasi, senarai diambil dalam talian (semua murid
+/// di semua peranti); jika tidak / tiada internet, guna rekod dalam peranti.
+class SkrinPapanMarkah extends StatefulWidget {
   const SkrinPapanMarkah({super.key});
 
+  @override
+  State<SkrinPapanMarkah> createState() => _SkrinPapanMarkahState();
+}
+
+class _SkrinPapanMarkahState extends State<SkrinPapanMarkah> {
   static const _pingat = [Color(0xFFF4B400), Color(0xFFA8B2BD), Color(0xFFC77B3A)];
+
+  /// null = belum dimuat / tidak dapat disambung (guna rekod peranti).
+  List<RekodMarkah>? _dalamTalian;
+  bool _memuat = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    if (!PapanDalamTalian.dayakan) return;
+    setState(() => _memuat = true);
+    final s = await PapanDalamTalian.muat();
+    if (!mounted) return;
+    setState(() {
+      _dalamTalian = s;
+      _memuat = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final k = KemajuanScope.of(context);
-    final senarai = k.papanMarkah.take(10).toList();
+    final talian = _dalamTalian != null;
+    final senarai = _dalamTalian ?? k.papanMarkah.take(10).toList();
     return Pentas(
       redup: true,
       child: Stack(
@@ -38,6 +69,41 @@ class SkrinPapanMarkah extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 10),
+                Pil(
+                  key: const ValueKey('status_papan'),
+                  warna: talian ? W.hijauMuda : W.kuningPucat,
+                  sempadan: 2,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(talian ? Icons.public_rounded : Icons.tablet_android_rounded,
+                          size: 18, color: talian ? W.hijau : W.oren),
+                      const SizedBox(width: 4),
+                      Text(
+                        _memuat
+                            ? 'Memuat...'
+                            : talian
+                                ? 'Dalam talian · semua murid'
+                                : 'Dalam peranti ini sahaja',
+                        style: Fon.rumi(14),
+                      ),
+                    ],
+                  ),
+                ),
+                if (PapanDalamTalian.dayakan && !_memuat) ...[
+                  const SizedBox(width: 8),
+                  Timbul(
+                    width: 40,
+                    height: 40,
+                    radius: 12,
+                    bayang: 3,
+                    padding: EdgeInsets.zero,
+                    label: 'Muat semula',
+                    onTap: _muat,
+                    child: const Icon(Icons.refresh_rounded, size: 24, color: W.dakwat),
+                  ),
+                ],
               ],
             ),
           ),
@@ -68,8 +134,8 @@ class SkrinPapanMarkah extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(Icons.sailing_rounded, size: 56, color: W.ungu),
-                                Text('Belum ada pemain yang menamatkan permainan.', style: Fon.rumi(19)),
-                                Text('Tewaskan Kapten Lanun untuk masuk Papan Markah!',
+                                Text('Belum ada markah lagi.', style: Fon.rumi(19)),
+                                Text('Log masuk dan tamatkan satu peringkat untuk masuk Papan Markah!',
                                     style: Fon.rumi(16, w: FontWeight.w600, c: W.kelabu)),
                               ],
                             ),

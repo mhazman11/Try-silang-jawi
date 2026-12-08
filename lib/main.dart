@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'bunyi.dart';
 import 'keadaan.dart';
+import 'papan_dalam_talian.dart';
 import 'skrin/home.dart';
 import 'tema.dart';
 
@@ -29,6 +30,9 @@ class _SilangJawiAppState extends State<SilangJawiApp> with WidgetsBindingObserv
     WidgetsBinding.instance.addObserver(this);
     Bunyi.pasang(widget.kemajuan);
     widget.kemajuan.muatPapanMarkah();
+    // Papan Markah dalam talian (Firebase) – tiada kesan jika belum dikonfigurasi.
+    Kemajuan.hantarDalamTalian ??= PapanDalamTalian.hantar;
+    PapanDalamTalian.mula();
     // Di telefon lagu tema terus bermula; di pelayar web ia bermula
     // selepas ketikan pertama (lihat butang di laman utama).
     Bunyi.segerak();

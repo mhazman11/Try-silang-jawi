@@ -52,6 +52,10 @@ class RekodMarkah {
 class Kemajuan extends ChangeNotifier {
   static const _kunciPapan = 'papan_markah';
 
+  /// Penghantar markah ke Papan Markah dalam talian (dipasang dalam `main`;
+  /// null dalam ujian). Hanya murid yang sudah log masuk dihantar.
+  static void Function(RekodMarkah rekod)? hantarDalamTalian;
+
   String nama = '';
   int avatar = 0;
   String kelas = kelasPilihan.first;
@@ -107,12 +111,14 @@ class Kemajuan extends ChangeNotifier {
       masaPeringkat[p] = min(masaPeringkat[p] ?? saat, saat);
     }
     notifyListeners();
+    rekodPapanMarkah();
   }
 
-  /// Masukkan pemain ke Papan Markah (dipanggil selepas bos bab tewas).
+  /// Masukkan pemain ke Papan Markah (dipanggil setiap kali peringkat tamat).
   /// Pemain yang sama (nama + kelas) hanya disimpan dengan mata terbaiknya.
   void rekodPapanMarkah() {
     final baru = RekodMarkah(nama: namaPapan, kelas: kelas, avatar: avatar, bintang: bintang, saat: jumlahSaat, mata: mata);
+    if (logMasuk) hantarDalamTalian?.call(baru);
     final i = papanMarkah.indexWhere((r) => r.nama == baru.nama && r.kelas == baru.kelas);
     if (i >= 0) {
       if (RekodMarkah.banding(baru, papanMarkah[i]) >= 0) return;

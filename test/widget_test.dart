@@ -6,6 +6,7 @@ import 'package:silangjawi/data/kandungan.dart';
 import 'package:silangjawi/data/silang.dart';
 import 'package:silangjawi/keadaan.dart';
 import 'package:silangjawi/main.dart';
+import 'package:silangjawi/papan_dalam_talian.dart';
 import 'package:silangjawi/skrin/lawan_bos.dart';
 import 'package:silangjawi/skrin/lawan_gurita.dart';
 import 'package:silangjawi/skrin/permainan.dart';
@@ -51,6 +52,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     Fon.google = false;
     Bunyi.dayakan = false;
+    PapanDalamTalian.dayakan = false;
   });
 
   testWidgets('Mula Main → Pilih Bab (3 bab) → Nota → Peta 15 peringkat', (t) async {
@@ -140,6 +142,23 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Peringkat 2 / 15'), findsOneWidget);
     expect(find.text('Peringkat 1 Selesai!'), findsNothing);
+  });
+
+  test('Markah dihantar ke papan dalam talian setiap peringkat (murid log masuk sahaja)', () {
+    final dihantar = <RekodMarkah>[];
+    Kemajuan.hantarDalamTalian = dihantar.add;
+    addTearDown(() => Kemajuan.hantarDalamTalian = null);
+
+    final k = Kemajuan();
+    k.tamatPeringkat(1, 30);
+    expect(dihantar, isEmpty, reason: 'Pengembara tanpa nama tidak dihantar');
+
+    k.simpanProfil('Aisyah', 1, '3 Arif');
+    k.tamatPeringkat(2, 50);
+    k.tamatPeringkat(1, 20, bab: 3);
+    expect(dihantar.map((r) => r.bintang), [2, 3]);
+    expect(dihantar.last.nama, 'Aisyah');
+    expect(dihantar.last.mata, mataPeringkat(30) + mataPeringkat(50) + mataPeringkat(20));
   });
 
   testWidgets('Butang rumah di setiap skrin kembali ke laman utama', (t) async {

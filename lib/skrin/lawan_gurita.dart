@@ -197,9 +197,7 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
         await Future.delayed(const Duration(milliseconds: 2400));
         if (!mounted) return;
         _saat.value = masa;
-        kem
-          ..tamatPeringkat(peringkatBosBab3, masa, bab: 3)
-          ..rekodPapanMarkah();
+        kem.tamatPeringkat(peringkatBosBab3, masa, bab: 3);
         setState(() {
           _menang = true;
           _sibuk = false;

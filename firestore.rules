@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Peraturan keselamatan Firestore bagi Papan Markah SilangJawi.
+// Salin ke Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Satu dokumen bagi setiap murid: id = "<uid peranti>_<cincangan nama|kelas>".
+    match /papan_markah/{id} {
+      // Semua pemain app (log masuk tanpa nama) boleh membaca papan markah.
+      allow read: if request.auth != null;
+
+      // Peranti hanya boleh menulis dokumen miliknya sendiri, dengan data yang sah.
+      allow create: if milikSendiri(id) && dataSah();
+
+      // Kemas kini hanya jika markah baharu lebih baik (mata naik, atau sama tetapi lebih pantas).
+      allow update: if milikSendiri(id) && dataSah()
+        && (request.resource.data.mata > resource.data.mata
+            || (request.resource.data.mata == resource.data.mata
+                && request.resource.data.saat <= resource.data.saat));
+
+      // Murid tidak boleh memadam markah (guru padam melalui console).
+      allow delete: if false;
+    }
+
+    function milikSendiri(id) {
+      return request.auth != null
+        && id.matches(request.auth.uid + '_[0-9a-f]{8}')
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    function dataSah() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nama', 'kelas', 'avatar', 'bintang', 'saat', 'mata', 'uid', 'dikemaskini'])
+        && d.nama is string && d.nama.size() > 0 && d.nama.size() <= 30
+        && d.kelas in ['3 Arif', '3 Bestari', '3 Cerdik', '3 Dinamik']
+        && d.avatar is int && d.avatar >= 0 && d.avatar < 20
+        // 15 peringkat Bab 1 + 15 peringkat Bab 3 = 30 bintang paling banyak.
+        && d.bintang is int && d.bintang >= 0 && d.bintang <= 30
+        && d.saat is int && d.saat >= 0
+        // Setiap bintang paling banyak 100 + 180 = 280 mata.
+        && d.mata is int && d.mata >= 0 && d.mata <= d.bintang * 280
+        && d.dikemaskini == request.time;
+    }
+  }
+}
