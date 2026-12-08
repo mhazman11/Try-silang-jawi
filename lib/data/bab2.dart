@@ -74,10 +74,10 @@ const senaraiPeringkatBab2 = <Peringkat>[
     Perkataan('انق٢', 'anak-anak', 'anak + ٢', '___ itu bermain di padang.'),
   ], bab: 2),
   Peringkat(11, 3, 'Kata ganda penuh → angka ٢', [
-    Perkataan('روماه٢', 'rumah-rumah', 'rumah + ٢', '___ di kampung itu cantik belaka.'),
+    Perkataan('رومه٢', 'rumah-rumah', 'rumah + ٢', '___ di kampung itu cantik belaka.'),
     Perkataan('موريد٢', 'murid-murid', 'murid + ٢', '___ duduk di dalam kelas.'),
     Perkataan('ݢولا٢', 'gula-gula', 'gula + ٢', 'Adik suka makan ___ berwarna-warni.'),
-    Perkataan('بيري٢', 'biri-biri', 'biri + ٢', 'Nenek memelihara lima ekor ___.'),
+    Perkataan('بوڠا٢', 'bunga-bunga', 'bunga + ٢', '___ di taman itu sedang mekar.'),
   ], bab: 2),
   Peringkat(12, 3, 'Kata ganda penuh → angka ٢', [
     Perkataan('کانق٢', 'kanak-kanak', 'kanak + ٢', '___ itu sedang bermain di taman permainan.'),
@@ -99,10 +99,10 @@ const senaraiPeringkatBab2 = <Peringkat>[
   ], bab: 2),
   // BOS · Sarang Raja Kelawar
   Peringkat(15, 4, 'Bos: diftong, vokal berganding & kata ganda', [
-    Perkataan('کرباو', 'kerbau', 'ker + bau · diftong au', 'Raja Kelawar takut kepada ___ yang besar.'),
-    Perkataan('باءيق', 'baik', 'ba + ik · vokal berganding ai', 'Kalahkan Raja Kelawar supaya dia menjadi ___.'),
-    Perkataan('بوکو٢', 'buku-buku', 'buku + ٢', 'Raja Kelawar mencuri ___ dari perpustakaan.'),
-    Perkataan('سوڠاي', 'sungai', 'su + ngai · diftong ai', 'Sarang Raja Kelawar di hujung ___ lahar.'),
+    Perkataan('کرباو', 'kerbau', 'ker + bau · diftong au', 'Pak tani membajak sawah dengan ___.'),
+    Perkataan('باءيق', 'baik', 'ba + ik · vokal berganding ai', 'Adik seorang budak yang ___ dan rajin.'),
+    Perkataan('بوکو٢', 'buku-buku', 'buku + ٢', 'Ada banyak ___ di atas rak perpustakaan.'),
+    Perkataan('سوڠاي', 'sungai', 'su + ngai · diftong ai', 'Ikan berenang di dalam ___.'),
   ], bab: 2),
 ];
 
@@ -174,7 +174,7 @@ const notaBab2 = <Nota>[
     'Kata ganda penuh ialah perkataan yang diulang sepenuhnya. Dalam tulisan Jawi, tulis perkataan sekali '
         'sahaja dan tambah angka dua (٢) di hujungnya.',
     'Perkataan + ٢',
-    [('buku-buku', 'بوکو٢'), ('rumah-rumah', 'روماه٢'), ('kupu-kupu', 'کوڤو٢'), ('kura-kura', 'کورا٢')],
+    [('buku-buku', 'بوکو٢'), ('rumah-rumah', 'رومه٢'), ('kupu-kupu', 'کوڤو٢'), ('kura-kura', 'کورا٢')],
     'Contoh lain: انق٢ anak-anak · موريد٢ murid-murid · ݢولا٢ gula-gula · کانق٢ kanak-kanak',
     huruf: ['٢'],
   ),
