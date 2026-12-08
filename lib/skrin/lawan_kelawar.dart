@@ -488,10 +488,9 @@ class _SkrinLawanKelawarState extends State<SkrinLawanKelawar> with TickerProvid
                           Text(
                               '${letakAktif!.no} ${letakAktif.menegak ? 'MENEGAK' : 'MENDATAR'} · ${letakAktif.panjang} huruf',
                               style: Fon.rumi(11, w: FontWeight.w800, c: W.kelabu, h: 1.1)),
+                          Text(kata.rumi, style: Fon.rumi(20, w: FontWeight.w800, c: W.oren, h: 1.1)),
                           Text(kata.ayat.replaceAll('___', '_____'),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Fon.rumi(15, w: FontWeight.w700, h: 1.2)),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(12, w: FontWeight.w600, h: 1.2)),
                         ],
                       ),
                     ),
