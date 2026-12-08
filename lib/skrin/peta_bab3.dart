@@ -25,20 +25,20 @@ const warnaPulau = [Color(0xFFC2410C), Color(0xFF0E7490), Color(0xFFB45309), Col
 /// sama seperti storyboard B3-01).
 const kedudukanNodBab3 = <Offset>[
   // Pulau Menara Jam: P1–4.
-  Offset(141, 398), Offset(178, 323), Offset(108, 272), Offset(253, 281),
+  Offset(130, 440), Offset(300, 430), Offset(120, 350), Offset(240, 320),
   // Pulau Kota Teknologi: P5–9.
-  Offset(370, 211), Offset(441, 192), Offset(520, 202), Offset(539, 141), Offset(441, 117),
+  Offset(310, 168), Offset(385, 150), Offset(455, 155), Offset(520, 140), Offset(560, 178),
   // Pulau Padang Pasir: P10–14.
-  Offset(623, 361), Offset(689, 309), Offset(741, 375), Offset(825, 361), Offset(900, 323),
+  Offset(600, 305), Offset(680, 265), Offset(650, 400), Offset(780, 350), Offset(880, 420),
 ];
 
 /// Peringkat 15 (Raksasa Gurita) di pelabuhan ribut.
-const kedudukanBosBab3 = Offset(825, 139);
+const kedudukanBosBab3 = Offset(878, 160);
 
 /// Halangan Lanun Kecil selepas peringkat 4 dan 9.
-const kedudukanHalanganBab3 = <Offset>[Offset(345, 411), Offset(561, 312)];
+const kedudukanHalanganBab3 = <Offset>[Offset(170, 215), Offset(665, 200)];
 
-const _kawasanNod = Rect.fromLTRB(80, 40, 945, 490);
+const _kawasanNod = Rect.fromLTRB(80, 40, 945, 505);
 const _dNod = 38.0, _dBos = 58.0;
 
 /// Peta Bab 3: kapal belayar ke 3 pulau, 14 peringkat + bos Raksasa Gurita.
@@ -131,9 +131,9 @@ class _SkrinPetaBab3State extends State<SkrinPetaBab3> with SingleTickerProvider
               ),
             // Label pulau.
             for (final (nama, o, wr) in const [
-              ('Pulau Menara Jam', Offset(150, 466), 0),
-              ('Pulau Kota Teknologi', Offset(470, 262), 1),
-              ('Pulau Padang Pasir', Offset(760, 470), 2),
+              ('Pulau Menara Jam', Offset(150, 492), 0),
+              ('Pulau Kota Teknologi', Offset(440, 248), 1),
+              ('Pulau Padang Pasir', Offset(770, 478), 2),
             ])
               letak(
                 o,
