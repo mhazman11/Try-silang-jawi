@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/silang.dart';
 import '../tema.dart';
+import 'haiwan_bab2.dart';
 import 'ui.dart';
 
 /// Grid silang kata Jawi. Dilukis kanan-ke-kiri: lajur 0 di sebelah kanan.
@@ -86,7 +87,7 @@ class GridSilang extends StatelessWidget {
 
     return Semantics(
       label: ditutup
-          ? 'Petak ${sel.$1 + 1},${sel.$2 + 1} ditutup ${gayaTutup == GayaTutup.kabus ? 'kabus' : 'dakwat'}, ketik untuk lap'
+          ? 'Petak ${sel.$1 + 1},${sel.$2 + 1} ditutup ${switch (gayaTutup) { GayaTutup.kabus => 'kabus', GayaTutup.dakwat => 'dakwat', GayaTutup.kelawar => 'kelawar' }}, ketik untuk ${gayaTutup == GayaTutup.kelawar ? 'halau' : 'lap'}'
           : 'Petak ${sel.$1 + 1},${sel.$2 + 1}${huruf != null ? ' huruf $huruf' : ' kosong'}',
       button: onTapSel != null,
       child: GestureDetector(
@@ -138,7 +139,7 @@ class GridSilang extends StatelessWidget {
   }
 }
 
-enum GayaTutup { kabus, dakwat }
+enum GayaTutup { kabus, dakwat, kelawar }
 
 /// Gumpalan kabus putih atau percikan dakwat ungu gelap di atas petak.
 class _CatTutup extends CustomPainter {
@@ -150,6 +151,11 @@ class _CatTutup extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final c = s.center(Offset.zero);
     final r = s.width / 2;
+    if (gaya == GayaTutup.kelawar) {
+      canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(r * 0.3)), Paint()..color = const Color(0xE6221433));
+      lukisKelawar(canvas, c + Offset(0, r * 0.08), s.width * 0.92, 0.2);
+      return;
+    }
     if (gaya == GayaTutup.kabus) {
       final cat = Paint()..color = const Color(0xF2F8FAFC);
       for (final o in const [Offset(-0.35, 0.1), Offset(0.3, 0.12), Offset(0, -0.18), Offset(0, 0.25)]) {
@@ -176,8 +182,9 @@ class _CatTutup extends CustomPainter {
 }
 
 /// Rupa huruf yang dihalang pada papan kekunci: ais (Bab 1 Tahap 2),
-/// kekunci rosak berpercik (Pulau Kota Teknologi) atau tertimbus pasir (Pulau Padang Pasir).
-enum GayaHalang { ais, rosak, pasir }
+/// kekunci rosak berpercik (Pulau Kota Teknologi), tertimbus pasir (Pulau Padang Pasir),
+/// lahar membatu (Gunung Berapi) atau diduduki monyet nakal (Hutan Rimba).
+enum GayaHalang { ais, rosak, pasir, batu, monyet }
 
 /// Papan huruf Jawi (kanan ke kiri).
 class PapanHuruf extends StatelessWidget {
@@ -219,6 +226,8 @@ class PapanHuruf extends StatelessWidget {
       GayaHalang.ais => 'beku',
       GayaHalang.rosak => 'rosak',
       GayaHalang.pasir => 'tertimbus pasir',
+      GayaHalang.batu => 'menjadi batu',
+      GayaHalang.monyet => 'diduduki monyet',
     };
     return SizedBox(
       width: lebar,
@@ -360,6 +369,8 @@ class _KesanKekunciState extends State<KesanKekunci> with TickerProviderStateMix
                         GayaHalang.ais => _CatAis(widget.beku!),
                         GayaHalang.rosak => _CatRosak(widget.beku!, _percik.value),
                         GayaHalang.pasir => _CatPasirKekunci(widget.beku!),
+                        GayaHalang.batu => _CatBatu(widget.beku!),
+                        GayaHalang.monyet => _CatMonyetKekunci(widget.beku!, _percik.value),
                       },
                     ),
                   ),
@@ -376,7 +387,7 @@ class _KesanKekunciState extends State<KesanKekunci> with TickerProviderStateMix
                   width: s * 3,
                   height: s * 3,
                   child: IgnorePointer(
-                    child: CustomPaint(painter: _CatSerpih(_serpih.value, widget.disambar || !widget.pecah)),
+                    child: CustomPaint(painter: _CatSerpih(_serpih.value, widget.disambar || !widget.pecah, batu: widget.gaya == GayaHalang.batu)),
                   ),
                 ),
             ],
@@ -551,6 +562,104 @@ class _CatPasirKekunci extends CustomPainter {
   bool shouldRepaint(_CatPasirKekunci o) => o.baki != baki;
 }
 
+/// Kekunci dibaluti lahar yang sudah keras menjadi batu (retak ikut ketukan).
+class _CatBatu extends CustomPainter {
+  _CatBatu(this.baki);
+
+  final int baki; // 3 = utuh, 2 = retak, 1 = hampir pecah
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = RRect.fromRectAndRadius(Offset.zero & s, const Radius.circular(10));
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xF578716C), Color(0xF544403C), Color(0xF52A2623)],
+        ).createShader(Offset.zero & s),
+    );
+    // Lahar yang masih membara di celah batu.
+    final bara = Paint()
+      ..color = const Color(0xFFFF7A1A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    Offset p(double x, double y) => Offset(s.width * x, s.height * y);
+    final retak = Path()
+      ..moveTo(p(.1, .7).dx, p(.1, .7).dy)
+      ..lineTo(p(.32, .6).dx, p(.32, .6).dy)
+      ..lineTo(p(.45, .78).dx, p(.45, .78).dy);
+    if (baki <= 2) {
+      retak
+        ..moveTo(p(.55, 0).dx, 0)
+        ..lineTo(p(.48, .3).dx, p(.48, .3).dy)
+        ..lineTo(p(.62, .5).dx, p(.62, .5).dy)
+        ..lineTo(p(.5, .75).dx, p(.5, .75).dy);
+    }
+    if (baki <= 1) {
+      retak
+        ..moveTo(0, p(0, .35).dy)
+        ..lineTo(p(.26, .4).dx, p(.26, .4).dy)
+        ..lineTo(p(.48, .3).dx, p(.48, .3).dy)
+        ..moveTo(p(.62, .5).dx, p(.62, .5).dy)
+        ..lineTo(p(.86, .4).dx, p(.86, .4).dy)
+        ..lineTo(s.width, p(1, .62).dy);
+    }
+    canvas.drawPath(retak, Paint()
+      ..color = const Color(0x88FF7A1A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    canvas.drawPath(retak, bara);
+    // Bintik batu.
+    final bintik = Paint()..color = const Color(0x55000000);
+    for (var i = 0; i < 6; i++) {
+      canvas.drawCircle(p((i * 0.37 + 0.1) % 0.9 + 0.05, (i * 0.29 + 0.15) % 0.8 + 0.1), 2, bintik);
+    }
+    canvas.drawRRect(r, Paint()
+      ..color = const Color(0xFF1C1917)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3);
+    final tp = TextPainter(
+      text: TextSpan(text: '$baki×', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFFFB37A))),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(s.width - tp.width - 4, s.height - tp.height - 1));
+  }
+
+  @override
+  bool shouldRepaint(_CatBatu o) => o.baki != baki;
+}
+
+/// Monyet nakal duduk di atas kekunci (ketuk untuk halau).
+class _CatMonyetKekunci extends CustomPainter {
+  _CatMonyetKekunci(this.baki, this.t);
+
+  final int baki;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & s, const Radius.circular(10)), Paint()..color = const Color(0xCC2F5D1E));
+    // Daun pisang di belakang.
+    final daun = Paint()..color = const Color(0xFF4CAF50);
+    canvas.drawOval(Rect.fromLTWH(-s.width * 0.1, s.height * 0.55, s.width * 0.7, s.height * 0.35), daun);
+    canvas.drawOval(Rect.fromLTWH(s.width * 0.4, s.height * 0.6, s.width * 0.7, s.height * 0.32), daun);
+    lukisMonyet(canvas, Offset(s.width / 2, s.height * 0.46), s.width * 0.78, senyum: baki >= 2 ? 1.2 : 0.4);
+    final tp = TextPainter(
+      text: TextSpan(text: '$baki×', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(s.width - tp.width - 4, s.height - tp.height - 1));
+  }
+
+  @override
+  bool shouldRepaint(_CatMonyetKekunci o) => o.baki != baki;
+}
+
 class _CatHangus extends CustomPainter {
   _CatHangus(this.t);
 
@@ -590,9 +699,12 @@ class _CatHangus extends CustomPainter {
 }
 
 class _CatSerpih extends CustomPainter {
-  _CatSerpih(this.v, this.percikan);
+  _CatSerpih(this.v, this.percikan, {this.batu = false});
 
   final double v;
+
+  /// Serpihan batu kelabu (lahar membatu) dan bukan ais.
+  final bool batu;
   final bool percikan; // true = percikan emas (huruf dibuka semula), false = serpihan ais
 
   @override
@@ -605,7 +717,9 @@ class _CatSerpih extends CustomPainter {
       final p = c + Offset(cos(a), sin(a)) * jarak + Offset(0, v * v * 24);
       cat.color = percikan
           ? Color.fromRGBO(255, 212, 59, 1 - v)
-          : Color.fromRGBO(i.isEven ? 255 : 190, i.isEven ? 255 : 228, 255, 1 - v);
+          : batu
+              ? (i.isEven ? const Color(0xFF57534E) : const Color(0xFFFF7A1A)).withValues(alpha: 1 - v)
+              : Color.fromRGBO(i.isEven ? 255 : 190, i.isEven ? 255 : 228, 255, 1 - v);
       canvas.save();
       canvas.translate(p.dx, p.dy);
       canvas.rotate(v * 4 + i);
@@ -617,7 +731,8 @@ class _CatSerpih extends CustomPainter {
       c,
       s.width * 0.18 + v * s.width * 0.25,
       Paint()
-        ..color = (percikan ? const Color(0xFFFFD43B) : const Color(0xFF78C8FF)).withValues(alpha: 0.8 * (1 - v))
+        ..color = (percikan ? const Color(0xFFFFD43B) : (batu ? const Color(0xFFFF8A3D) : const Color(0xFF78C8FF)))
+            .withValues(alpha: 0.8 * (1 - v))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4,
     );

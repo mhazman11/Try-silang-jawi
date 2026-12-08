@@ -9,6 +9,14 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'haiwan_bab2.dart';
+
+//
+// Bab 2 (Diftong, Vokal Berganding & Kata Ganda):
+// Gua Kelawar          : gua gelap, cahaya obor berkelip, kelawar berterbangan.
+// Gunung Berapi        : langit merah, bara api naik, abu turun, gegaran.
+// Hutan Rimba          : sinar matahari dan daun gugur.
+// Bos (Sarang Raja Kelawar): bara lahar & kelawar.
 //
 // Bab 3 (Kata Serapan):
 // Pulau Menara Jam      : kabus pagi berarak.
@@ -16,7 +24,7 @@ import 'package:flutter/material.dart';
 // Pulau Padang Pasir    : jerebu kuning & pasir bertiup.
 // Bos (Pelabuhan Ribut) : laut ribut (hujan & kilat seperti Tahap 3).
 
-enum Cuaca { cerah, salji, ribut, kabus, elektrik, pasir, laut }
+enum Cuaca { cerah, salji, ribut, kabus, elektrik, pasir, laut, gua, gunung, hutan, sarang }
 
 /// Cuaca bagi setiap tahap (4 = Istana Lanun).
 Cuaca cuacaTahap(int tahap) => switch (tahap) {
@@ -33,6 +41,21 @@ Cuaca cuacaBab3(int tahap) => switch (tahap) {
       _ => Cuaca.laut,
     };
 
+/// Cuaca bagi setiap kawasan Bab 2 (4 = Sarang Raja Kelawar).
+Cuaca cuacaBab2(int tahap) => switch (tahap) {
+      1 => Cuaca.gua,
+      2 => Cuaca.gunung,
+      3 => Cuaca.hutan,
+      _ => Cuaca.sarang,
+    };
+
+/// Cuaca bagi [tahap] dalam [bab].
+Cuaca cuacaBab(int bab, int tahap) => switch (bab) {
+      2 => cuacaBab2(tahap),
+      3 => cuacaBab3(tahap),
+      _ => cuacaTahap(tahap),
+    };
+
 /// Gambar latar bagi cuaca (null = latar pengembaraan biasa).
 String? latarCuaca(Cuaca c) => switch (c) {
       Cuaca.salji => 'assets/images/latar_salji.jpg',
@@ -41,6 +64,10 @@ String? latarCuaca(Cuaca c) => switch (c) {
       Cuaca.elektrik => 'assets/images/bab3_teknologi.jpg',
       Cuaca.pasir => 'assets/images/bab3_padang_pasir.jpg',
       Cuaca.laut => 'assets/images/bab3_bos_gurita.jpg',
+      Cuaca.gua => 'assets/images/bab2_gua.jpg',
+      Cuaca.gunung => 'assets/images/bab2_gunung.jpg',
+      Cuaca.hutan => 'assets/images/bab2_hutan.jpg',
+      Cuaca.sarang => 'assets/images/bab2_bos.jpg',
       Cuaca.cerah => null,
     };
 
@@ -53,6 +80,9 @@ String? bunyiCuaca(Cuaca c) => switch (c) {
       Cuaca.elektrik => 'suasana_teknologi',
       Cuaca.pasir => 'suasana_gurun',
       Cuaca.laut => 'suasana_laut',
+      Cuaca.gua => 'suasana_gua',
+      Cuaca.gunung || Cuaca.sarang => 'suasana_gunung',
+      Cuaca.hutan => 'suasana_hutan',
     };
 
 /// Lapisan cuaca yang bergerak. Letak di atas gambar latar, di bawah kandungan.
@@ -102,6 +132,10 @@ class _KesanCuacaState extends State<KesanCuaca> with TickerProviderStateMixin {
               Cuaca.kabus => _CatKabus(_jam.value * 60),
               Cuaca.elektrik => _CatElektrik(_jam.value * 60),
               Cuaca.pasir => _CatPasir(_jam.value * 60),
+              Cuaca.gua => _CatGua(_jam.value * 60),
+              Cuaca.gunung => _CatGunung(_jam.value * 60, false),
+              Cuaca.sarang => _CatGunung(_jam.value * 60, true),
+              Cuaca.hutan => _CatHutan(_jam.value * 60),
               _ => _CatRibut(_jam.value * 60, _sambar.isAnimating ? _sambar.value : -1),
             },
           ),
@@ -331,6 +365,135 @@ class _CatPasir extends CustomPainter {
 
   @override
   bool shouldRepaint(_CatPasir o) => o.t != t;
+}
+
+/// Gua Kelawar: gua gelap dengan cahaya obor berkelip dan kelawar berterbangan.
+class _CatGua extends CustomPainter {
+  _CatGua(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    // Kegelapan di tepi; cahaya obor berkelip-kelip di tengah.
+    final kelip = 0.9 + sin(t * 9) * 0.04 + sin(t * 23) * 0.03;
+    canvas.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(0, 0.1),
+          radius: 0.95 * kelip,
+          colors: const [Color(0x00000000), Color(0x33060312), Color(0xB3060312), Color(0xE6060312)],
+          stops: const [0, 0.45, 0.8, 1],
+        ).createShader(Offset.zero & s),
+    );
+    // Kelawar kecil terbang merentas skrin.
+    for (var i = 0; i < 6; i++) {
+      final kitar = 7 + _r(i, 1) * 6;
+      final f = ((t + _r(i, 2) * kitar) % kitar) / kitar;
+      final kanan = i.isEven;
+      final x = kanan ? -60 + f * (s.width + 120) : s.width + 60 - f * (s.width + 120);
+      final y = s.height * (0.08 + _r(i, 3) * 0.45) + sin(f * pi * 6 + i) * 22;
+      lukisKelawar(canvas, Offset(x, y), 26 + _r(i, 4) * 18, t * (3 + _r(i, 5) * 2) + i,
+          warna: const Color(0xE61A1027));
+    }
+    // Titisan air dari siling.
+    final titis = Paint()..color = const Color(0x8867E8F9);
+    for (var i = 0; i < 5; i++) {
+      final f = ((t * 0.5 + _r(i, 7)) % 1);
+      canvas.drawOval(Rect.fromCenter(center: Offset(s.width * _r(i, 8), f * s.height * 0.9), width: 4, height: 9), titis);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CatGua o) => o.t != t;
+}
+
+/// Gunung Berapi: langit membara, bara api naik, abu turun dan gegaran.
+/// [sarang] = sarang Raja Kelawar (lebih gelap, ada kelawar).
+class _CatGunung extends CustomPainter {
+  _CatGunung(this.t, this.sarang);
+
+  final double t;
+  final bool sarang;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final denyut = 0.5 + sin(t * 1.6) * 0.5;
+    canvas.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.fromRGBO(255, 80, 0, 0.10 + denyut * 0.08), const Color(0x00000000), Color.fromRGBO(255, 60, 0, 0.18 + denyut * 0.1)],
+        ).createShader(Offset.zero & s),
+    );
+    // Bara api naik.
+    for (var i = 0; i < 45; i++) {
+      final laju = 40 + _r(i, 1) * 70;
+      final y = s.height + 20 - ((_r(i, 2) * (s.height + 40) + t * laju) % (s.height + 40));
+      final x = _r(i, 3) * s.width + sin(t * (1 + _r(i, 4)) + i) * 16;
+      final a = (0.5 + _r(i, 5) * 0.5) * (y / s.height).clamp(0.2, 1.0);
+      canvas.drawCircle(Offset(x, y), 1.5 + _r(i, 6) * 2.5, Paint()..color = Color.fromRGBO(255, 150 + (_r(i, 7) * 80).round(), 40, a));
+    }
+    // Abu kelabu turun perlahan.
+    for (var i = 0; i < 30; i++) {
+      final y = (_r(i, 8) * s.height + t * (14 + _r(i, 9) * 14)) % s.height;
+      final x = (_r(i, 10) * s.width + t * 8) % s.width;
+      canvas.drawCircle(Offset(x, y), 2, Paint()..color = const Color(0x55554E4A));
+    }
+    if (sarang) {
+      for (var i = 0; i < 4; i++) {
+        final f = ((t / (6 + i) + _r(i, 11)) % 1);
+        final x = i.isEven ? -50 + f * (s.width + 100) : s.width + 50 - f * (s.width + 100);
+        lukisKelawar(canvas, Offset(x, 40 + _r(i, 12) * 120 + sin(f * 20) * 14), 30, t * 4 + i, warna: const Color(0xE6180D24));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CatGunung o) => o.t != t;
+}
+
+/// Hutan Rimba: sinar matahari menembusi kanopi dan daun hijau gugur.
+class _CatHutan extends CustomPainter {
+  _CatHutan(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    for (var i = 0; i < 3; i++) {
+      final a = 0.08 + 0.05 * sin(t * 0.5 + i * 2);
+      final x = s.width * (0.2 + i * 0.25);
+      final sinar = Path()
+        ..moveTo(x, -10)
+        ..lineTo(x + 60, -10)
+        ..lineTo(x + 260, s.height)
+        ..lineTo(x + 120, s.height)
+        ..close();
+      canvas.drawPath(sinar, Paint()..color = Color.fromRGBO(255, 248, 200, a));
+    }
+    for (var i = 0; i < 18; i++) {
+      final laju = 30 + _r(i, 1) * 30;
+      final y = (_r(i, 2) * (s.height + 40) + t * laju) % (s.height + 40) - 20;
+      final x = (_r(i, 3) * s.width + sin(t * (0.8 + _r(i, 4)) + i) * 40) % s.width;
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(t * (1 + _r(i, 5)) + i);
+      final daun = Path()
+        ..moveTo(-8, 0)
+        ..quadraticBezierTo(0, -6, 8, 0)
+        ..quadraticBezierTo(0, 6, -8, 0)
+        ..close();
+      canvas.drawPath(daun, Paint()..color = Color.fromRGBO(60 + (_r(i, 6) * 80).round(), 150 + (_r(i, 7) * 60).round(), 50, 0.85));
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CatHutan o) => o.t != t;
 }
 
 /// Panah kilat bercabang dari langit ke [sasaran] (koordinat pentas).
