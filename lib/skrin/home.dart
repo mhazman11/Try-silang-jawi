@@ -70,14 +70,13 @@ class SkrinHome extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('سيلڠ جاوي', textDirection: TextDirection.rtl, style: Fon.jawi(40, c: W.oren, h: 1.3, skala: false)),
-                Text(
-                  'SilangJawi',
-                  style: Fon.rumi(78, w: FontWeight.w800, h: 1).copyWith(
-                    shadows: const [Shadow(color: Colors.white, offset: Offset(0, 4))],
-                  ),
+                Text('سيلڠ جاوي', textDirection: TextDirection.rtl, style: Fon.jawi(36, c: W.oren, h: 1.2, skala: false)),
+                Semantics(
+                  label: 'SilangJawi',
+                  image: true,
+                  child: Image.asset('assets/images/logo_silangjawi.png', height: 170, fit: BoxFit.contain),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Pil(
                   warna: W.kuningPucat,
                   child: Text('Silang Kata Jawi · Tahun 3', style: Fon.rumi(18, w: FontWeight.w700)),
