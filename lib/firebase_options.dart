@@ -17,20 +17,20 @@ class KonfigFirebase {
   KonfigFirebase._();
 
   static const web = FirebaseOptions(
-    apiKey: '',
-    appId: '',
-    messagingSenderId: '',
-    projectId: '',
-    authDomain: '',
-    storageBucket: '',
+    apiKey: 'AIzaSyAv5rmoQkj8B6efxQaXTLpLkVBZ2NwN-3k',
+    appId: '1:63458618180:web:49074e46d0332d6c5dc511',
+    messagingSenderId: '63458618180',
+    projectId: 'silangjawi-8d4f1',
+    authDomain: 'silangjawi-8d4f1.firebaseapp.com',
+    storageBucket: 'silangjawi-8d4f1.firebasestorage.app',
   );
 
   static const android = FirebaseOptions(
-    apiKey: '',
-    appId: '',
-    messagingSenderId: '',
-    projectId: '',
-    storageBucket: '',
+    apiKey: 'AIzaSyDhAY77tbz5FQJmq0ou3CIG3ZheRNIDbDE',
+    appId: '1:63458618180:android:c2d2bb834d48d28c5dc511',
+    messagingSenderId: '63458618180',
+    projectId: 'silangjawi-8d4f1',
+    storageBucket: 'silangjawi-8d4f1.firebasestorage.app',
   );
 
   /// Konfigurasi bagi platform semasa, atau null jika belum diisi /
