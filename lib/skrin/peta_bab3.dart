@@ -15,28 +15,29 @@ import 'permainan.dart';
 /// Warna utama Bab 3 (laut biru kehijauan).
 const warnaBab3 = Color(0xFF0E7490);
 
-/// Peta laut & pulau Bab 3 (sementara: gambar peta yang dijana, 1280 x 720).
+/// Peta laut & pulau Bab 3 (ElevenLabs, 1920 x 1080; tiada gurita dalam
+/// gambar, hanya ikon pada nod bos).
 const gambarPetaBab3 = 'assets/images/bab3_peta.jpg';
 
 /// Warna nod bagi setiap pulau.
 const warnaPulau = [Color(0xFFC2410C), Color(0xFF0E7490), Color(0xFFB45309), Color(0xFF7C3AED)];
 
-/// Kedudukan peringkat 1–14 di atas laluan pelampung (koordinat pentas 960 x 540,
-/// sama seperti storyboard B3-01).
+/// Kedudukan peringkat 1–14 di atas pulau dalam peta (koordinat pentas 960 x 540).
+/// Laluan pelampung dalam gambar menyambung pulau-pulau mengikut turutan.
 const kedudukanNodBab3 = <Offset>[
-  // Pulau Menara Jam: P1–4.
-  Offset(130, 440), Offset(300, 430), Offset(120, 350), Offset(240, 320),
-  // Pulau Kota Teknologi: P5–9.
-  Offset(310, 168), Offset(385, 150), Offset(455, 155), Offset(520, 140), Offset(560, 178),
-  // Pulau Padang Pasir: P10–14.
-  Offset(600, 305), Offset(680, 265), Offset(650, 400), Offset(780, 350), Offset(880, 420),
+  // Pulau Menara Jam (kiri bawah): jeti → kampung → lapangan terbang.
+  Offset(232, 420), Offset(150, 352), Offset(205, 290), Offset(262, 240),
+  // Pulau Kota Teknologi (atas tengah): sepanjang tebing hadapan.
+  Offset(318, 128), Offset(375, 148), Offset(432, 128), Offset(490, 145), Offset(545, 150),
+  // Pulau Padang Pasir (kanan bawah): pantai → oasis → runtuhan.
+  Offset(640, 332), Offset(612, 410), Offset(712, 405), Offset(815, 432), Offset(878, 372),
 ];
 
-/// Peringkat 15 (Raksasa Gurita) di pelabuhan ribut.
-const kedudukanBosBab3 = Offset(878, 160);
+/// Peringkat 15 (Raksasa Gurita) di pulau rumah api yang dilanda ribut.
+const kedudukanBosBab3 = Offset(850, 138);
 
-/// Halangan Lanun Kecil selepas peringkat 4 dan 9.
-const kedudukanHalanganBab3 = <Offset>[Offset(170, 215), Offset(665, 200)];
+/// Halangan Lanun Kecil selepas peringkat 4 dan 9 (pada pelampung).
+const kedudukanHalanganBab3 = <Offset>[Offset(330, 218), Offset(611, 224)];
 
 const _kawasanNod = Rect.fromLTRB(80, 40, 945, 505);
 const _dNod = 38.0, _dBos = 58.0;
@@ -131,9 +132,9 @@ class _SkrinPetaBab3State extends State<SkrinPetaBab3> with SingleTickerProvider
               ),
             // Label pulau.
             for (final (nama, o, wr) in const [
-              ('Pulau Menara Jam', Offset(150, 492), 0),
-              ('Pulau Kota Teknologi', Offset(440, 248), 1),
-              ('Pulau Padang Pasir', Offset(770, 478), 2),
+              ('Pulau Menara Jam', Offset(140, 470), 0),
+              ('Pulau Kota Teknologi', Offset(432, 186), 1),
+              ('Pulau Padang Pasir', Offset(760, 488), 2),
             ])
               letak(
                 o,
@@ -144,7 +145,7 @@ class _SkrinPetaBab3State extends State<SkrinPetaBab3> with SingleTickerProvider
                 ),
               ),
             letak(
-              const Offset(905, 62),
+              const Offset(768, 108),
               Pil(
                 warna: W.kuningPucat,
                 sempadan: 2,

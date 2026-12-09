@@ -1,6 +1,6 @@
-// Raksasa Gurita (bos Bab 3) – lukisan gurita garang (ElevenLabs) yang
+// Raksasa Gurita (bos Bab 3) – gurita kartun garang tetapi mesra (ElevenLabs) yang
 // dihidupkan dengan kod: tentakel bergelombang, badan bernafas, mata
-// menyala.
+// bercahaya ketika menyerang.
 //
 // Keadaan: rehat (terapung & mengancam), serang (menerkam, mata merah
 // menyala & sembur dakwat), kena (berkelip putih, bergegar + bintang pening),
@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 
 enum KeadaanGurita { rehat, serang, kena, tewas }
 
-/// Gambar gurita (lut sinar, 720 x 574).
+/// Gambar gurita (lut sinar, 720 x 402).
 const gambarGurita = 'assets/images/gurita_raksasa.png';
 
 class WatakGurita extends StatefulWidget {
@@ -118,10 +118,10 @@ class _CatGurita extends CustomPainter {
   static const _garis = Color(0xFF1D2B3A);
 
   // Kedudukan gambar dalam ruang reka bentuk 320 x 320.
-  static const _kiri = 3.0, _atas = 42.0, _lebar = 314.0, _tinggi = 250.0;
+  static const _kiri = -5.0, _atas = 72.0, _lebar = 330.0, _tinggi = 184.0;
 
   // Mata & paruh (pecahan gambar).
-  static const _mataKiri = Offset(0.418, 0.112), _mataKanan = Offset(0.576, 0.112), _paruh = Offset(0.5, 0.47);
+  static const _mataKiri = Offset(0.40, 0.39), _mataKanan = Offset(0.523, 0.39), _paruh = Offset(0.463, 0.53);
 
   static Offset _titik(Offset f) => Offset(_kiri + f.dx * _lebar, _atas + f.dy * _tinggi);
 
@@ -173,7 +173,7 @@ class _CatGurita extends CustomPainter {
 
     // Bayang gelap di bawah gurita (rasa berat & mengancam).
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(160, 296), width: 250, height: 30),
+      Rect.fromCenter(center: const Offset(160, 262), width: 270, height: 26),
       Paint()
         ..color = const Color(0x55000000)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
@@ -184,20 +184,17 @@ class _CatGurita extends CustomPainter {
       _lukisBerombak(canvas, g, laju, kuat, nafas, serang: serang, kena: kena, tewas: tewas);
     }
 
-    // Mata menyala (lebih terang & merah ketika menyerang).
-    if (!tewas) {
-      final denyut = 0.55 + 0.45 * (0.5 + 0.5 * sin(t * 2 * pi / 1.5));
-      final warna = serang ? const Color(0xFFFF3B1F) : const Color(0xFFFFB020);
-      final kuasa = serang ? 1.0 : (kena ? 0.3 : denyut);
+    // Mata bercahaya merah hanya ketika menyerang (tidak menakutkan semasa rehat).
+    if (serang) {
+      final kuasa = sin(k * pi);
       for (final m in [_mataKiri, _mataKanan]) {
-        final c = _titik(m);
         canvas.drawCircle(
-          c,
-          serang ? 22 : 15,
+          _titik(m),
+          14,
           Paint()
-            ..color = warna.withValues(alpha: 0.55 * kuasa)
+            ..color = const Color(0xFFFF5A3C).withValues(alpha: 0.45 * kuasa)
             ..blendMode = BlendMode.plus
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
         );
       }
     }
@@ -218,7 +215,7 @@ class _CatGurita extends CustomPainter {
     if (kena) {
       for (var i = 0; i < 3; i++) {
         final a = t * 4 + i * 2.1;
-        _bintang(canvas, Offset(160 + dx + cos(a) * 62, 34 + sin(a) * 14), 11);
+        _bintang(canvas, Offset(150 + dx + cos(a) * 58, 74 + dy + sin(a) * 12), 11);
       }
     }
 
@@ -262,14 +259,14 @@ class _CatGurita extends CustomPainter {
     final jh = sh / jalur;
     for (var i = 0; i < jalur; i++) {
       final v = (i + 0.5) / jalur; // 0 atas → 1 bawah
-      // Kekuatan alun naik dari leher (v≈0.35) ke hujung tentakel.
-      final w = ((v - 0.32) / 0.68).clamp(0.0, 1.0);
+      // Kekuatan alun naik dari bawah kepala (v≈0.5) ke hujung tentakel.
+      final w = ((v - 0.5) / 0.5).clamp(0.0, 1.0);
       final alun = w * w;
       final ox = sin(t * laju - v * 7) * 7 * kuat * alun + sin(t * laju * 0.6 + v * 11) * 3 * kuat * alun;
       // Tentakel kembang-kuncup sedikit (seperti berenang).
       final lebar = 1 + sin(t * laju * 0.8 - v * 4) * 0.035 * kuat * alun;
       // Kepala bernafas.
-      final kepala = 1 + (nafas - 1) * (1 - ((v - 0.25) / 0.25).clamp(0.0, 1.0));
+      final kepala = 1 + (nafas - 1) * (1 - ((v - 0.45) / 0.2).clamp(0.0, 1.0));
       final dw = _lebar * lebar * kepala;
       final top = _atas + v * _tinggi - _tinggi / jalur / 2;
       final src = Rect.fromLTWH(0, i * jh, sw, jh + 1);

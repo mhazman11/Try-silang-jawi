@@ -11,31 +11,38 @@ import 'lawan_bos.dart';
 import 'nota.dart';
 import 'permainan.dart';
 
-/// Kedudukan peringkat 1–14 di atas laluan yang dilukis dalam peta
-/// (koordinat pentas 960 x 540, sama seperti storyboard). Peta memenuhi
-/// seluruh skrin: tepi putih gambar asal sudah dipotong, tiada bingkai.
+/// Kedudukan peringkat 1–14 tepat di atas batu bulat pada laluan yang
+/// dilukis dalam peta (koordinat pentas 960 x 540). Peta memenuhi seluruh
+/// skrin, tiada bingkai.
 const kedudukanNod = <Offset>[
-  // Tahap 1 · Padang Ceria: batu bernombor 1–3.
-  Offset(113, 441), Offset(170, 389), Offset(187, 346),
-  // Tahap 2 · Bukit Berangin: laluan salji dan dua jambatan.
-  Offset(363, 414), Offset(451, 405), Offset(494, 351), Offset(466, 297), Offset(548, 251), Offset(520, 189),
-  // Tahap 3 · Puncak Petir: depan pintu terowong dan tangga istana.
-  Offset(682, 441), Offset(768, 434), Offset(876, 376), Offset(876, 297), Offset(883, 218),
+  // Tahap 1 · Padang Ceria: laluan padang bunga.
+  Offset(73, 483), Offset(158, 443), Offset(224, 403), Offset(283, 369), Offset(293, 329),
+  // Tahap 2 · Bukit Berangin: laluan salji dan jambatan pertama.
+  Offset(385, 270), Offset(499, 314), Offset(558, 339), Offset(624, 340),
+  // Tahap 3 · Puncak Petir: selepas jambatan kedua, naik tebing ke istana.
+  Offset(748, 304), Offset(798, 279), Offset(806, 236), Offset(843, 213), Offset(869, 185),
 ];
 
-/// Peringkat 15 (bos) di pintu istana.
-const kedudukanBos = Offset(897, 141);
+/// Peringkat 15 (bos) pada batu terakhir di depan pintu istana.
+const kedudukanBos = Offset(889, 109);
 
 /// Kawasan peta yang mesti sentiasa kelihatan (semua nod, label & bos).
-const kawasanNod = Rect.fromLTRB(70, 50, 945, 490);
+const kawasanNod = Rect.fromLTRB(45, 60, 930, 510);
 
 const _dNod = 38.0, _dBos = 56.0;
 
-/// Gambar peta penuh skrin (1920 x 1080).
+/// Gambar peta penuh skrin (ElevenLabs, 1920 x 1080).
 const gambarPeta = 'assets/images/peta_harta_karun.jpg';
 
-/// Halangan selepas peringkat 3 dan 9.
-const kedudukanHalangan = <Offset>[Offset(309, 392), Offset(610, 448)];
+/// Halangan selepas peringkat 3 dan 9 (di laluan & di jambatan kedua).
+const kedudukanHalangan = <Offset>[Offset(254, 386), Offset(680, 322)];
+
+/// Label tahap (gambar peta tiada papan tanda).
+const _labelTahap = <(Offset, String)>[
+  (Offset(120, 395), 'Tahap 1 · Padang Ceria'),
+  (Offset(445, 228), 'Tahap 2 · Bukit Berangin'),
+  (Offset(745, 360), 'Tahap 3 · Puncak Petir'),
+];
 
 /// Peta Harta Karun: 3 tahap, 14 peringkat + bos lanun (peringkat 15).
 class SkrinPeta extends StatefulWidget {
@@ -128,9 +135,19 @@ class _SkrinPetaState extends State<SkrinPeta> with SingleTickerProviderStateMix
                   child: const Icon(Icons.warning_amber_rounded, size: 20, color: W.dakwat),
                 ),
               ),
+            for (final (o, teks) in _labelTahap)
+              letak(
+                o,
+                Pil(
+                  warna: W.kuningPucat,
+                  sempadan: 2,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                  child: Text(teks, style: Fon.rumi(12, w: FontWeight.w800)),
+                ),
+              ),
             // Label peti harta (peti dilukis dalam gambar peta).
             letak(
-              const Offset(805, 108),
+              const Offset(800, 145),
               Pil(
                 warna: W.kuningPucat,
                 sempadan: 2,
