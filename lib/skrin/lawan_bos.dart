@@ -11,6 +11,7 @@ import '../tema.dart';
 import '../widgets/cuaca.dart';
 import '../widgets/grid_silang.dart';
 import '../widgets/ui.dart';
+import '../widgets/kunci.dart';
 import '../widgets/watak_pengembara.dart';
 import 'destinasi.dart';
 
@@ -554,6 +555,7 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
           Text('Kapten Lanun Tewas!', style: Fon.rumi(34, w: FontWeight.w800)),
           Text('Kamu mengeja semua perkataan imbuhan dengan betul.',
               textAlign: TextAlign.center, style: Fon.rumi(17, w: FontWeight.w600)),
+          const GanjaranKunci(bab: 1),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

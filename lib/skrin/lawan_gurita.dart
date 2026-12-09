@@ -12,12 +12,13 @@ import '../tema.dart';
 import '../widgets/cuaca.dart';
 import '../widgets/grid_silang.dart';
 import '../widgets/gurita.dart';
+import '../widgets/kunci.dart';
 import '../widgets/ui.dart';
 import '../widgets/watak_pengembara.dart';
 import 'destinasi.dart';
 
 /// Bab 3 peringkat 15: pertarungan dengan Raksasa Gurita di pelabuhan ribut.
-/// Ejaan betul → petir menyambar gurita; salah → gurita menyembur dakwat
+/// Ejaan betul → pengembara melontar bola api ke gurita; salah → gurita menyembur dakwat
 /// ke petak grid (ketik untuk lap) dan nyawa berkurang.
 class SkrinLawanGurita extends StatefulWidget {
   const SkrinLawanGurita({super.key});
@@ -53,8 +54,8 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
   final _saat = ValueNotifier<int>(0);
   Timer? _jam;
   Set<Sel> _salah = {};
-  String _mesej = 'Eja kata serapan dengan betul untuk menyambar gurita dengan petir!';
-  int _kilat = 0;
+  String _mesej = 'Eja kata serapan dengan betul untuk melontar bola api ke arah gurita!';
+  final int _kilat = 0;
 
   int get _tenaga => p.kata.length - _logik.siap.length;
 
@@ -83,7 +84,7 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
     _salah = {};
     _dakwat = {};
     _keadaan = KeadaanGurita.rehat;
-    _mesej = 'Eja kata serapan dengan betul untuk menyambar gurita dengan petir!';
+    _mesej = 'Eja kata serapan dengan betul untuk melontar bola api ke arah gurita!';
     _serang.value = 0;
     _goyang.value = 0;
   }
@@ -177,11 +178,10 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
     final hasil = _logik.semak();
     if (hasil.betul) {
       Bunyi.betul();
-      Bunyi.kesan('guruh', isipadu: 0.8);
+      Bunyi.kesan('lahar', isipadu: 0.8);
       setState(() {
-        _kilat++;
         _sibuk = true;
-        _mesej = 'Petir! ${p.kata[k].jawi} (${p.kata[k].rumi}) betul!';
+        _mesej = 'Bola api! ${p.kata[k].jawi} (${p.kata[k].rumi}) betul!';
       });
       Future.delayed(const Duration(milliseconds: 420), () {
         if (mounted) setState(() => _keadaan = KeadaanGurita.kena);
@@ -202,6 +202,11 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
           _menang = true;
           _sibuk = false;
         });
+        // Bos terakhir: jika 3 kunci sudah lengkap, peti harta karun terus dibuka.
+        if (kem.petiBoleh) {
+          await Future.delayed(const Duration(milliseconds: 1600));
+          if (mounted && _menang) bukaPetiHarta(context);
+        }
       } else {
         setState(() {
           _keadaan = KeadaanGurita.rehat;
@@ -315,7 +320,7 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
                         ),
                       ),
                     ),
-                    Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Petir(_serang.value)))),
+                    Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _BolaApi(_serang.value)))),
                     if (_serang.value > 0.45 && _serang.value < 1)
                       Positioned(
                         left: _gurita.dx - 20,
@@ -537,10 +542,11 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/images/budak_sorak.png', height: 96),
+          Image.asset('assets/images/budak_sorak.png', height: 72),
           Text('Raksasa Gurita Tewas!', style: Fon.rumi(32, w: FontWeight.w800, c: const Color(0xFF5B21B6))),
           Text('Laut kembali tenang. Kamu menguasai kata serapan Inggeris dan Arab.',
               textAlign: TextAlign.center, style: Fon.rumi(16, w: FontWeight.w600)),
+          const GanjaranKunci(bab: 3),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -682,60 +688,96 @@ class _Bot extends CustomPainter {
   bool shouldRepaint(_Bot o) => false;
 }
 
-/// Petir dari pengembara ke gurita + letupan cahaya.
-class _Petir extends CustomPainter {
-  _Petir(this.t);
+/// Bola api: pengembara mengumpul api di tangan, melontar bola api berekor
+/// nyala ke arah gurita, kemudian letupan api + bara + asap.
+class _BolaApi extends CustomPainter {
+  _BolaApi(this.t);
   final double t;
+
+  static const _kuning = Color(0xFFFFE066), _oren = Color(0xFFFF8A1F), _merah = Color(0xFFE5361B);
+
+  /// Lengkung lontaran (naik sedikit kemudian turun ke gurita).
+  static Offset _laluan(Offset a, Offset b, double f) {
+    final atas = Offset((a.dx + b.dx) / 2, min(a.dy, b.dy) - 70);
+    final u = 1 - f;
+    return a * (u * u) + atas * (2 * u * f) + b * (f * f);
+  }
+
+  void _nyala(Canvas canvas, Offset c, double r, {double legap = 1}) {
+    canvas.drawCircle(
+        c,
+        r * 1.9,
+        Paint()
+          ..color = _oren.withValues(alpha: 0.35 * legap)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.8));
+    canvas.drawCircle(c, r, Paint()..color = _merah.withValues(alpha: legap));
+    canvas.drawCircle(c + Offset(-r * 0.1, -r * 0.1), r * 0.72, Paint()..color = _oren.withValues(alpha: legap));
+    canvas.drawCircle(c + Offset(-r * 0.2, -r * 0.2), r * 0.42, Paint()..color = _kuning.withValues(alpha: legap));
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0 || t >= 1) return;
-    final mula = _budak + const Offset(40, -70), akhir = _gurita + const Offset(-40, 0);
+    final tangan = _budak + const Offset(40, -70), sasaran = _gurita + const Offset(-30, 0);
 
-    if (t > 0.2 && t < 0.55) {
-      final maju = _seg(t, 0.2, 0.36);
-      final hujung = Offset.lerp(mula, akhir, maju)!;
-      final r = Random((t * 30).floor());
-      final path = Path()..moveTo(mula.dx, mula.dy);
-      const n = 9;
-      for (var i = 1; i < n; i++) {
-        final q = Offset.lerp(mula, hujung, i / n)!;
-        path.lineTo(q.dx, q.dy + (r.nextDouble() - 0.5) * 46);
+    // 1. Api terkumpul di tangan pengembara.
+    if (t < 0.24) {
+      final f = _seg(t, 0, 0.2);
+      _nyala(canvas, tangan, 6 + f * 12 + sin(t * 90) * 1.5);
+      for (var i = 0; i < 6; i++) {
+        final a = i * pi / 3 + t * 20;
+        final d = 30 * (1 - f);
+        canvas.drawCircle(tangan + Offset(cos(a), sin(a)) * d, 3, Paint()..color = _kuning.withValues(alpha: f));
       }
-      path.lineTo(hujung.dx, hujung.dy);
-      canvas.drawPath(
-          path,
-          Paint()
-            ..color = const Color(0xBFFDE047)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 16
-            ..strokeJoin = StrokeJoin.round
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-      canvas.drawPath(
-          path,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 5
-            ..strokeJoin = StrokeJoin.round);
-      canvas.drawCircle(mula, 14, Paint()..color = W.kuningMuda.withValues(alpha: 0.9));
     }
 
-    if (t > 0.42 && t < 0.9) {
-      final e = Curves.easeOut.transform(_seg(t, 0.42, 0.9));
-      canvas.drawCircle(akhir, 14 + e * 70, Paint()..color = const Color(0xFFFDE047).withValues(alpha: 0.5 * (1 - e)));
-      final sinar = Paint()
-        ..color = Colors.white.withValues(alpha: 1 - e)
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.round;
-      for (var i = 0; i < 10; i++) {
-        final a = i * pi / 5 + 0.3;
-        final d = Offset(cos(a), sin(a));
-        canvas.drawLine(akhir + d * (18 + e * 30), akhir + d * (30 + e * 62), sinar);
+    // 2. Bola api terbang dengan ekor nyala.
+    if (t >= 0.2 && t < 0.46) {
+      final f = Curves.easeIn.transform(_seg(t, 0.2, 0.44));
+      final r = Random(3);
+      for (var i = 12; i >= 1; i--) {
+        final g = (f - i * 0.028).clamp(0.0, 1.0);
+        final p = _laluan(tangan, sasaran, g) + Offset((r.nextDouble() - 0.5) * 10, (r.nextDouble() - 0.5) * 10);
+        _nyala(canvas, p, 16 * (1 - i / 14), legap: 0.85 * (1 - i / 13));
+      }
+      final kepala = _laluan(tangan, sasaran, f);
+      _nyala(canvas, kepala, 19 + sin(t * 120) * 1.5);
+      // Lidah api berkelip di hadapan bola.
+      final lidah = Path()
+        ..moveTo(kepala.dx + 18, kepala.dy)
+        ..quadraticBezierTo(kepala.dx, kepala.dy - 26, kepala.dx - 20, kepala.dy - 8)
+        ..quadraticBezierTo(kepala.dx - 4, kepala.dy, kepala.dx - 20, kepala.dy + 8)
+        ..quadraticBezierTo(kepala.dx, kepala.dy + 26, kepala.dx + 18, kepala.dy)
+        ..close();
+      canvas.drawPath(lidah, Paint()..color = _kuning.withValues(alpha: 0.55));
+    }
+
+    // 3. Letupan api di gurita.
+    if (t > 0.42 && t < 0.98) {
+      final e = Curves.easeOut.transform(_seg(t, 0.42, 0.95));
+      canvas.drawCircle(
+          sasaran,
+          20 + e * 80,
+          Paint()
+            ..color = _oren.withValues(alpha: 0.55 * (1 - e))
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14));
+      _nyala(canvas, sasaran, (28 + e * 26) * (1 - e * 0.7), legap: 1 - e);
+      // Bara berterbangan.
+      final r = Random(11);
+      for (var i = 0; i < 16; i++) {
+        final a = r.nextDouble() * 2 * pi;
+        final laju = 50 + r.nextDouble() * 70;
+        final p = sasaran + Offset(cos(a), sin(a)) * laju * e + Offset(0, 40 * e * e);
+        canvas.drawCircle(p, 3.5 * (1 - e) + 1, Paint()..color = (i.isEven ? _kuning : _oren).withValues(alpha: 1 - e));
+      }
+      // Asap.
+      for (var i = 0; i < 5; i++) {
+        final p = sasaran + Offset(-30 + i * 15, -20 - e * 50 - i * 4);
+        canvas.drawCircle(p, 10 + e * 16, Paint()..color = Color.fromRGBO(80, 72, 80, 0.4 * e * (1 - e) * 2));
       }
     }
   }
 
   @override
-  bool shouldRepaint(_Petir o) => o.t != t;
+  bool shouldRepaint(_BolaApi o) => o.t != t;
 }

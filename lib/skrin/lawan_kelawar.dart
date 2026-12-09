@@ -13,6 +13,7 @@ import '../widgets/cuaca.dart';
 import '../widgets/grid_silang.dart';
 import '../widgets/haiwan_bab2.dart';
 import '../widgets/ui.dart';
+import '../widgets/kunci.dart';
 import '../widgets/watak_pengembara.dart';
 import 'destinasi.dart';
 
@@ -550,10 +551,11 @@ class _SkrinLawanKelawarState extends State<SkrinLawanKelawar> with TickerProvid
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/images/budak_sorak.png', height: 96),
+          Image.asset('assets/images/budak_sorak.png', height: 72),
           Text('Raja Kelawar Tewas!', style: Fon.rumi(32, w: FontWeight.w800, c: const Color(0xFF7F1D1D))),
           Text('Gua kembali aman. Kamu menguasai diftong, vokal berganding dan kata ganda.',
               textAlign: TextAlign.center, style: Fon.rumi(16, w: FontWeight.w600)),
+          const GanjaranKunci(bab: 2),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

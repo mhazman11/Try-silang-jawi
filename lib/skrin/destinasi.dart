@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../keadaan.dart';
 import '../tema.dart';
+import '../widgets/kunci.dart';
 import '../widgets/ui.dart';
 import 'home.dart';
 import 'peta.dart';
@@ -57,7 +58,30 @@ class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProvid
                     duration: const Duration(milliseconds: 900),
                     curve: Curves.elasticOut,
                     builder: (context, s, c) => Transform.scale(scale: s, child: c),
-                    child: const PetiHarta(saiz: 150, terbuka: true),
+                    child: PetiHarta(saiz: k.petiBoleh ? 150 : 120, terbuka: k.petiBoleh),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const BarisKunci(saiz: 30),
+                      const SizedBox(width: 10),
+                      if (k.petiBoleh)
+                        Timbul(
+                          key: const ValueKey('butang_buka_peti_destinasi'),
+                          height: 46,
+                          radius: 14,
+                          warna: W.kuning,
+                          onTap: () => bukaPetiHarta(context),
+                          child: Text('Buka Peti Harta Karun!', style: Fon.rumi(18, w: FontWeight.w800)),
+                        )
+                      else
+                        Pil(
+                          warna: W.kuningPucat,
+                          child: Text('${k.kunci}/3 kunci · kumpul semua untuk buka peti',
+                              style: Fon.rumi(15, w: FontWeight.w700)),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Container(

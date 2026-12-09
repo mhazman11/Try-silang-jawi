@@ -11,8 +11,10 @@ import 'package:silangjawi/papan_dalam_talian.dart';
 import 'package:silangjawi/skrin/lawan_bos.dart';
 import 'package:silangjawi/skrin/lawan_gurita.dart';
 import 'package:silangjawi/skrin/lawan_kelawar.dart';
+import 'package:silangjawi/skrin/destinasi.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
+import 'package:silangjawi/widgets/kunci.dart';
 import 'package:silangjawi/widgets/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -423,6 +425,10 @@ void main() {
     }
     expect(find.text('Raksasa Gurita Tewas!'), findsOneWidget);
     expect(k.selesaiBab3, peringkatBosBab3);
+    // Ganjaran: kunci Raksasa Gurita (1/3), peti belum boleh dibuka.
+    expect(find.byKey(const ValueKey('teks_kunci_diperoleh')), findsOneWidget);
+    expect(k.kunci, 1);
+    expect(find.byKey(const ValueKey('butang_buka_peti')), findsNothing);
     expect(k.papanMarkah, hasLength(1));
   });
 
@@ -547,5 +553,45 @@ void main() {
     }
     expect(find.text('Raja Kelawar Tewas!'), findsOneWidget);
     expect(k.selesaiBab2, peringkatBosBab2);
+  });
+
+  test('Kunci: satu kunci bagi setiap bos yang ditewaskan', () {
+    final k = Kemajuan();
+    expect(k.kunci, 0);
+    k.tamatPeringkat(peringkatBos, 100);
+    expect(k.adaKunci(1), isTrue);
+    expect(k.kunci, 1);
+    expect(k.petiBoleh, isFalse);
+    k.tamatPeringkat(peringkatBosBab2, 100, bab: 2);
+    k.tamatPeringkat(peringkatBosBab3, 100, bab: 3);
+    expect(k.kunci, 3);
+    expect(k.petiBoleh, isTrue);
+  });
+
+  testWidgets('Destinasi: peti berkunci sehingga 3 kunci, kemudian animasi buka peti', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan()..tamatPeringkat(peringkatBos, 100);
+    await t.pumpWidget(_bungkus(const SkrinDestinasi(), k));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('1/3 kunci · kumpul semua untuk buka peti'), findsOneWidget);
+    expect(find.byKey(const ValueKey('butang_buka_peti_destinasi')), findsNothing);
+
+    k
+      ..tamatPeringkat(peringkatBosBab2, 100, bab: 2)
+      ..tamatPeringkat(peringkatBosBab3, 100, bab: 3);
+    await t.pump();
+    expect(find.bySemanticsLabel('3 daripada 3 kunci diperoleh'), findsWidgets);
+    await t.tap(find.byKey(const ValueKey('butang_buka_peti_destinasi')));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PopPetiHarta), findsOneWidget);
+    expect(find.text('Masukkan 3 kunci…'), findsOneWidget);
+    for (var i = 0; i < 70; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Peti Harta Karun Terbuka!'), findsOneWidget);
+    t.widget<Timbul>(find.byKey(const ValueKey('butang_tutup_peti'))).onTap!();
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PopPetiHarta), findsNothing);
   });
 }

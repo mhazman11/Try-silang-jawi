@@ -104,6 +104,17 @@ class Kemajuan extends ChangeNotifier {
   /// Masa terbaik setiap peringkat dalam [bab].
   Map<int, int> masaBab(int bab) => switch (bab) { 2 => masaBab2, 3 => masaBab3, _ => masaPeringkat };
 
+  /// Bos terakhir setiap bab ialah peringkat ini; menewaskannya memberi satu kunci.
+  static const peringkatBosSemua = 15;
+
+  /// Kunci daripada bos [bab] sudah diperoleh?
+  bool adaKunci(int bab) => selesaiBab(bab) >= peringkatBosSemua;
+
+  /// Bilangan kunci (0–3). Tiga kunci membuka Peti Harta Karun.
+  int get kunci => [1, 2, 3].where(adaKunci).length;
+
+  bool get petiBoleh => kunci == 3;
+
   void simpanProfil(String n, int a, String k) {
     nama = n.trim();
     avatar = a;
