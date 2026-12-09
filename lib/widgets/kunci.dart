@@ -328,6 +328,19 @@ class _PopPetiHartaState extends State<PopPetiHarta> with SingleTickerProviderSt
                             .copyWith(shadows: const [Shadow(color: Colors.white, offset: Offset(0, 2))]),
                       ),
                     ),
+                    // Ucapan tahniah di bawah tajuk, di atas peti (tidak menindih peti).
+                    Positioned(
+                      top: 62,
+                      child: Opacity(
+                        opacity: ramai,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                          decoration: kotak(warna: Colors.white, radius: 14, sempadan: 2.5),
+                          child: Text('Tahniah${k.logMasuk ? ', ${k.nama}' : ''}! Kamu juara Silang Jawi!',
+                              style: Fon.rumi(18, w: FontWeight.w800)),
+                        ),
+                      ),
+                    ),
                     Positioned(
                       bottom: 18,
                       child: Opacity(
@@ -337,9 +350,6 @@ class _PopPetiHartaState extends State<PopPetiHarta> with SingleTickerProviderSt
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('Tahniah${k.logMasuk ? ', ${k.nama}' : ''}! Kamu juara Silang Jawi!',
-                                  style: Fon.rumi(18, w: FontWeight.w800)),
-                              const SizedBox(height: 8),
                               Timbul(
                                 key: const ValueKey('butang_tutup_peti'),
                                 height: 48,

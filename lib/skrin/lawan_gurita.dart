@@ -15,7 +15,6 @@ import '../widgets/gurita.dart';
 import '../widgets/kunci.dart';
 import '../widgets/ui.dart';
 import '../widgets/watak_pengembara.dart';
-import 'destinasi.dart';
 
 /// Bab 3 peringkat 15: pertarungan dengan Raksasa Gurita di pelabuhan ribut.
 /// Ejaan betul → pengembara melontar bola api ke gurita; salah → gurita menyembur dakwat
@@ -579,12 +578,12 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
               ),
               const SizedBox(width: 12),
               Timbul(
-                key: const ValueKey('butang_menara_harta'),
+                key: const ValueKey('butang_peta_utama'),
                 height: 52,
                 radius: 16,
                 warna: W.kuning,
-                onTap: () => pergi(context, const SkrinDestinasi(bab: 3), ganti: true),
-                child: Text('Buka Menara Harta', style: Fon.rumi(20, w: FontWeight.w800)),
+                onTap: () => Navigator.of(context).pop(),
+                child: Text('Peta Utama', style: Fon.rumi(20, w: FontWeight.w800)),
               ),
             ],
           ),

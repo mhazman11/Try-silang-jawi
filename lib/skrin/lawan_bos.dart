@@ -13,7 +13,6 @@ import '../widgets/grid_silang.dart';
 import '../widgets/ui.dart';
 import '../widgets/kunci.dart';
 import '../widgets/watak_pengembara.dart';
-import 'destinasi.dart';
 
 /// Peringkat 15: pertarungan dengan Kapten Lanun.
 /// Setiap ejaan betul → serangan kilat; salah → lanun menyerang balas.
@@ -590,12 +589,12 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
               ),
               const SizedBox(width: 12),
               Timbul(
-                key: const ValueKey('butang_buka_peti'),
+                key: const ValueKey('butang_peta_utama'),
                 height: 52,
                 radius: 16,
                 warna: W.kuning,
-                onTap: () => pergi(context, const SkrinDestinasi(), ganti: true),
-                child: Text('Buka Peti Harta', style: Fon.rumi(20, w: FontWeight.w800)),
+                onTap: () => Navigator.of(context).pop(),
+                child: Text('Peta Utama', style: Fon.rumi(20, w: FontWeight.w800)),
               ),
             ],
           ),

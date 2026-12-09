@@ -60,7 +60,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
 
   /// Huruf dihalang pada papan kekunci (Bab 1 Tahap 2: ais, Kota Teknologi:
   /// kekunci rosak, Padang Pasir: pasir) → ketukan berbaki.
-  bool get _adaHalangKekunci => const {Cuaca.salji, Cuaca.elektrik, Cuaca.pasir, Cuaca.gunung, Cuaca.hutan}.contains(_cuaca);
+  bool get _adaHalangKekunci =>
+      const {Cuaca.salji, Cuaca.elektrik, Cuaca.pasir, Cuaca.gunung, Cuaca.hutan}.contains(_cuaca);
   GayaHalang get _gayaHalang => switch (_cuaca) {
         Cuaca.elektrik => GayaHalang.rosak,
         Cuaca.pasir => GayaHalang.pasir,
@@ -100,7 +101,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   Peringkat get p => widget.peringkat;
 
   /// Halangan muncul di peringkat 3 dan 9 (Bab 3: 4 dan 9) – penanda kuning pada peta.
-  Map<int, int> get _halangan => switch (p.bab) { 2 => peringkatHalanganBab2, 3 => peringkatHalanganBab3, _ => peringkatHalangan };
+  Map<int, int> get _halangan =>
+      switch (p.bab) { 2 => peringkatHalanganBab2, 3 => peringkatHalanganBab3, _ => peringkatHalangan };
   bool get _adaHalangan => _halangan.containsKey(p.no);
 
   @override
@@ -192,7 +194,10 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
       for (var k = 0; k < p.kata.length; k++)
         if (!_logik.siap.contains(k)) ...p.kata[k].huruf,
     };
-    return [for (final h in _papan) if (semua.contains(h)) h];
+    return [
+      for (final h in _papan)
+        if (semua.contains(h)) h
+    ];
   }
 
   /// Tahap 2: angin sejuk membekukan [n] huruf (perlu 3 ketukan untuk pecah).
@@ -469,13 +474,15 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   }
 
   /// Peringkat selepas ini ialah bos (Istana Lanun / Raksasa Gurita).
-  bool get _seterusnyaBos => p.no + 1 >= switch (p.bab) { 2 => peringkatBosBab2, 3 => peringkatBosBab3, _ => peringkatBos };
+  bool get _seterusnyaBos =>
+      p.no + 1 >= switch (p.bab) { 2 => peringkatBosBab2, 3 => peringkatBosBab3, _ => peringkatBos };
 
   /// Terus ke peringkat seterusnya tanpa kembali ke peta.
   void _keSeterusnya() {
     final Widget skrin;
     if (_seterusnyaBos) {
-      skrin = switch (p.bab) { 2 => const SkrinLawanKelawar(), 3 => const SkrinLawanGurita(), _ => const SkrinLawanBos() };
+      skrin =
+          switch (p.bab) { 2 => const SkrinLawanKelawar(), 3 => const SkrinLawanGurita(), _ => const SkrinLawanBos() };
     } else {
       final senarai = switch (p.bab) { 2 => senaraiPeringkatBab2, 3 => senaraiPeringkatBab3, _ => senaraiPeringkat };
       skrin = SkrinPermainan(peringkat: senarai[p.no]);
@@ -486,7 +493,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
   void _pesan(String s) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(duration: const Duration(seconds: 2), content: Text(s, style: Fon.rumi(16, c: Colors.white))));
+      ..showSnackBar(
+          SnackBar(duration: const Duration(seconds: 2), content: Text(s, style: Fon.rumi(16, c: Colors.white))));
   }
 
   @override
@@ -504,192 +512,198 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
           return Transform.translate(offset: Offset(sin(v * pi * 9) * g, cos(v * pi * 7) * g * 0.6), child: anak);
         },
         child: Stack(
-        children: [
-          // Bar atas.
-          Positioned(
-            top: 12,
-            left: 16,
-            right: 16,
-            child: Row(
-              children: [
-                const ButangKembali(label: 'Kembali ke peta'),
-                const SizedBox(width: 12),
-                Pil(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
-                  child: Text('Peringkat ${p.no} / $peringkatBos · ${p.namaTahap}', style: Fon.rumi(20, w: FontWeight.w800)),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Pil(
-                    warna: W.kuningPucat,
-                    sempadan: 2,
-                    child: Text(p.fokus, maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13)),
-                  ),
-                ),
-                const Spacer(),
-                PilMasa(saat: _saat),
-                const SizedBox(width: 8),
-                Pil(child: BarisHati(nyawa: _nyawa)),
-                const SizedBox(width: 8),
-                PilBintang(bintang: kem.bintang),
-              ],
-            ),
-          ),
-          // Grid.
-          Positioned(
-            top: 68,
-            left: 16,
-            width: 462,
-            bottom: 14,
-            child: Container(
-              decoration: kotak(warna: W.krimPutih, radius: 22, sempadan: 3.5, bayang: 6),
-              padding: const EdgeInsets.all(14),
-              child: Column(
+          children: [
+            // Bar atas.
+            Positioned(
+              top: 12,
+              left: 16,
+              right: 16,
+              child: Row(
                 children: [
-                  Expanded(
-                    child: Center(
-                      child: GridSilang(
-                        susunan: _susunan,
-                        isian: _logik.isian,
-                        siap: _logik.siap,
-                        aktif: aktif,
-                        salah: _salah,
-                        // Ruang dalam kad: 462 − 2×14 padding − 2×3.5 garis = 427.
-                        lebarMaks: 420,
-                        tinggiMaks: 340,
-                        saizMaks: 50,
-                        tutup: _kabus,
-                        gayaTutup: _cuaca == Cuaca.gua ? GayaTutup.kelawar : GayaTutup.kabus,
-                        onTapSel: _tekanSel,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    height: 50,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: kotak(warna: W.kuningPucat, radius: 14, sempadan: 2),
-                    child: Row(
-                      children: [
-                        Text('Ejaan kamu:', style: Fon.rumi(15)),
-                        const Spacer(),
-                        if (aktif != null)
-                          Text(_logik.ejaan(aktif).isEmpty ? '…' : _logik.ejaan(aktif),
-                              textDirection: TextDirection.rtl, style: Fon.jawi(26, h: 1.5, skala: false)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // Petunjuk + papan huruf.
-          Positioned(
-            top: 68,
-            left: 494,
-            right: 16,
-            bottom: 14,
-            child: Column(
-              children: [
-                PanelPetunjuk(
-                  susunan: _susunan,
-                  kata: p.kata,
-                  siap: _logik.siap,
-                  aktif: aktif,
-                  padat: true,
-                  onPilih: (k) => setState(() {
-                    _salah = {};
-                    _logik.pilihKata(k);
-                  }),
-                ),
-                const Spacer(),
-                if (_cuaca != Cuaca.cerah) ...[_bannerCabaran(), const SizedBox(height: 6)],
-                // Kekunci besar (56 px) supaya mudah ditekan oleh murid.
-                PapanHuruf(
-                  huruf: _papan,
-                  onHuruf: _taip,
-                  onPadam: _padam,
-                  saiz: 56,
-                  lebar: 450,
-                  beku: _beku,
-                  pecah: _pecah,
-                  disambar: _disambar,
-                  gayaHalang: _gayaHalang,
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    if (kem.petunjuk)
-                      Timbul(
-                        key: const ValueKey('butang_petunjuk'),
-                        height: 50,
-                        radius: 16,
-                        warna: Colors.white,
-                        onTap: _petunjuk,
-                        child: Row(
+                  const ButangKembali(label: 'Kembali ke peta'),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    flex: 20,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Pil(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.lightbulb_rounded, color: W.emas),
-                            const SizedBox(width: 4),
-                            Text('Petunjuk +${dendaPetunjuk}s', style: Fon.rumi(16)),
+                            Text('Peringkat ${p.no} / $peringkatBos · ${p.namaTahap}',
+                                style: Fon.rumi(17, w: FontWeight.w800, h: 1.1)),
+                            Text(p.fokus, style: Fon.rumi(13, w: FontWeight.w700, c: W.oren, h: 1.15)),
                           ],
                         ),
                       ),
-                    const Spacer(),
-                    Timbul(
-                      key: const ValueKey('butang_semak'),
-                      width: 170,
+                    ),
+                  ),
+                  const Spacer(),
+                  PilMasa(saat: _saat),
+                  const SizedBox(width: 8),
+                  Pil(child: BarisHati(nyawa: _nyawa)),
+                  const SizedBox(width: 8),
+                  PilBintang(bintang: kem.bintang),
+                ],
+              ),
+            ),
+            // Grid.
+            Positioned(
+              top: 68,
+              left: 16,
+              width: 462,
+              bottom: 14,
+              child: Container(
+                decoration: kotak(warna: W.krimPutih, radius: 22, sempadan: 3.5, bayang: 6),
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: GridSilang(
+                          susunan: _susunan,
+                          isian: _logik.isian,
+                          siap: _logik.siap,
+                          aktif: aktif,
+                          salah: _salah,
+                          // Ruang dalam kad: 462 − 2×14 padding − 2×3.5 garis = 427.
+                          lebarMaks: 420,
+                          tinggiMaks: 340,
+                          saizMaks: 50,
+                          tutup: _kabus,
+                          gayaTutup: _cuaca == Cuaca.gua ? GayaTutup.kelawar : GayaTutup.kabus,
+                          onTapSel: _tekanSel,
+                        ),
+                      ),
+                    ),
+                    Container(
                       height: 50,
-                      radius: 16,
-                      warna: W.kuning,
-                      onTap: _semak,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: kotak(warna: W.kuningPucat, radius: 14, sempadan: 2),
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.check_circle_rounded, color: W.hijau),
-                          const SizedBox(width: 6),
-                          Text('Semak', style: Fon.rumi(20, w: FontWeight.w800)),
+                          Text('Ejaan kamu:', style: Fon.rumi(15)),
+                          const Spacer(),
+                          if (aktif != null)
+                            Text(_logik.ejaan(aktif).isEmpty ? '…' : _logik.ejaan(aktif),
+                                textDirection: TextDirection.rtl, style: Fon.jawi(26, h: 1.5, skala: false)),
                         ],
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
-          if (_cuaca == Cuaca.ribut) Positioned.fill(child: PanahKilat(sasaran: _sasaranKilat, kali: _kilat)),
-          if (_bab2)
-            Positioned.fill(child: Serbuan(jenis: _jenisSerbuan, sasaran: _sasaranSerbuan, kali: _serbuan)),
-          if (_amaran != null)
+            // Petunjuk + papan huruf.
             Positioned(
-              top: 64,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey(_amaran),
-                  tween: Tween(begin: 0, end: 1),
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOutBack,
-                  builder: (context, s, c) => Transform.scale(scale: s, child: c),
-                  child: Pil(
-                    warna: _warnaCabaran,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(_ikonCabaran, color: Colors.white, size: 22),
-                        const SizedBox(width: 8),
-                        Text(_amaran!, style: Fon.rumi(18, w: FontWeight.w800, c: Colors.white)),
-                      ],
+              top: 68,
+              left: 494,
+              right: 16,
+              bottom: 14,
+              child: Column(
+                children: [
+                  PanelPetunjuk(
+                    susunan: _susunan,
+                    kata: p.kata,
+                    siap: _logik.siap,
+                    aktif: aktif,
+                    padat: true,
+                    onPilih: (k) => setState(() {
+                      _salah = {};
+                      _logik.pilihKata(k);
+                    }),
+                  ),
+                  const Spacer(),
+                  if (_cuaca != Cuaca.cerah) ...[_bannerCabaran(), const SizedBox(height: 6)],
+                  // Kekunci besar (56 px) supaya mudah ditekan oleh murid.
+                  PapanHuruf(
+                    huruf: _papan,
+                    onHuruf: _taip,
+                    onPadam: _padam,
+                    saiz: 56,
+                    lebar: 450,
+                    beku: _beku,
+                    pecah: _pecah,
+                    disambar: _disambar,
+                    gayaHalang: _gayaHalang,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      if (kem.petunjuk)
+                        Timbul(
+                          key: const ValueKey('butang_petunjuk'),
+                          height: 50,
+                          radius: 16,
+                          warna: Colors.white,
+                          onTap: _petunjuk,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.lightbulb_rounded, color: W.emas),
+                              const SizedBox(width: 4),
+                              Text('Petunjuk +${dendaPetunjuk}s', style: Fon.rumi(16)),
+                            ],
+                          ),
+                        ),
+                      const Spacer(),
+                      Timbul(
+                        key: const ValueKey('butang_semak'),
+                        width: 170,
+                        height: 50,
+                        radius: 16,
+                        warna: W.kuning,
+                        onTap: _semak,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.check_circle_rounded, color: W.hijau),
+                            const SizedBox(width: 6),
+                            Text('Semak', style: Fon.rumi(20, w: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (_cuaca == Cuaca.ribut) Positioned.fill(child: PanahKilat(sasaran: _sasaranKilat, kali: _kilat)),
+            if (_bab2) Positioned.fill(child: Serbuan(jenis: _jenisSerbuan, sasaran: _sasaranSerbuan, kali: _serbuan)),
+            if (_amaran != null)
+              Positioned(
+                top: 64,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(_amaran),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutBack,
+                    builder: (context, s, c) => Transform.scale(scale: s, child: c),
+                    child: Pil(
+                      warna: _warnaCabaran,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(_ikonCabaran, color: Colors.white, size: 22),
+                          const SizedBox(width: 8),
+                          Text(_amaran!, style: Fon.rumi(18, w: FontWeight.w800, c: Colors.white)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          if (_pop != _Pop.tiada) _popUp(context),
-          if (_kuiz != null) _popKuiz(),
-        ],
-      ),
+            if (_pop != _Pop.tiada) _popUp(context),
+            if (_kuiz != null) _popKuiz(),
+          ],
+        ),
       ),
     );
   }
@@ -750,7 +764,9 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
             const SizedBox(width: 8),
             Expanded(
               child: Text(arahan,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
             ),
             if (_adaMeter) ...[
               const SizedBox(width: 6),
@@ -793,7 +809,9 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
             const SizedBox(width: 8),
             Expanded(
               child: Text(arahan,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
             ),
           ],
         ),
@@ -820,12 +838,16 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
           if (salji)
             Expanded(
               child: Text('Ketuk huruf berais 3 kali untuk memecahkannya.',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
             )
           else ...[
             Expanded(
               child: Text('Huruf disambar? Ketik & jawab kuiz.',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Fon.rumi(13, w: FontWeight.w600, c: Colors.white)),
             ),
             const SizedBox(width: 6),
             SizedBox(
@@ -838,7 +860,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
                   child: LinearProgressIndicator(
                     value: _meter.value,
                     backgroundColor: const Color(0xFFE4E1EE),
-                    valueColor: AlwaysStoppedAnimation(Color.lerp(const Color(0xFFFFD43B), const Color(0xFFFF6A00), _meter.value)!),
+                    valueColor: AlwaysStoppedAnimation(
+                        Color.lerp(const Color(0xFFFFD43B), const Color(0xFFFF6A00), _meter.value)!),
                   ),
                 ),
               ),
@@ -880,12 +903,15 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
             margin: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(color: const Color(0xFFEFEAFF), borderRadius: BorderRadius.circular(12)),
             child: Text(q.soalan,
-                textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: Fon.jawi(32, h: 1.6, skala: false)),
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: Fon.jawi(32, h: 1.6, skala: false)),
           ),
           AnimatedBuilder(
             animation: _gegarKuiz,
             builder: (context, anak) => Transform.translate(
-              offset: Offset(_gegarKuiz.isAnimating ? sin(_gegarKuiz.value * pi * 6) * 10 * (1 - _gegarKuiz.value) : 0, 0),
+              offset:
+                  Offset(_gegarKuiz.isAnimating ? sin(_gegarKuiz.value * pi * 6) * 10 * (1 - _gegarKuiz.value) : 0, 0),
               child: anak,
             ),
             child: Row(
@@ -899,7 +925,8 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
                       radius: 14,
                       label: 'Pilihan ${q.pilihan[i]}',
                       onTap: () => _jawabKuiz(i),
-                      child: Text(q.pilihan[i], textDirection: TextDirection.rtl, style: Fon.jawi(28, h: 1.4, skala: false)),
+                      child: Text(q.pilihan[i],
+                          textDirection: TextDirection.rtl, style: Fon.jawi(28, h: 1.4, skala: false)),
                     ),
                   ),
                 ],

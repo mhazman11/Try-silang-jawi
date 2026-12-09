@@ -15,7 +15,6 @@ import '../widgets/haiwan_bab2.dart';
 import '../widgets/ui.dart';
 import '../widgets/kunci.dart';
 import '../widgets/watak_pengembara.dart';
-import 'destinasi.dart';
 
 /// Bab 2 peringkat 15: pertarungan dengan Raja Kelawar di sarang lahar.
 /// Ejaan betul → suar cahaya menyilaukan Raja Kelawar; salah → kawanan
@@ -588,12 +587,12 @@ class _SkrinLawanKelawarState extends State<SkrinLawanKelawar> with TickerProvid
               ),
               const SizedBox(width: 12),
               Timbul(
-                key: const ValueKey('butang_mahkota_kristal'),
+                key: const ValueKey('butang_peta_utama'),
                 height: 52,
                 radius: 16,
                 warna: W.kuning,
-                onTap: () => pergi(context, const SkrinDestinasi(bab: 2), ganti: true),
-                child: Text('Buka Mahkota Kristal', style: Fon.rumi(20, w: FontWeight.w800)),
+                onTap: () => Navigator.of(context).pop(),
+                child: Text('Peta Utama', style: Fon.rumi(20, w: FontWeight.w800)),
               ),
             ],
           ),
