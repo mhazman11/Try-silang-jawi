@@ -174,35 +174,37 @@ class _GanjaranKunciState extends State<GanjaranKunci> with SingleTickerProvider
             },
           ),
           const SizedBox(width: 10),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Kunci ${bosKunci[widget.bab]} diperoleh!',
-                  key: const ValueKey('teks_kunci_diperoleh'), style: Fon.rumi(17, w: FontWeight.w800, c: W.oren)),
-              const SizedBox(height: 3),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const BarisKunci(saiz: 26),
-                  const SizedBox(width: 8),
-                  Text('${k.kunci}/3', style: Fon.rumi(18, w: FontWeight.w800)),
-                ],
-              ),
-              const SizedBox(height: 3),
-              if (k.petiBoleh)
-                Timbul(
-                  key: const ValueKey('butang_buka_peti'),
-                  height: 40,
-                  radius: 12,
-                  warna: W.kuning,
-                  onTap: () => bukaPetiHarta(context),
-                  child: Text('Buka Peti Harta Karun!', style: Fon.rumi(16, w: FontWeight.w800)),
-                )
-              else
-                Text('Kumpul kunci dari ${baki.join(' & ')} untuk membuka Peti Harta Karun.',
-                    style: Fon.rumi(13, w: FontWeight.w600)),
-            ],
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Kunci ${bosKunci[widget.bab]} diperoleh!',
+                    key: const ValueKey('teks_kunci_diperoleh'), style: Fon.rumi(17, w: FontWeight.w800, c: W.oren)),
+                const SizedBox(height: 3),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const BarisKunci(saiz: 26),
+                    const SizedBox(width: 8),
+                    Text('${k.kunci}/3', style: Fon.rumi(18, w: FontWeight.w800)),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                if (k.petiBoleh)
+                  Timbul(
+                    key: const ValueKey('butang_buka_peti'),
+                    height: 40,
+                    radius: 12,
+                    warna: W.kuning,
+                    onTap: () => bukaPetiHarta(context),
+                    child: Text('Buka Peti Harta Karun!', style: Fon.rumi(16, w: FontWeight.w800)),
+                  )
+                else
+                  Text('Kumpul kunci dari ${baki.join(' & ')} untuk membuka Peti Harta Karun.',
+                      style: Fon.rumi(13, w: FontWeight.w600)),
+              ],
+            ),
           ),
         ],
       ),
