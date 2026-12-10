@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'papan_dalam_talian.dart';
 
@@ -43,6 +44,27 @@ class PengecualianCikgu implements Exception {
 class AkaunCikguFirebase extends AkaunCikgu {
   static const koleksi = 'cikgu';
 
+  /// ID klien Web OAuth projek Firebase (awam); diperlukan untuk token ID log masuk Google asli Android.
+  static const _idKlienWeb = '63458618180-7gskkci5ogcroekujmev9hvf23id0fcu.apps.googleusercontent.com';
+  static bool _gsedia = false;
+
+  /// Log masuk Google asli (pemilih akaun Android, tanpa pelayar). Null jika dibatalkan.
+  static Future<AuthCredential?> _kelayakanAsli() async {
+    final gs = GoogleSignIn.instance;
+    if (!_gsedia) {
+      await gs.initialize(serverClientId: _idKlienWeb);
+      _gsedia = true;
+    }
+    try {
+      await gs.signOut(); // sentiasa tunjuk pemilih akaun
+      final akaun = await gs.authenticate();
+      return GoogleAuthProvider.credential(idToken: akaun.authentication.idToken);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      throw PengecualianCikgu('Log masuk Google gagal (${e.code.name}). Cuba lagi.');
+    }
+  }
+
   @override
   Future<PenggunaGoogle?> logMasukGoogle() async {
     await PapanDalamTalian.mula();
@@ -54,21 +76,28 @@ class AkaunCikguFirebase extends AkaunCikgu {
     final google = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
     User? u;
     try {
+      // Android/iOS: pemilih akaun asli (aliran pelayar gagal pada sesetengah pelayar
+      // telefon kerana storan sesi disekat — "missing initial state").
+      AuthCredential? asli;
+      if (!kIsWeb) {
+        asli = await _kelayakanAsli();
+        if (asli == null) return null;
+      }
       final semasa = auth.currentUser;
       if (semasa != null && semasa.isAnonymous) {
         // Pautkan akaun tanpa nama supaya markah murid pada peranti ini kekal.
         try {
-          u = (kIsWeb ? await semasa.linkWithPopup(google) : await semasa.linkWithProvider(google)).user;
+          u = (asli != null ? await semasa.linkWithCredential(asli) : await semasa.linkWithPopup(google)).user;
         } on FirebaseAuthException catch (e) {
           if (e.code != 'credential-already-in-use' && e.code != 'email-already-in-use') rethrow;
           // Akaun Google ini sudah wujud: log masuk terus.
-          final kelayakan = e.credential;
+          final kelayakan = e.credential ?? asli;
           u = kelayakan != null
               ? (await auth.signInWithCredential(kelayakan)).user
-              : (kIsWeb ? await auth.signInWithPopup(google) : await auth.signInWithProvider(google)).user;
+              : (await auth.signInWithPopup(google)).user;
         }
       } else {
-        u = (kIsWeb ? await auth.signInWithPopup(google) : await auth.signInWithProvider(google)).user;
+        u = (asli != null ? await auth.signInWithCredential(asli) : await auth.signInWithPopup(google)).user;
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request' || e.code == 'web-context-canceled') {
