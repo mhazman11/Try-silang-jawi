@@ -30,6 +30,7 @@ service cloud.firestore {
 
       allow create: if request.auth != null && request.auth.uid == uid
         && request.auth.token.email is string
+        && request.auth.token.email_verified == true
         && request.resource.data.keys().hasOnly(['emel', 'nama', 'sekolah', 'telefon', 'status', 'dimohon'])
         && request.resource.data.emel == request.auth.token.email
         && request.resource.data.status == 'menunggu'

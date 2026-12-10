@@ -13,3 +13,13 @@ build/
 tools/watak_3d/.dart_tool/
 tools/watak_3d/pubspec.lock
 tools/watak_3d/out/
+
+# Rahsia & konfigurasi tempatan (jangan sesekali di-commit)
+.env
+.env.*
+!.env.example
+**/google-services.json
+**/GoogleService-Info.plist
+**/key.properties
+*.jks
+*.keystore
