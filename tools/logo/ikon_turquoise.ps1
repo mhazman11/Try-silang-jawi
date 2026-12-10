@@ -72,9 +72,11 @@ function Lukis($n, $isi, $warna, $fail, [switch]$Bucu, [switch]$TanpaAlfa) {
       $g.FillPath($berus, $p)
     } else { $g.FillRectangle($berus, 0, 0, $n, $n) }
   }
-  $s = $n * $isi / [Math]::Max($kotak.Width, $kotak.Height)
+  # Tengahkan pada pusat salib petak huruf (bukan kotak lambang yang condong ke bintang kanan atas).
+  $px = 273.5; $py = 286.0; $sx = 2 * [Math]::Max([Math]::Max($px - $kotak.Left, $kotak.Right - $px), [Math]::Max($py - $kotak.Top, $kotak.Bottom - $py))
+  $s = $n * $isi / $sx
   $w = $kotak.Width * $s; $h = $kotak.Height * $s
-  $g.DrawImage($lambang, [System.Drawing.RectangleF]::new(($n - $w) / 2, ($n - $h) / 2, $w, $h), $kotak, 'Pixel')
+  $g.DrawImage($lambang, [System.Drawing.RectangleF]::new($n / 2 - ($px - $kotak.Left) * $s, $n / 2 - ($py - $kotak.Top) * $s, $w, $h), $kotak, 'Pixel')
   $g.Dispose(); $bmp.Save($fail, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
 }
 
@@ -82,8 +84,8 @@ function Lukis($n, $isi, $warna, $fail, [switch]$Bucu, [switch]$TanpaAlfa) {
 $res = Join-Path $Projek 'android\app\src\main\res'
 $dpi = [ordered]@{ 'mdpi' = 1.0; 'hdpi' = 1.5; 'xhdpi' = 2.0; 'xxhdpi' = 3.0; 'xxxhdpi' = 4.0 }
 foreach ($k in $dpi.Keys) {
-  Lukis ([int](48 * $dpi[$k])) 0.84 $turquoise (Join-Path $res "mipmap-$k\ic_launcher.png")
-  Lukis ([int](108 * $dpi[$k])) 0.62 $null (Join-Path $res "mipmap-$k\ic_launcher_foreground.png")
+  Lukis ([int](48 * $dpi[$k])) 0.8 $turquoise (Join-Path $res "mipmap-$k\ic_launcher.png")
+  Lukis ([int](108 * $dpi[$k])) 0.56 $null (Join-Path $res "mipmap-$k\ic_launcher_foreground.png")
 }
 New-Item -ItemType Directory -Force (Join-Path $res 'mipmap-anydpi-v26') | Out-Null
 @'
@@ -105,18 +107,18 @@ $ios = Join-Path $Projek 'ios\Runner\Assets.xcassets\AppIcon.appiconset'
 if (Test-Path $ios) {
   Get-ChildItem $ios -Filter 'Icon-App-*.png' | ForEach-Object {
     $n = ([System.Drawing.Image]::FromFile($_.FullName)); $sz = $n.Width; $n.Dispose()
-    Lukis $sz 0.84 $turquoise $_.FullName -TanpaAlfa
+    Lukis $sz 0.8 $turquoise $_.FullName -TanpaAlfa
   }
 }
 
 # 4. Web.
 $web = Join-Path $Projek 'web'
 Lukis 32 0.9 $turquoise (Join-Path $web 'favicon.png') -Bucu
-Lukis 192 0.84 $turquoise (Join-Path $web 'icons\Icon-192.png') -Bucu
-Lukis 512 0.84 $turquoise (Join-Path $web 'icons\Icon-512.png') -Bucu
+Lukis 192 0.8 $turquoise (Join-Path $web 'icons\Icon-192.png') -Bucu
+Lukis 512 0.8 $turquoise (Join-Path $web 'icons\Icon-512.png') -Bucu
 Lukis 192 0.66 $turquoise (Join-Path $web 'icons\Icon-maskable-192.png')
 Lukis 512 0.66 $turquoise (Join-Path $web 'icons\Icon-maskable-512.png')
-Lukis 1024 0.84 $turquoise (Join-Path $Projek 'tools\logo\ikon_turquoise_1024.png') -Bucu
+Lukis 1024 0.8 $turquoise (Join-Path $Projek 'tools\logo\ikon_turquoise_1024.png') -Bucu
 
 # 5. Windows .ico.
 $saizIco = @(16, 24, 32, 48, 64, 256); $data = @()

@@ -547,7 +547,9 @@ class _PopPetaTerbukaState extends State<PopPetaTerbuka> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    const lebar = 420.0, tinggi = 236.0;
+    // Peta menyusut ikut tinggi skrin (telefon mendatar) supaya pop up tidak melimpah.
+    final kurang = 470 - MediaQuery.sizeOf(context).height;
+    final tinggi = (236.0 - math.max(0.0, kurang)).clamp(110.0, 236.0), lebar = tinggi * 420 / 236;
     // Bahagikan gambar kepada baris; setiap baris dipenuhi sepenuhnya supaya peta lengkap tanpa ruang kosong.
     final baris = widget.jumlah <= 4 ? 1 : (widget.jumlah <= 8 ? 2 : 3);
     final asas = widget.jumlah ~/ baris, lebih = widget.jumlah % baris;
