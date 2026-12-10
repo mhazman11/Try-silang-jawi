@@ -91,7 +91,7 @@ void main() {
       expect(q.pilihan.toSet(), hasLength(q.pilihan.length));
       expect(q.betul, inInclusiveRange(0, q.pilihan.length - 1));
     }
-    expect(notaBab3, hasLength(11));
+    expect(notaBab3, hasLength(10));
   });
 
   test('Bab 2: 15 peringkat diftong, vokal berganding & kata ganda, semua muat dalam grid', () {
@@ -126,7 +126,7 @@ void main() {
       expect(q.pilihan.toSet(), hasLength(q.pilihan.length));
       expect(q.betul, inInclusiveRange(0, q.pilihan.length - 1));
     }
-    expect(notaBab2, hasLength(10));
+    expect(notaBab2, hasLength(9));
     final semua = {for (final p in senaraiPeringkatBab2) ...p.kata.map((k) => k.jawi)};
     for (final w in ['ڤولاو', 'سوڠاي', 'امبوي', 'بواه', 'لاءوت', 'کوءيه', 'بوکو٢', 'برجالن-جالن', 'بواه-بواهن']) {
       expect(semua, contains(w));

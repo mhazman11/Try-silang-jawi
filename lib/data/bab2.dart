@@ -187,12 +187,4 @@ const notaBab2 = <Nota>[
     'Contoh lain: برهاري-هاري · برلاري-لارين · ڤرلاهن-لاهن · ملمباي-لمباي',
     huruf: ['-'],
   ),
-  Nota(
-    'Cara bermain',
-    '1) Baca ayat petunjuk.  2) Ketik petak.  3) Tekan huruf Jawi (termasuk ء، ٢ dan -).  4) Tekan Semak. '
-        'Setiap kawasan ada gangguannya sendiri. Tamat peringkat: 1 bintang. Jawab lebih cepat untuk mata lebih tinggi!',
-    'Sebut → kira suku kata → pilih hamzah, ٢ atau -',
-    [('Gua Kelawar', 'kelawar'), ('Gunung Berapi', 'lahar'), ('Hutan Rimba', 'monyet'), ('Peringkat 15', 'Raja Kelawar')],
-    'Buka semula nota ini bila-bila masa melalui butang Nota di peta.',
-  ),
 ];

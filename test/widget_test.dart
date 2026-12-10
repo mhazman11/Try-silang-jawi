@@ -13,8 +13,10 @@ import 'package:silangjawi/skrin/lawan_bos.dart';
 import 'package:silangjawi/skrin/lawan_gurita.dart';
 import 'package:silangjawi/skrin/lawan_kelawar.dart';
 import 'package:silangjawi/skrin/destinasi.dart';
+import 'package:silangjawi/skrin/nota.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
+import 'package:silangjawi/widgets/cabaran_nota.dart';
 import 'package:silangjawi/widgets/kunci.dart';
 import 'package:silangjawi/widgets/watak_pengembara.dart';
 import 'package:silangjawi/widgets/watak_perempuan.dart';
@@ -39,7 +41,8 @@ Widget _bungkus(Widget skrin, Kemajuan k) => KemajuanScope(notifier: k, child: M
 /// Cermin keadaan grid supaya ujian tahu petak mana masih kosong
 /// (petak silang yang sudah diisi tidak perlu ditaip semula).
 class _Cermin {
-  _Cermin(Peringkat p) : susunan = susun([for (final k in p.kata) k.huruf], maxLajur: p.maxLajur, maxBaris: p.maxBaris)!;
+  _Cermin(Peringkat p)
+      : susunan = susun([for (final k in p.kata) k.huruf], maxLajur: p.maxLajur, maxBaris: p.maxBaris)!;
   final Susunan susunan;
   final Set<Sel> terisi = {};
 
@@ -67,7 +70,7 @@ void main() {
     _saizSkrin(t);
     final k = Kemajuan();
     await t.pumpWidget(SilangJawiApp(kemajuan: k));
-    expect(find.byType(WatakPerempuan), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is WatakPerempuan && !w.lelaki), findsOneWidget);
     // Belum log masuk: butang profil membuka skrin Log Masuk.
     await t.tap(find.byKey(const ValueKey('butang_profil')));
     await t.pumpAndSettle();
@@ -96,6 +99,61 @@ void main() {
     expect(find.text('Log Masuk'), findsOneWidget);
   });
 
+  testWidgets('Nota Bab 1: kumpul semua serpihan peta → Peta Terbuka → peta', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    await t.pumpWidget(_bungkus(const SkrinNota(), k));
+    // Cantum salah → mesej petunjuk, tiada serpihan.
+    final c0 = CabaranNota.bina(notaBab1, 0);
+    for (final b in c0.bahagian.reversed) {
+      await _ketik(t, find.byKey(ValueKey('kepingan_${c0.kepingan.indexOf(b)}')));
+      await t.pump();
+    }
+    await _ketik(t, find.byKey(const ValueKey('butang_semak_cabaran')));
+    await t.pump();
+    expect(find.byKey(const ValueKey('mesej_cabaran')), findsOneWidget);
+    expect(find.text('0/${notaBab1.length}'), findsOneWidget);
+    await _ketik(t, find.byKey(const ValueKey('slot_0')));
+    await _ketik(t, find.byKey(const ValueKey('slot_1')));
+    await t.pump();
+
+    for (var h = 0; h < notaBab1.length; h++) {
+      expect(find.text(notaBab1[h].tajuk), findsOneWidget);
+      await _selesaiCabaran(t, h);
+      expect(find.text('${h + 1}/${notaBab1.length}'), findsOneWidget);
+      if (h < notaBab1.length - 1) {
+        await t.tap(find.byKey(const ValueKey('butang_seterusnya')));
+        await t.pumpAndSettle();
+      }
+    }
+    await t.tap(find.byKey(const ValueKey('butang_mula_main_nota')));
+    await t.pumpAndSettle();
+    expect(find.text('Peta Terbuka!'), findsOneWidget);
+    expect(k.notaTamat, {1});
+    await t.tap(find.byKey(const ValueKey('butang_peta_terbuka')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 800));
+    expect(find.text('Peta Terbuka!'), findsNothing);
+    expect(find.byType(SkrinNota), findsNothing);
+  });
+
+  for (final (bab, senarai) in [(2, notaBab2), (3, notaBab3)]) {
+    testWidgets('Nota Bab $bab: permainan serpihan peta tanpa Langkau', (t) async {
+      _saizSkrin(t);
+      final k = Kemajuan();
+      await t.pumpWidget(_bungkus(SkrinNota(bab: bab), k));
+      expect(find.byKey(const ValueKey('butang_langkau')), findsNothing);
+      for (var h = 0; h < senarai.length; h++) {
+        final c = CabaranNota.bina(senarai, h);
+        if (c.jenis == JenisCabaran.cantum) expect(c.bahagian.join(), c.hasil);
+        if (c.jenis == JenisCabaran.pilih) expect(c.pilihan.toSet(), hasLength(c.pilihan.length));
+      }
+      await _habiskanNota(t, senarai);
+      expect(find.text('Peta Terbuka!'), findsOneWidget);
+      expect(k.notaTamat, {bab});
+    });
+  }
+
   testWidgets('Mula Main → Pilih Bab (3 bab) → Nota → Peta 15 peringkat', (t) async {
     _saizSkrin(t);
     await t.pumpWidget(SilangJawiApp());
@@ -112,6 +170,11 @@ void main() {
     await t.tap(find.byKey(const ValueKey('bab_0')));
     await t.pumpAndSettle();
     expect(find.text('Apa itu imbuhan?'), findsOneWidget);
+    // Seterusnya dikunci sehingga cabaran diselesaikan.
+    await t.tap(find.byKey(const ValueKey('butang_seterusnya')));
+    await t.pump();
+    expect(find.text('Apa itu imbuhan?'), findsOneWidget);
+    await _selesaiCabaran(t, 0);
     await t.tap(find.byKey(const ValueKey('butang_seterusnya')));
     await t.pumpAndSettle();
     expect(find.text('Awalan س، ک، د'), findsOneWidget);
@@ -119,10 +182,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Apa itu imbuhan?'), findsOneWidget);
 
-    // Langkau → terus ke peta.
-    await t.tap(find.byKey(const ValueKey('butang_langkau')));
+    // Tiada Langkau: selesaikan semua cabaran → Peta Terbuka → peta.
+    expect(find.byKey(const ValueKey('butang_langkau')), findsNothing);
+    await _habiskanNota(t, notaBab1);
+    await t.tap(find.byKey(const ValueKey('butang_peta_terbuka')));
     await t.pump();
-    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 800));
     expect(find.text('Peta Harta Karun'), findsOneWidget);
     expect(find.text('15 · Bos: Kapten Lanun'), findsOneWidget);
     expect(find.byKey(const ValueKey('nod_14')), findsOneWidget);
@@ -277,12 +342,12 @@ void main() {
     _saizSkrin(t);
     final k = Kemajuan()..simpanProfil('Aisyah', 1);
     await t.pumpWidget(_bungkus(const SkrinLawanBos(), k));
-    expect(find.byType(WatakPerempuan), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is WatakPerempuan && !w.lelaki), findsOneWidget);
     expect(find.byType(WatakPengembara), findsNothing);
     k.simpanProfil('Badrul', 0);
     await t.pump();
     expect(find.byType(WatakPengembara), findsOneWidget);
-    expect(find.byType(WatakPerempuan), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is WatakPerempuan && !w.lelaki), findsNothing);
   });
 
   testWidgets('Lawan bos: semua ejaan betul menewaskan Kapten Lanun', (t) async {
@@ -375,9 +440,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('bab_2')));
     await t.pumpAndSettle();
     expect(find.text('Apa itu kata serapan?'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('butang_langkau')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 500));
+    await _lompatNota(t);
     expect(find.text('Peta Pulau Kata Serapan'), findsOneWidget);
     expect(find.text('15 · Bos: Raksasa Gurita'), findsOneWidget);
     expect(find.byKey(const ValueKey('nod3_14')), findsOneWidget);
@@ -496,9 +559,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('bab_1')));
     await t.pumpAndSettle();
     expect(find.text('Apa itu diftong?'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('butang_langkau')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 500));
+    await _lompatNota(t);
     expect(find.text('Peta Gua & Gunung Berapi'), findsOneWidget);
     expect(find.text('15 · Bos: Raja Kelawar'), findsOneWidget);
     expect(find.byKey(const ValueKey('nod2_14')), findsOneWidget);
@@ -737,11 +798,66 @@ class _AkaunPalsu extends AkaunCikgu {
   }
 
   @override
-  Future<StatusCikgu> status(PenggunaGoogle p) async =>
-      AkaunCikgu.emelDelimaGuru(p.emel) ? StatusCikgu.lulus : (permohonan != null && statusAwal == StatusCikgu.tiada ? StatusCikgu.menunggu : statusAwal);
+  Future<StatusCikgu> status(PenggunaGoogle p) async => AkaunCikgu.emelDelimaGuru(p.emel)
+      ? StatusCikgu.lulus
+      : (permohonan != null && statusAwal == StatusCikgu.tiada ? StatusCikgu.menunggu : statusAwal);
 
   @override
   Future<void> mohon(PenggunaGoogle p, {required String nama, required String sekolah, String telefon = ''}) async {
     permohonan = '$nama|$sekolah';
   }
+}
+
+/// Selesaikan cabaran nota Bab 1 pada [halaman] seperti murid.
+Future<void> _selesaiCabaran(WidgetTester t, int halaman, [List<Nota> senarai = notaBab1]) async {
+  final c = CabaranNota.bina(senarai, halaman);
+  // Sudah diselesaikan (tiada butang Semak / pilihan lagi).
+  if (c.jenis == JenisCabaran.cantum && find.byKey(const ValueKey('butang_semak_cabaran')).evaluate().isEmpty) return;
+  if (c.jenis == JenisCabaran.pilih && find.byKey(const ValueKey('pilihan_0')).evaluate().isEmpty) return;
+  switch (c.jenis) {
+    case JenisCabaran.cantum:
+      final guna = <int>{};
+      for (final b in c.bahagian) {
+        final k = List.generate(c.kepingan.length, (i) => i).firstWhere((i) => c.kepingan[i] == b && !guna.contains(i));
+        guna.add(k);
+        await _ketik(t, find.byKey(ValueKey('kepingan_$k')));
+        await t.pump();
+      }
+      await _ketik(t, find.byKey(const ValueKey('butang_semak_cabaran')));
+    case JenisCabaran.pilih:
+      await _ketik(t, find.byKey(ValueKey('pilihan_${c.pilihan.indexOf(c.hasil)}')));
+    case JenisCabaran.kad:
+      for (var i = 0; i < senarai[halaman].contoh.length; i++) {
+        await _ketik(t, find.byKey(ValueKey('kad_$i')));
+        await t.pump(const Duration(milliseconds: 400));
+      }
+  }
+  await t.pumpAndSettle();
+}
+
+/// Skrol (jika perlu) kemudian ketik.
+Future<void> _ketik(WidgetTester t, Finder f) async {
+  await t.ensureVisible(f);
+  await t.pump();
+  await t.tap(f);
+}
+
+/// Selesaikan setiap cabaran nota dari halaman 0 hingga akhir, kemudian tekan Mula Main.
+Future<void> _habiskanNota(WidgetTester t, List<Nota> senarai) async {
+  for (var h = 0; h < senarai.length; h++) {
+    await _selesaiCabaran(t, h, senarai);
+    await _ketik(t, find.byKey(ValueKey(h == senarai.length - 1 ? 'butang_mula_main_nota' : 'butang_seterusnya')));
+    await t.pumpAndSettle();
+  }
+}
+
+/// Mod Guru: semak lalu semua halaman nota tanpa cabaran, kemudian Mula Main.
+Future<void> _lompatNota(WidgetTester t) async {
+  while (find.byKey(const ValueKey('butang_mula_main_nota')).evaluate().isEmpty) {
+    await t.tap(find.byKey(const ValueKey('butang_seterusnya')));
+    await t.pumpAndSettle();
+  }
+  await t.tap(find.byKey(const ValueKey('butang_mula_main_nota')));
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 500));
 }

@@ -5,6 +5,7 @@ import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/avatar_watak.dart';
 import '../widgets/ui.dart';
+import '../widgets/tapak_tanah.dart';
 import '../widgets/watak_pengembara.dart';
 import '../widgets/watak_perempuan.dart';
 import 'bab.dart';
@@ -37,6 +38,9 @@ class SkrinHome extends StatelessWidget {
       child: Stack(
         children: [
           // Budak lelaki di kiri (pandang kanan), budak perempuan di kanan (pandang kiri).
+          // Tapak tanah supaya watak berdiri elok atas denai (bukan atas daun).
+          const Positioned(left: -24, bottom: -2, child: TapakTanah()),
+          const Positioned(right: -24, bottom: -2, child: TapakTanah(cermin: true)),
           const Positioned(left: 6, bottom: 8, child: WatakPengembara(lebar: 200)),
           const Positioned(right: 6, bottom: 8, child: WatakPerempuan(lebar: 200)),
           Positioned(top: 16, left: 16, child: _TukarMod(cikgu: cikgu)),
@@ -218,6 +222,26 @@ class SkrinHome extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 14),
+                Timbul(
+                  key: const ValueKey('butang_cara_bermain'),
+                  width: 200,
+                  height: 48,
+                  radius: 16,
+                  warna: W.kuningPucat,
+                  onTap: () {
+                    Bunyi.segerak();
+                    showDialog<void>(context: context, builder: (_) => const _DialogCaraBermain());
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.help_rounded, size: 24, color: W.dakwat),
+                      const SizedBox(width: 6),
+                      Text('Cara Bermain', style: Fon.rumi(19, w: FontWeight.w800)),
+                    ],
+                  ),
+                ),
                 if (cikgu) ...[
                   const SizedBox(height: 12),
                   TextButton.icon(
@@ -307,6 +331,71 @@ class _TukarMod extends StatelessWidget {
               pergi(context, const SkrinMasukCikgu());
             }, const ValueKey('mod_cikgu')),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Panduan ringkas cara bermain (dahulu halaman terakhir setiap nota).
+class _DialogCaraBermain extends StatelessWidget {
+  const _DialogCaraBermain();
+
+  static const _langkah = [
+    (Icons.menu_book_rounded, 'Baca nota bab dan selesaikan cabaran untuk kumpul serpihan peta.'),
+    (Icons.touch_app_rounded, 'Di peringkat, baca petunjuk Mendatar / Menegak, kemudian ketik petak kosong.'),
+    (Icons.keyboard_rounded, 'Tekan huruf Jawi pada papan kekunci (kanan ke kiri), kemudian tekan Semak.'),
+    (Icons.favorite_rounded, 'Betul: "Alhamdulillah". Salah: nyawa −1. Ada 3 nyawa setiap peringkat.'),
+    (Icons.lightbulb_rounded, 'Petunjuk menambah 15 saat. Jawab lebih cepat untuk mata lebih tinggi!'),
+    (Icons.star_rounded, 'Tamat peringkat dapat bintang. Peringkat 15 ialah lawan bos!'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: W.krim,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24), side: const BorderSide(color: W.dakwat, width: 4)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Cara Bermain', style: Fon.rumi(28, w: FontWeight.w800, c: W.coklat)),
+              const SizedBox(height: 8),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (final (ikon, teks) in _langkah)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: Row(
+                            children: [
+                              Icon(ikon, size: 26, color: W.oren),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(teks, style: Fon.rumi(16, w: FontWeight.w600, h: 1.3))),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Timbul(
+                key: const ValueKey('tutup_cara_bermain'),
+                width: 180,
+                height: 50,
+                radius: 16,
+                warna: W.kuning,
+                onTap: () => Navigator.of(context).pop(),
+                child: Text('Faham!', style: Fon.rumi(20, w: FontWeight.w800)),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -14,7 +14,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class WatakPerempuan extends StatefulWidget {
-  const WatakPerempuan({super.key, this.lebar = 200, this.cermin = true});
+  const WatakPerempuan({super.key, this.lebar = 200, this.cermin = true, this.lelaki = false});
+
+  /// Guna gambar & gerakan budak lelaki (assets/images/ikon_lelaki.webp, 1024 x 1536).
+  final bool lelaki;
 
   /// Lebar dalam reka bentuk 960 x 540 (sama seperti watak lelaki).
   final double lebar;
@@ -30,24 +33,24 @@ class WatakPerempuan extends StatefulWidget {
 }
 
 class _WatakPerempuanState extends State<WatakPerempuan> with SingleTickerProviderStateMixin {
-  static ui.Image? _imej;
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+  static final Map<bool, ui.Image> _imej = {};
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
   @override
   void initState() {
     super.initState();
     if (!WatakPerempuan.animasi) return;
     _c.repeat();
-    if (_imej == null) _muat();
+    if (_imej[widget.lelaki] == null) _muat();
   }
 
   Future<void> _muat() async {
     try {
-      final data = await rootBundle.load('assets/images/watak_perempuan.webp');
+      final data = await rootBundle
+          .load(widget.lelaki ? 'assets/images/ikon_lelaki.webp' : 'assets/images/watak_perempuan.webp');
       final kod = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final f = await kod.getNextFrame();
-      _imej = f.image;
+      _imej[widget.lelaki] = f.image;
       if (mounted) setState(() {});
     } catch (_) {}
   }
@@ -60,15 +63,17 @@ class _WatakPerempuanState extends State<WatakPerempuan> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final imej = _imej;
+    final imej = _imej[widget.lelaki];
     Widget isi = SizedBox(
       width: widget.lebar,
       height: widget.lebar * 1.5,
-      child: imej == null ? null : RepaintBoundary(child: CustomPaint(painter: _CatWatak(imej, _c))),
+      child: imej == null ? null : RepaintBoundary(child: CustomPaint(painter: _CatWatak(imej, _c, widget.lelaki))),
     );
     if (widget.cermin) isi = Transform.flip(flipX: true, child: isi);
     return Semantics(
-      label: 'Budak perempuan bertudung memegang buku sambil melambai tangan',
+      label: widget.lelaki
+          ? 'Budak pengembara memegang buku sambil melambai tangan'
+          : 'Budak perempuan bertudung memegang buku sambil melambai tangan',
       image: true,
       child: isi,
     );
@@ -76,7 +81,8 @@ class _WatakPerempuanState extends State<WatakPerempuan> with SingleTickerProvid
 }
 
 class _CatWatak extends CustomPainter {
-  _CatWatak(this.imej, this.masa) : super(repaint: masa);
+  _CatWatak(this.imej, this.masa, this.lelaki) : super(repaint: masa);
+  final bool lelaki;
 
   final ui.Image imej;
   final Animation<double> masa;
@@ -128,6 +134,28 @@ class _CatWatak extends CustomPainter {
     return (x, y);
   }
 
+  /// Gerakan budak lelaki (sama seperti tools/watak_3d/web/hidup.html).
+  static (double, double) _ubahLelaki(double x0, double y0, double a) {
+    var x = x0, y = y0;
+    final wh = _ss(500, 410, y0);
+    if (wh > 0) (x, y) = _putar(x, y, 520, 470, 0.03 * math.sin(a) * wh);
+    final jalur = _ss(330, 390, y0) * _ss(690, 610, y0);
+    final wa = _ss(660, 760, x0) * jalur;
+    if (wa > 0) (x, y) = _putar(x, y, 700, 560, -0.07 * math.sin(2 * a) * wa);
+    final wf = _ss(820, 880, x0) * jalur;
+    if (wf > 0) (x, y) = _putar(x, y, 850, 510, -0.14 * math.sin(2 * a + 0.7) * wf);
+    final ws = _ss(400, 300, x0) * _ss(410, 450, y0) * _ss(640, 580, y0);
+    if (ws > 0) {
+      final amp = math.max(0.0, (390 - x0) / 350) * 16;
+      y += math.sin(2 * a - x0 / 70) * amp * ws;
+      x += math.cos(2 * a - x0 / 70) * amp * 0.35 * ws;
+    }
+    y = 1460 + (y - 1460) * (1 + 0.007 * math.sin(2 * a));
+    final wb = math.max(0.0, (1460 - y0) / 1400);
+    (x, y) = _putar(x, y, 520, 1460, 0.016 * math.sin(a) * wb);
+    return (x, y);
+  }
+
   static void _sediakan() {
     if (_tex != null) return;
     final tex = Float32List((sx + 1) * (sy + 1) * 2);
@@ -159,7 +187,7 @@ class _CatWatak extends CustomPainter {
     final skala = size.width / vw;
     final pos = Float32List(tex.length);
     for (var k = 0; k < tex.length; k += 2) {
-      final (x, y) = _ubah(tex[k], tex[k + 1], a);
+      final (x, y) = lelaki ? _ubahLelaki(tex[k], tex[k + 1], a) : _ubah(tex[k], tex[k + 1], a);
       pos[k] = (x - vx0) * skala;
       pos[k + 1] = (y - vy0) * skala;
     }
@@ -171,5 +199,5 @@ class _CatWatak extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CatWatak lama) => lama.imej != imej;
+  bool shouldRepaint(_CatWatak lama) => lama.imej != imej || lama.lelaki != lelaki;
 }

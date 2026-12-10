@@ -77,6 +77,9 @@ class Kemajuan extends ChangeNotifier {
   /// Pemain yang menamatkan permainan, tersusun ikut mata.
   final List<RekodMarkah> papanMarkah = [];
 
+  /// Bab yang semua cabaran notanya sudah diselesaikan (serpihan peta lengkap).
+  final Set<int> notaTamat = {};
+
   bool muzik = true;
   bool bunyi = true;
   bool petunjuk = true;
@@ -227,7 +230,8 @@ class Kemajuan extends ChangeNotifier {
   /// Masukkan pemain ke Papan Markah (dipanggil setiap kali peringkat tamat).
   /// Pemain yang sama (nama + kelas) hanya disimpan dengan mata terbaiknya.
   void rekodPapanMarkah() {
-    final baru = RekodMarkah(nama: namaPapan, kelas: kelas, avatar: avatar, bintang: bintang, saat: jumlahSaat, mata: mata);
+    final baru =
+        RekodMarkah(nama: namaPapan, kelas: kelas, avatar: avatar, bintang: bintang, saat: jumlahSaat, mata: mata);
     if (logMasuk) hantarDalamTalian?.call(baru);
     final i = papanMarkah.indexWhere((r) => r.nama == baru.nama && r.kelas == baru.kelas);
     if (i >= 0) {
@@ -294,10 +298,8 @@ class KemajuanScope extends InheritedNotifier<Kemajuan> {
   const KemajuanScope({super.key, required Kemajuan super.notifier, required super.child});
 
   /// Baca dan dengar perubahan (skrin dibina semula).
-  static Kemajuan of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<KemajuanScope>()!.notifier!;
+  static Kemajuan of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<KemajuanScope>()!.notifier!;
 
   /// Baca sahaja (untuk pengendali ketikan).
-  static Kemajuan baca(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<KemajuanScope>()!.notifier!;
+  static Kemajuan baca(BuildContext context) => context.getInheritedWidgetOfExactType<KemajuanScope>()!.notifier!;
 }

@@ -188,12 +188,4 @@ const notaBab3 = <Nota>[
     [('mimbar', 'ميمبر'), ('mihrab', 'محراب'), ('sejadah', 'سجاده'), ('azan', 'اذان')],
     'Lain-lain: امام imam · صف saf · جماعه jemaah · اقامة iqamah · مسجد masjid',
   ),
-  Nota(
-    'Cara bermain',
-    '1) Baca ayat petunjuk dan cari kata serapan yang hilang.  2) Ketik petak.  3) Tekan huruf Jawi.  4) Tekan Semak. '
-        'Setiap pulau ada cabarannya sendiri. Tamat peringkat: 1 bintang. Jawab lebih cepat untuk mata lebih tinggi!',
-    'Sebut → pecah suku kata → pilih huruf khas → semak',
-    [('Menara Jam', 'kabus'), ('Kota Teknologi', 'kekunci rosak'), ('Padang Pasir', 'ribut pasir'), ('Peringkat 15', 'Raksasa Gurita')],
-    'Buka semula nota ini bila-bila masa melalui butang Nota di peta.',
-  ),
 ];
