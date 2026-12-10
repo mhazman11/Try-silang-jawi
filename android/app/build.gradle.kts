@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Kunci release kekal (di luar repo). Tanpa key.properties, guna kunci debug.
+val sifatKunci = Properties()
+val failSifatKunci = rootProject.file("key.properties")
+if (failSifatKunci.exists()) {
+    failSifatKunci.inputStream().use { sifatKunci.load(it) }
 }
 
 android {
@@ -29,11 +38,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (failSifatKunci.exists()) {
+            create("release") {
+                keyAlias = sifatKunci.getProperty("keyAlias")
+                keyPassword = sifatKunci.getProperty("keyPassword")
+                storeFile = file(sifatKunci.getProperty("storeFile"))
+                storePassword = sifatKunci.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (failSifatKunci.exists()) "release" else "debug")
         }
     }
 }
