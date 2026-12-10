@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:silangjawi/akaun_cikgu.dart';
 import 'package:silangjawi/bunyi.dart';
 import 'package:silangjawi/data/bab2.dart';
 import 'package:silangjawi/data/bab3.dart';
@@ -157,7 +158,7 @@ void main() {
     k.tamatPeringkat(1, 30);
     expect(dihantar, isEmpty, reason: 'Pengembara tanpa nama tidak dihantar');
 
-    k.simpanProfil('Aisyah', 1, '3 Arif');
+    k.simpanProfil('Aisyah', 1);
     k.tamatPeringkat(2, 50);
     k.tamatPeringkat(1, 20, bab: 3);
     expect(dihantar.map((r) => r.bintang), [2, 3]);
@@ -195,7 +196,7 @@ void main() {
 
   testWidgets('Papan Markah: mata ikut bintang dan masa, terpantas di atas', (t) async {
     _saizSkrin(t);
-    final k = Kemajuan()..simpanProfil('Aisyah', 1, '3 Arif');
+    final k = Kemajuan()..simpanProfil('Aisyah', 1);
     for (var i = 1; i <= 15; i++) {
       k.tamatPeringkat(i, 60);
     }
@@ -203,7 +204,7 @@ void main() {
     // Pemain kedua lebih pantas → mata lebih tinggi.
     k
       ..setSemula()
-      ..simpanProfil('Badrul', 2, '3 Bestari');
+      ..simpanProfil('Badrul', 2);
     for (var i = 1; i <= 15; i++) {
       k.tamatPeringkat(i, 40);
     }
@@ -594,4 +595,105 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byType(PopPetiHarta), findsNothing);
   });
+
+  test('Emel DELiMa cikgu (g-) lulus automatik, murid (m-) dan Gmail tidak', () {
+    expect(AkaunCikgu.emelDelimaGuru('g-12345678@moe-dl.edu.my'), isTrue);
+    expect(AkaunCikgu.emelDelimaGuru('G-ABC@MOE-DL.EDU.MY'), isTrue);
+    expect(AkaunCikgu.emelDelimaGuru('m-12345678@moe-dl.edu.my'), isFalse);
+    expect(AkaunCikgu.emelDelimaGuru('cikgu@gmail.com'), isFalse);
+  });
+
+  testWidgets('Mod Cikgu: Google DELiMa → PIN → laman cikgu → tukar ke murid → masuk semula dengan PIN', (t) async {
+    _saizSkrin(t);
+    final palsu = _AkaunPalsu(emel: 'g-123@moe-dl.edu.my');
+    AkaunCikgu.semasa = palsu;
+    addTearDown(() => AkaunCikgu.semasa = AkaunCikguFirebase());
+    final k = Kemajuan();
+    await t.pumpWidget(SilangJawiApp(kemajuan: k));
+    expect(find.byKey(const ValueKey('lencana_mod_cikgu')), findsNothing);
+
+    await t.tap(find.byKey(const ValueKey('mod_cikgu')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('butang_google')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('medan_pin_baru')), '1234');
+    await t.enterText(find.byKey(const ValueKey('medan_pin_sah')), '1234');
+    await t.tap(find.byKey(const ValueKey('butang_simpan_pin')));
+    await t.pumpAndSettle();
+    expect(k.modCikgu, isTrue);
+    expect(find.byKey(const ValueKey('lencana_mod_cikgu')), findsOneWidget);
+
+    // Buka semua peringkat hanya dalam mod cikgu.
+    await t.tap(find.byKey(const ValueKey('butang_buka_semua')));
+    await t.pump();
+    expect(k.modGuru, isTrue);
+
+    await t.tap(find.byKey(const ValueKey('mod_murid')));
+    await t.pumpAndSettle();
+    expect(k.modCikgu, isFalse);
+    expect(k.modGuru, isFalse);
+    expect(find.byKey(const ValueKey('butang_log_masuk')), findsOneWidget);
+
+    // Kali kedua: PIN sahaja; PIN salah ditolak.
+    await t.tap(find.byKey(const ValueKey('mod_cikgu')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('medan_pin')), '9999');
+    await t.tap(find.byKey(const ValueKey('butang_masuk_pin')));
+    await t.pump();
+    expect(find.text('PIN salah. Cuba lagi.'), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('medan_pin')), '1234');
+    await t.tap(find.byKey(const ValueKey('butang_masuk_pin')));
+    await t.pumpAndSettle();
+    expect(k.modCikgu, isTrue);
+    expect(palsu.logMasuk, 1);
+  });
+
+  testWidgets('Mod Cikgu: Gmail swasta isi borang → menunggu kelulusan admin', (t) async {
+    _saizSkrin(t);
+    final palsu = _AkaunPalsu(emel: 'cikgu.tadika@gmail.com', statusAwal: StatusCikgu.tiada);
+    AkaunCikgu.semasa = palsu;
+    addTearDown(() => AkaunCikgu.semasa = AkaunCikguFirebase());
+    final k = Kemajuan();
+    await t.pumpWidget(SilangJawiApp(kemajuan: k));
+    await t.tap(find.byKey(const ValueKey('mod_cikgu')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('butang_google')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('medan_sekolah')), 'Tadika Ceria');
+    await t.tap(find.byKey(const ValueKey('butang_mohon')));
+    await t.pumpAndSettle();
+    expect(palsu.permohonan, 'Cikgu Palsu|Tadika Ceria');
+    expect(find.byKey(const ValueKey('teks_menunggu')), findsOneWidget);
+    expect(k.modCikgu, isFalse);
+
+    // Admin meluluskan → semak semula → tetapkan PIN.
+    palsu.statusAwal = StatusCikgu.lulus;
+    await t.tap(find.byKey(const ValueKey('butang_semak')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('medan_pin_baru')), findsOneWidget);
+  });
+}
+
+class _AkaunPalsu extends AkaunCikgu {
+  _AkaunPalsu({required this.emel, this.statusAwal = StatusCikgu.lulus});
+
+  final String emel;
+  StatusCikgu statusAwal;
+  int logMasuk = 0;
+  String? permohonan;
+
+  @override
+  Future<PenggunaGoogle?> logMasukGoogle() async {
+    logMasuk++;
+    return (uid: 'u1', emel: emel, nama: 'Cikgu Palsu');
+  }
+
+  @override
+  Future<StatusCikgu> status(PenggunaGoogle p) async =>
+      AkaunCikgu.emelDelimaGuru(p.emel) ? StatusCikgu.lulus : (permohonan != null && statusAwal == StatusCikgu.tiada ? StatusCikgu.menunggu : statusAwal);
+
+  @override
+  Future<void> mohon(PenggunaGoogle p, {required String nama, required String sekolah, String telefon = ''}) async {
+    permohonan = '$nama|$sekolah';
+  }
 }

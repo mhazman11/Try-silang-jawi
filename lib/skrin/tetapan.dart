@@ -82,12 +82,14 @@ class SkrinTetapan extends StatelessWidget {
                   ),
                 ),
               ),
-              _Suis(
-                ikon: Icons.school_rounded,
-                tajuk: 'Mod guru (buka semua peringkat)',
-                nilai: k.modGuru,
-                ubah: (v) => k.ubah(() => k.modGuru = v),
-              ),
+              // Hanya cikgu (mod cikgu) boleh membuka semua peringkat.
+              if (k.modCikgu)
+                _Suis(
+                  ikon: Icons.school_rounded,
+                  tajuk: 'Mod guru (buka semua peringkat)',
+                  nilai: k.modGuru,
+                  ubah: (v) => k.ubah(() => k.modGuru = v),
+                ),
               const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

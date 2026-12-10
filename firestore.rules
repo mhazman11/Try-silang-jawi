@@ -23,6 +23,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Permohonan Mod Cikgu (Gmail bukan DELiMa): satu dokumen bagi setiap akaun Google.
+    // Admin menukar medan `status` kepada "lulus" / "ditolak" melalui Firebase console.
+    match /cikgu/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.email is string
+        && request.resource.data.keys().hasOnly(['emel', 'nama', 'sekolah', 'telefon', 'status', 'dimohon'])
+        && request.resource.data.emel == request.auth.token.email
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 60
+        && request.resource.data.sekolah is string
+        && request.resource.data.sekolah.size() > 0 && request.resource.data.sekolah.size() <= 100
+        && request.resource.data.telefon is string && request.resource.data.telefon.size() <= 20
+        && request.resource.data.dimohon == request.time;
+
+      // Pemohon tidak boleh meluluskan diri sendiri.
+      allow update, delete: if false;
+    }
+
     function milikSendiri(id) {
       return request.auth != null
         && id.matches(request.auth.uid + '_[0-9a-f]{8}')

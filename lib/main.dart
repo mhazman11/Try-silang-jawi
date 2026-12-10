@@ -29,7 +29,9 @@ class _SilangJawiAppState extends State<SilangJawiApp> with WidgetsBindingObserv
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Bunyi.pasang(widget.kemajuan);
-    widget.kemajuan.muatPapanMarkah();
+    widget.kemajuan
+      ..muatPapanMarkah()
+      ..muatCikgu();
     // Papan Markah dalam talian (Firebase) – tiada kesan jika belum dikonfigurasi.
     Kemajuan.hantarDalamTalian ??= PapanDalamTalian.hantar;
     PapanDalamTalian.mula();

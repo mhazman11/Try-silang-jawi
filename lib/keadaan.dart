@@ -83,6 +83,86 @@ class Kemajuan extends ChangeNotifier {
   bool modGuru = false;
   double saizJawi = 1.0;
 
+  /// Mod paparan aplikasi. Sentiasa bermula sebagai murid; mod cikgu hanya
+  /// dibuka selepas log masuk Google (akaun disahkan) atau PIN cikgu.
+  bool modCikgu = false;
+
+  /// Emel Google cikgu yang berdaftar pada peranti ini ('' = tiada).
+  String emelCikgu = '';
+  String namaCikgu = '';
+  int? _pinCincang;
+
+  bool get cikguBerdaftar => emelCikgu.isNotEmpty && _pinCincang != null;
+
+  static int _cincangPin(String emel, String pin) {
+    // FNV-1a 32 bit (selamat di web); PIN tidak disimpan sebagai teks biasa.
+    var h = 0x811c9dc5;
+    for (final c in 'silangjawi|${emel.toLowerCase()}|$pin'.codeUnits) {
+      h ^= c;
+      h = (h * 0x193 + ((h & 0xff) << 24)) & 0xffffffff;
+    }
+    return h;
+  }
+
+  /// Simpan akaun cikgu yang sudah disahkan beserta PIN baharu, lalu masuk mod cikgu.
+  void daftarCikgu({required String emel, required String nama, required String pin}) {
+    emelCikgu = emel;
+    namaCikgu = nama;
+    _pinCincang = _cincangPin(emel, pin);
+    modCikgu = true;
+    notifyListeners();
+    _simpanCikgu();
+  }
+
+  /// PIN betul → masuk mod cikgu.
+  bool masukDenganPin(String pin) {
+    if (!cikguBerdaftar || _cincangPin(emelCikgu, pin) != _pinCincang) return false;
+    modCikgu = true;
+    notifyListeners();
+    return true;
+  }
+
+  /// Kembali ke mod murid (ciri cikgu seperti buka semua peringkat dimatikan).
+  void tukarKeMurid() {
+    modCikgu = false;
+    modGuru = false;
+    notifyListeners();
+  }
+
+  /// Buang akaun cikgu daripada peranti ini.
+  void logKeluarCikgu() {
+    emelCikgu = '';
+    namaCikgu = '';
+    _pinCincang = null;
+    tukarKeMurid();
+    _simpanCikgu();
+  }
+
+  Future<void> muatCikgu() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      emelCikgu = sp.getString('cikgu_emel') ?? '';
+      namaCikgu = sp.getString('cikgu_nama') ?? '';
+      _pinCincang = sp.getInt('cikgu_pin');
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> _simpanCikgu() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      if (emelCikgu.isEmpty) {
+        await sp.remove('cikgu_emel');
+        await sp.remove('cikgu_nama');
+        await sp.remove('cikgu_pin');
+      } else {
+        await sp.setString('cikgu_emel', emelCikgu);
+        await sp.setString('cikgu_nama', namaCikgu);
+        await sp.setInt('cikgu_pin', _pinCincang!);
+      }
+    } catch (_) {}
+  }
+
   bool get logMasuk => nama.trim().isNotEmpty;
 
   /// Satu bintang bagi setiap peringkat yang ditamatkan.
@@ -115,10 +195,9 @@ class Kemajuan extends ChangeNotifier {
 
   bool get petiBoleh => kunci == 3;
 
-  void simpanProfil(String n, int a, String k) {
+  void simpanProfil(String n, int a) {
     nama = n.trim();
     avatar = a;
-    kelas = k;
     notifyListeners();
   }
 

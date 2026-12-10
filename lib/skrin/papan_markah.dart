@@ -120,7 +120,6 @@ class _SkrinPapanMarkahState extends State<SkrinPapanMarkah> {
                   _baris(
                     const Text(''),
                     'Pemain',
-                    'Kelas',
                     'Bintang',
                     'Masa',
                     'Mata',
@@ -183,7 +182,6 @@ class _SkrinPapanMarkahState extends State<SkrinPapanMarkah> {
       child: _baris(
         kedudukan,
         r.nama,
-        r.kelas,
         '★ ${r.bintang}',
         formatMasa(r.saat),
         '${r.mata}',
@@ -193,7 +191,7 @@ class _SkrinPapanMarkahState extends State<SkrinPapanMarkah> {
     );
   }
 
-  Widget _baris(Widget no, String nama, String kelas, String bintang, String masa, String mata,
+  Widget _baris(Widget no, String nama, String bintang, String masa, String mata,
       {required TextStyle gaya, int? avatar}) {
     return Row(
       children: [
@@ -204,7 +202,6 @@ class _SkrinPapanMarkahState extends State<SkrinPapanMarkah> {
         ] else
           const SizedBox(width: 30),
         Expanded(flex: 4, child: Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: gaya)),
-        Expanded(flex: 2, child: Text(kelas, style: gaya)),
         Expanded(flex: 2, child: Text(bintang, textAlign: TextAlign.center, style: gaya)),
         Expanded(flex: 2, child: Text(masa, textAlign: TextAlign.center, style: gaya)),
         Expanded(

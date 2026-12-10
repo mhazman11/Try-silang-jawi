@@ -8,7 +8,7 @@ import 'bab.dart';
 const avatarIkon = [Icons.face_rounded, Icons.face_3_rounded, Icons.face_6_rounded, Icons.face_4_rounded];
 const avatarWarna = [W.oren, W.ungu, W.hijau, W.maroon];
 
-/// Log Masuk: nama, avatar dan kelas murid.
+/// Log Masuk: nama dan avatar murid.
 class SkrinProfil extends StatefulWidget {
   const SkrinProfil({super.key});
 
@@ -19,7 +19,6 @@ class SkrinProfil extends StatefulWidget {
 class _SkrinProfilState extends State<SkrinProfil> {
   late final TextEditingController _nama;
   int _avatar = 0;
-  String _kelas = kelasPilihan.first;
 
   @override
   void initState() {
@@ -27,7 +26,6 @@ class _SkrinProfilState extends State<SkrinProfil> {
     final k = KemajuanScope.baca(context);
     _nama = TextEditingController(text: k.nama);
     _avatar = k.avatar;
-    _kelas = k.kelas;
   }
 
   @override
@@ -43,7 +41,7 @@ class _SkrinProfilState extends State<SkrinProfil> {
       );
       return;
     }
-    KemajuanScope.baca(context).simpanProfil(_nama.text, _avatar, _kelas);
+    KemajuanScope.baca(context).simpanProfil(_nama.text, _avatar);
     pergi(context, const SkrinBab(), ganti: true);
   }
 
@@ -105,24 +103,6 @@ class _SkrinProfilState extends State<SkrinProfil> {
                           label: 'Watak ${i + 1}',
                           onTap: () => setState(() => _avatar = i),
                           child: Icon(avatarIkon[i], size: 40, color: avatarWarna[i]),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Align(alignment: Alignment.centerLeft, child: Text('Kelas', style: Fon.rumi(16))),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final kl in kelasPilihan)
-                        Timbul(
-                          radius: 999,
-                          bayang: 2,
-                          sempadan: 2.5,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                          warna: _kelas == kl ? W.kuning : Colors.white,
-                          onTap: () => setState(() => _kelas = kl),
-                          child: Text(kl, style: Fon.rumi(16)),
                         ),
                     ],
                   ),

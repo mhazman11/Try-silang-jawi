@@ -7,6 +7,7 @@ import '../widgets/ui.dart';
 import '../widgets/watak_pengembara.dart';
 import 'bab.dart';
 import 'papan_markah.dart';
+import 'masuk_cikgu.dart';
 import 'profil.dart';
 import 'tetapan.dart';
 
@@ -17,23 +18,36 @@ class SkrinHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = KemajuanScope.of(context);
+    final cikgu = k.modCikgu;
     return Pentas(
+      // Mod cikgu: latar diwarnakan hijau tua dengan bingkai supaya jelas berbeza.
+      lapisan: cikgu
+          ? IgnorePointer(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: hijauCikgu.withValues(alpha: 0.5),
+                  border: Border.all(color: hijauCikgu, width: 14),
+                ),
+              ),
+            )
+          : null,
       child: Stack(
         children: [
           const Positioned(left: 6, bottom: 8, child: WatakPengembara(lebar: 200)),
+          Positioned(top: 16, left: 16, child: _TukarMod(cikgu: cikgu)),
           Positioned(
             top: 16,
             right: 16,
             child: Row(
               children: [
-                if (k.logMasuk) ...[
+                if (k.logMasuk && !cikgu) ...[
                   Pil(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(avatarIkon[k.avatar], size: 20, color: avatarWarna[k.avatar]),
                         const SizedBox(width: 6),
-                        Text('${k.nama} · ${k.kelas}', style: Fon.rumi(15)),
+                        Text(k.nama, style: Fon.rumi(15)),
                       ],
                     ),
                   ),
@@ -101,34 +115,76 @@ class SkrinHome extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Pil(
-                  warna: W.kuningPucat,
-                  child: Text('Silang Kata Jawi · Tahun 3', style: Fon.rumi(18, w: FontWeight.w700)),
-                ),
+                if (cikgu)
+                  Pil(
+                    key: const ValueKey('lencana_mod_cikgu'),
+                    warna: hijauCikgu,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.school_rounded, color: Colors.white, size: 22),
+                        const SizedBox(width: 6),
+                        Text('MOD CIKGU · ${k.namaCikgu.isEmpty ? k.emelCikgu : k.namaCikgu}',
+                            style: Fon.rumi(18, w: FontWeight.w800, c: Colors.white)),
+                      ],
+                    ),
+                  )
+                else
+                  Pil(
+                    warna: W.kuningPucat,
+                    child: Text('Silang Kata Jawi · Tahun 3', style: Fon.rumi(18, w: FontWeight.w700)),
+                  ),
                 const SizedBox(height: 34),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Timbul(
-                      key: const ValueKey('butang_log_masuk'),
-                      width: 210,
-                      height: 66,
-                      radius: 20,
-                      bayang: 6,
-                      warna: Colors.white,
-                      onTap: () {
-                        Bunyi.segerak();
-                        pergi(context, const SkrinProfil());
-                      },
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.person_rounded, size: 28, color: W.dakwat),
-                          const SizedBox(width: 8),
-                          Text(k.logMasuk ? 'Profil' : 'Log Masuk', style: Fon.rumi(24, w: FontWeight.w800)),
-                        ],
+                    if (cikgu)
+                      Timbul(
+                        key: const ValueKey('butang_buka_semua'),
+                        width: 250,
+                        height: 66,
+                        radius: 20,
+                        bayang: 6,
+                        warna: k.modGuru ? W.hijauMuda : Colors.white,
+                        onTap: () => k.ubah(() => k.modGuru = !k.modGuru),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(k.modGuru ? Icons.lock_open_rounded : Icons.lock_rounded, size: 28, color: W.dakwat),
+                            const SizedBox(width: 8),
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Buka Semua', style: Fon.rumi(21, w: FontWeight.w800, h: 1.1)),
+                                Text(k.modGuru ? 'Peringkat: DIBUKA' : 'Peringkat: ikut murid',
+                                    style: Fon.rumi(13, w: FontWeight.w700, c: k.modGuru ? W.hijau : W.kelabu, h: 1.1)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      Timbul(
+                        key: const ValueKey('butang_log_masuk'),
+                        width: 210,
+                        height: 66,
+                        radius: 20,
+                        bayang: 6,
+                        warna: Colors.white,
+                        onTap: () {
+                          Bunyi.segerak();
+                          pergi(context, const SkrinProfil());
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.person_rounded, size: 28, color: W.dakwat),
+                            const SizedBox(width: 8),
+                            Text(k.logMasuk ? 'Profil' : 'Log Masuk', style: Fon.rumi(24, w: FontWeight.w800)),
+                          ],
+                        ),
                       ),
-                    ),
                     const SizedBox(width: 22),
                     Timbul(
                       key: const ValueKey('butang_mula_main'),
@@ -152,10 +208,96 @@ class SkrinHome extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (cikgu) ...[
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    key: const ValueKey('butang_log_keluar_cikgu'),
+                    onPressed: () => _sahLogKeluar(context, k),
+                    icon: const Icon(Icons.logout_rounded, color: Colors.white),
+                    label: Text('Log keluar akaun cikgu', style: Fon.rumi(16, c: Colors.white)),
+                    style: TextButton.styleFrom(backgroundColor: hijauCikgu.withValues(alpha: 0.85)),
+                  ),
+                ],
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _sahLogKeluar(BuildContext context, Kemajuan k) async {
+    final ya = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('Log keluar akaun cikgu?', style: Fon.rumi(20, w: FontWeight.w800)),
+        content: Text('Akaun ${k.emelCikgu} dan PIN akan dibuang daripada peranti ini.', style: Fon.rumi(16)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Batal', style: Fon.rumi(16))),
+          TextButton(
+            key: const ValueKey('sah_log_keluar_cikgu'),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text('Log keluar', style: Fon.rumi(16, c: W.merah)),
+          ),
+        ],
+      ),
+    );
+    if (ya == true) k.logKeluarCikgu();
+  }
+}
+
+/// Warna utama Mod Cikgu.
+const hijauCikgu = Color(0xFF0F4C3A);
+
+/// Suis "Murid | Cikgu" di laman utama. Murid → Cikgu memerlukan PIN atau
+/// log masuk Google; Cikgu → Murid terus bertukar.
+class _TukarMod extends StatelessWidget {
+  const _TukarMod({required this.cikgu});
+
+  final bool cikgu;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget pilihan(String teks, IconData ikon, bool aktif, Color warna, VoidCallback onTap, Key key) => Semantics(
+          button: true,
+          selected: aktif,
+          label: 'Mod $teks',
+          child: InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(999),
+            onTap: aktif ? null : onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration:
+                  BoxDecoration(color: aktif ? warna : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(ikon, size: 22, color: aktif ? Colors.white : W.kelabu),
+                  const SizedBox(width: 5),
+                  Text(teks, style: Fon.rumi(17, w: FontWeight.w800, c: aktif ? Colors.white : W.kelabu)),
+                ],
+              ),
+            ),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: kotak(warna: Colors.white, radius: 999, sempadan: 3, bayang: 4),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            pilihan('Murid', Icons.backpack_rounded, !cikgu, W.oren, () => KemajuanScope.baca(context).tukarKeMurid(),
+                const ValueKey('mod_murid')),
+            pilihan('Cikgu', Icons.school_rounded, cikgu, hijauCikgu, () {
+              Bunyi.segerak();
+              pergi(context, const SkrinMasukCikgu());
+            }, const ValueKey('mod_cikgu')),
+          ],
+        ),
       ),
     );
   }

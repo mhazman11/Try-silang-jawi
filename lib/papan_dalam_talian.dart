@@ -43,6 +43,11 @@ class PapanDalamTalian {
     }
   }
 
+  /// Kemas kini uid selepas pengguna Firebase bertukar (cth. log masuk Google cikgu).
+  static void segarkanUid() {
+    if (Firebase.apps.isNotEmpty) _uid = FirebaseAuth.instance.currentUser?.uid ?? _uid;
+  }
+
   static String _idDokumen(String uid, RekodMarkah r) {
     // Cincangan FNV-1a (32 bit) bagi nama + kelas: id selamat & tetap.
     var h = 0x811c9dc5;
