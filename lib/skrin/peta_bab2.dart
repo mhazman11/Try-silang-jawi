@@ -24,28 +24,18 @@ const warnaKawasanBab2 = [Color(0xFF6D28D9), Color(0xFFC2410C), Color(0xFF15803D
 /// Kedudukan peringkat 1–14 (koordinat pentas 960 x 540).
 const kedudukanNodBab2 = <Offset>[
   // Gua Kelawar: P1–4 (diftong).
-  Offset(175, 425), Offset(265, 435), Offset(350, 420), Offset(365, 345),
+  Offset(160, 405), Offset(250, 428), Offset(340, 410), Offset(388, 352),
   // Gunung Berapi: P5–9 (vokal berganding).
-  Offset(310, 265), Offset(280, 190), Offset(360, 135), Offset(480, 145), Offset(650, 175),
+  Offset(318, 285), Offset(296, 205), Offset(350, 104), Offset(470, 100), Offset(585, 160),
   // Hutan Rimba: P10–14 (kata ganda).
-  Offset(585, 380), Offset(615, 425), Offset(700, 445), Offset(790, 455), Offset(870, 300),
+  Offset(632, 290), Offset(596, 392), Offset(700, 447), Offset(855, 440), Offset(915, 330),
 ];
 
-/// Peringkat 15 (Raja Kelawar) di kubu sarang.
-const kedudukanBosBab2 = Offset(845, 95);
+/// Peringkat 15 (Raja Kelawar) di pintu kubu.
+const kedudukanBosBab2 = Offset(845, 88);
 
 /// Halangan Kelawar Penjaga selepas peringkat 4 dan 9.
-const kedudukanHalanganBab2 = <Offset>[Offset(400, 300), Offset(628, 282)];
-
-/// Denai tambahan yang tiada dalam gambar peta: P9 turun ke hutan (P10),
-/// dan P14 naik ke kubu Raja Kelawar.
-const denaiBab2 = <List<Offset>>[
-  [Offset(650, 175), Offset(668, 215), Offset(640, 262), Offset(618, 312), Offset(598, 350), Offset(585, 380)],
-  [Offset(870, 300), Offset(858, 262), Offset(826, 232), Offset(800, 200), Offset(792, 168)],
-];
-
-/// Sekatan batu runtuh di jambatan antara P9 dan kubu bos.
-const kedudukanSekatanBab2 = Offset(712, 192);
+const kedudukanHalanganBab2 = <Offset>[Offset(362, 318), Offset(610, 225)];
 
 const _kawasanNod = Rect.fromLTRB(80, 40, 945, 505);
 const _dNod = 38.0, _dBos = 58.0;
@@ -125,20 +115,6 @@ class _SkrinPetaBab2State extends State<SkrinPetaBab2> with SingleTickerProvider
               height: tinggiPentas * sy,
               child: Image.asset(gambarPetaBab2, fit: BoxFit.fill),
             ),
-            Positioned(
-              left: -x0 * sx,
-              top: -y0 * sy,
-              width: lebarPentas * sx,
-              height: tinggiPentas * sy,
-              child: IgnorePointer(child: CustomPaint(painter: _Denai(sx, sy))),
-            ),
-            letak(
-              kedudukanSekatanBab2,
-              Semantics(
-                label: 'Laluan disekat batu runtuh',
-                child: CustomPaint(size: Size(54, 40), painter: _Sekatan()),
-              ),
-            ),
             for (final (i, o) in kedudukanHalanganBab2.indexed)
               letak(
                 o,
@@ -154,9 +130,9 @@ class _SkrinPetaBab2State extends State<SkrinPetaBab2> with SingleTickerProvider
               ),
             // Label pulau.
             for (final (nama, o, wr) in const [
-              ('Gua Kelawar', Offset(160, 235), 0),
-              ('Gunung Berapi', Offset(470, 95), 1),
-              ('Hutan Rimba', Offset(505, 470), 2),
+              ('Gua Kelawar', Offset(160, 248), 0),
+              ('Gunung Berapi', Offset(470, 150), 1),
+              ('Hutan Rimba', Offset(735, 488), 2),
             ])
               letak(
                 o,
@@ -378,69 +354,4 @@ class _SkrinPetaBab2State extends State<SkrinPetaBab2> with SingleTickerProvider
       ),
     );
   }
-}
-
-/// Denai putus-putus yang menyambung peringkat di atas peta.
-class _Denai extends CustomPainter {
-  const _Denai(this.sx, this.sy);
-  final double sx, sy;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(sx, sy);
-    for (final titik in denaiBab2) {
-      final path = Path()..moveTo(titik.first.dx, titik.first.dy);
-      for (var i = 1; i < titik.length - 1; i++) {
-        final m = Offset.lerp(titik[i], titik[i + 1], 0.5)!;
-        path.quadraticBezierTo(titik[i].dx, titik[i].dy, m.dx, m.dy);
-      }
-      path.lineTo(titik.last.dx, titik.last.dy);
-      for (final m in path.computeMetrics()) {
-        for (var d = 0.0; d < m.length; d += 13) {
-          final p = m.getTangentForOffset(d)!.position;
-          canvas.drawCircle(p, 4.2, Paint()..color = const Color(0xFF5B3A1A));
-          canvas.drawCircle(p, 2.8, Paint()..color = const Color(0xFFF5DEB3));
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Denai o) => o.sx != sx || o.sy != sy;
-}
-
-/// Timbunan batu runtuh dengan papan "X" yang menyekat laluan.
-class _Sekatan extends CustomPainter {
-  const _Sekatan();
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    final garis = Paint()
-      ..color = W.dakwat
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
-    for (final (c, r, w) in [
-      (Offset(14, 30), 11.0, const Color(0xFF57534E)),
-      (Offset(40, 30), 12.0, const Color(0xFF44403C)),
-      (Offset(27, 22), 13.0, const Color(0xFF78716C)),
-    ]) {
-      canvas.drawCircle(c, r, Paint()..color = w);
-      canvas.drawCircle(c, r, garis);
-    }
-    final kayu = Paint()
-      ..color = const Color(0xFFB45309)
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(6, 4), const Offset(48, 30), kayu);
-    canvas.drawLine(const Offset(48, 4), const Offset(6, 30), kayu);
-    final merah = Paint()
-      ..color = const Color(0xFFDC2626)
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(6, 4), const Offset(48, 30), merah);
-    canvas.drawLine(const Offset(48, 4), const Offset(6, 30), merah);
-  }
-
-  @override
-  bool shouldRepaint(_Sekatan o) => false;
 }
