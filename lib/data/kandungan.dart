@@ -55,7 +55,7 @@ class Peringkat {
 
   /// Had grid: perkataan serapan Bab 3 (cth. ايميݢريسين, 10 huruf) dan kata
   /// ganda separa Bab 2 (cth. برجالن-جالن, 11 huruf) lebih panjang.
-  int get maxLajur => switch (bab) { 2 => 12, 3 => 11, _ => 9 };
+  int get maxLajur => switch (bab) { 2 => 13, 3 => 11, _ => 9 };
   int get maxBaris => switch (bab) { 2 => 11, 3 => 10, _ => 8 };
 }
 
