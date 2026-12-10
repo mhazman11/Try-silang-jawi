@@ -178,12 +178,9 @@ const senaraiHalangan = <SoalanHalangan>[
 
 /// Kuiz Petir (Tahap 3): jawab untuk membuka semula huruf yang disambar petir.
 class SoalanPetir {
-  const SoalanPetir(this.soalan, this.rumi, this.pilihan, this.betul, this.tip);
+  const SoalanPetir(this.rumi, this.pilihan, this.betul, this.tip);
 
-  /// Soalan dalam Jawi, cth. 'سيوا + ن = ؟'.
-  final String soalan;
-
-  /// Bacaan Rumi, cth. 'sewa + an = sewaan'.
+  /// Soalan dalam Rumi, cth. 'sewa + an = sewaan'; murid memilih ejaan Jawinya.
   final String rumi;
   final List<String> pilihan;
   final int betul;
@@ -193,14 +190,14 @@ class SoalanPetir {
 }
 
 const senaraiSoalanPetir = <SoalanPetir>[
-  SoalanPetir('سيوا + ن = ؟', 'sewa + an = sewaan', ['سيوان', 'سيواٴن', 'سيواان'], 1, 'Kata dasar berakhir ا: akhiran ditulis ٴن'),
-  SoalanPetir('بوک + ن = ؟', 'buka + an = bukaan', ['بوکاٴن', 'بوکان', 'بوکاان'], 0, 'Kata dasar berakhir ا: akhiran ditulis ٴن'),
-  SoalanPetir('بنتو + ن = ؟', 'bantu + an = bantuan', ['بنتواٴن', 'بنتون', 'بنتوان'], 2, 'Kata dasar berakhir و: akhiran ditulis ان'),
-  SoalanPetir('ڤاکاي + ن = ؟', 'pakai + an = pakaian', ['ڤاکاين', 'ڤاکاٴين', 'ڤاکاييان'], 0, 'Huruf akhir lain: tambah ن sahaja'),
-  SoalanPetir('سوک + ي = ؟', 'suka + i = sukai', ['سوکاي', 'سوکاٴي', 'سوکي'], 1, 'Kata dasar berakhir ا: akhiran -i ditulis ٴي'),
-  SoalanPetir('ورنا + ي = ؟', 'warna + i = warnai', ['ورني', 'ورناي', 'ورناٴي'], 2, 'Kata dasar berakhir ا: akhiran -i ditulis ٴي'),
-  SoalanPetir('ک + هوجن + ن = ؟', 'ke + hujan + an = kehujanan', ['کهوجنن', 'ک هوجنن', 'کهوجنان'], 0, 'Apitan ditulis bersambung: ک + kata dasar + ن'),
-  SoalanPetir('ڤر + مول + ن = ؟', 'per + mula + an = permulaan', ['ڤرمولان', 'ڤرمولاٴن', 'ڤر مولاٴن'], 1, 'Kata dasar berakhir ا: akhiran ditulis ٴن'),
+  SoalanPetir('sewa + an = sewaan', ['سيوان', 'سيواٴن', 'سيواان'], 1, 'Kata dasar berakhir ا: akhiran ditulis ٴن'),
+  SoalanPetir('buka + an = bukaan', ['بوکاٴن', 'بوکان', 'بوکاان'], 0, 'Kata dasar berakhir ا: akhiran ditulis ٴن'),
+  SoalanPetir('bantu + an = bantuan', ['بنتواٴن', 'بنتون', 'بنتوان'], 2, 'Kata dasar berakhir و: akhiran ditulis ان'),
+  SoalanPetir('pakai + an = pakaian', ['ڤاکاين', 'ڤاکاٴين', 'ڤاکاييان'], 0, 'Huruf akhir lain: tambah ن sahaja'),
+  SoalanPetir('suka + i = sukai', ['سوکاي', 'سوکاٴي', 'سوکي'], 1, 'Kata dasar berakhir ا: akhiran -i ditulis ٴي'),
+  SoalanPetir('warna + i = warnai', ['ورني', 'ورناي', 'ورناٴي'], 2, 'Kata dasar berakhir ا: akhiran -i ditulis ٴي'),
+  SoalanPetir('ke + hujan + an = kehujanan', ['کهوجنن', 'ک هوجنن', 'کهوجنان'], 0, 'Apitan ditulis bersambung: ک + kata dasar + ن'),
+  SoalanPetir('per + mula + an = permulaan', ['ڤرمولان', 'ڤرمولاٴن', 'ڤر مولاٴن'], 1, 'Kata dasar berakhir ا: akhiran ditulis ٴن'),
 ];
 
 /// Satu halaman nota ringkas (pop-up selepas murid memilih bab).
