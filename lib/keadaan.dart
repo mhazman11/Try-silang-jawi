@@ -201,6 +201,13 @@ class Kemajuan extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Log keluar murid: nama dan kemajuan dikosongkan (Papan Markah kekal).
+  void logKeluar() {
+    nama = '';
+    avatar = 0;
+    setSemula();
+  }
+
   /// Tamat peringkat [p] dalam [saat]: bintang hanya sekali, masa terbaik disimpan.
   void tamatPeringkat(int p, int saat, {int bab = 1}) {
     if (bab == 2) {

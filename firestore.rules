@@ -56,8 +56,8 @@ service cloud.firestore {
         && d.nama is string && d.nama.size() > 0 && d.nama.size() <= 30
         && d.kelas in ['3 Arif', '3 Bestari', '3 Cerdik', '3 Dinamik']
         && d.avatar is int && d.avatar >= 0 && d.avatar < 20
-        // 15 peringkat Bab 1 + 15 peringkat Bab 3 = 30 bintang paling banyak.
-        && d.bintang is int && d.bintang >= 0 && d.bintang <= 30
+        // 3 bab × 15 peringkat = 45 bintang paling banyak.
+        && d.bintang is int && d.bintang >= 0 && d.bintang <= 45
         && d.saat is int && d.saat >= 0
         // Setiap bintang paling banyak 100 + 180 = 280 mata.
         && d.mata is int && d.mata >= 0 && d.mata <= d.bintang * 280

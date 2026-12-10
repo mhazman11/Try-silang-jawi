@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../keadaan.dart';
 import '../tema.dart';
+import '../widgets/avatar_watak.dart';
 import '../widgets/ui.dart';
 import 'bab.dart';
 
-const avatarIkon = [Icons.face_rounded, Icons.face_3_rounded, Icons.face_6_rounded, Icons.face_4_rounded];
-const avatarWarna = [W.oren, W.ungu, W.hijau, W.maroon];
 
 /// Log Masuk: nama dan avatar murid.
 class SkrinProfil extends StatefulWidget {
@@ -89,21 +88,39 @@ class _SkrinProfilState extends State<SkrinProfil> {
                   Align(alignment: Alignment.centerLeft, child: Text('Pilih watak', style: Fon.rumi(16))),
                   const SizedBox(height: 6),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      for (var i = 0; i < avatarIkon.length; i++)
+                      for (var i = 0; i < Watak.senarai.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 28),
                         Timbul(
-                          width: 64,
-                          height: 64,
-                          radius: 32,
-                          bayang: _avatar == i ? 4 : 2,
-                          sempadan: _avatar == i ? 4 : 2,
-                          padding: EdgeInsets.zero,
+                          key: ValueKey('pilih_watak_$i'),
+                          width: 150,
+                          radius: 20,
+                          bayang: _avatar == i ? 5 : 2,
+                          sempadan: _avatar == i ? 4 : 2.5,
+                          padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
                           warna: _avatar == i ? W.kuningMuda : Colors.white,
-                          label: 'Watak ${i + 1}',
+                          label: 'Watak ${Watak.senarai[i].nama}',
                           onTap: () => setState(() => _avatar = i),
-                          child: Icon(avatarIkon[i], size: 40, color: avatarWarna[i]),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AvatarWatak(avatar: i, saiz: 84, sempadan: 3),
+                              const SizedBox(height: 4),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (_avatar == i) ...[
+                                    const Icon(Icons.check_circle_rounded, size: 20, color: W.hijau),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Text(Watak.senarai[i].nama, style: Fon.rumi(18, w: FontWeight.w800)),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 18),

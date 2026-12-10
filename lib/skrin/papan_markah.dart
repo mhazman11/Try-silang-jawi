@@ -4,7 +4,7 @@ import '../keadaan.dart';
 import '../tema.dart';
 import '../widgets/ui.dart';
 import '../papan_dalam_talian.dart';
-import 'profil.dart';
+import '../widgets/avatar_watak.dart';
 
 /// Papan Markah: semua murid yang bermain, disusun ikut mata.
 /// Mata = 100 setiap bintang + bonus masa setiap peringkat.
@@ -197,10 +197,10 @@ class _SkrinPapanMarkahState extends State<SkrinPapanMarkah> {
       children: [
         SizedBox(width: 44, child: Center(child: no)),
         if (avatar != null) ...[
-          Icon(avatarIkon[avatar % avatarIkon.length], color: avatarWarna[avatar % avatarWarna.length], size: 24),
+          AvatarWatak(avatar: avatar, saiz: 26, sempadan: 1.5),
           const SizedBox(width: 6),
         ] else
-          const SizedBox(width: 30),
+          const SizedBox(width: 35),
         Expanded(flex: 4, child: Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: gaya)),
         Expanded(flex: 2, child: Text(bintang, textAlign: TextAlign.center, style: gaya)),
         Expanded(flex: 2, child: Text(masa, textAlign: TextAlign.center, style: gaya)),

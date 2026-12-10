@@ -16,6 +16,7 @@ import 'package:silangjawi/skrin/destinasi.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
 import 'package:silangjawi/widgets/kunci.dart';
+import 'package:silangjawi/widgets/watak_perempuan.dart';
 import 'package:silangjawi/widgets/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,6 +59,40 @@ void main() {
     Fon.google = false;
     Bunyi.dayakan = false;
     PapanDalamTalian.dayakan = false;
+    WatakPerempuan.animasi = false;
+  });
+
+  testWidgets('Log Masuk: pilih watak perempuan → profil menunjukkan kemajuan → log keluar', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan();
+    await t.pumpWidget(SilangJawiApp(kemajuan: k));
+    expect(find.byType(WatakPerempuan), findsOneWidget);
+    // Belum log masuk: butang profil membuka skrin Log Masuk.
+    await t.tap(find.byKey(const ValueKey('butang_profil')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('medan_nama')), 'Aisyah');
+    await t.tap(find.byKey(const ValueKey('pilih_watak_1')));
+    await t.tap(find.byKey(const ValueKey('butang_simpan_profil')));
+    await t.pumpAndSettle();
+    expect(k.avatar, 1);
+    k.tamatPeringkat(1, 30);
+    k.tamatPeringkat(2, 30, bab: 2);
+    Navigator.of(t.element(find.text('Pilih Bab'))).popUntil((r) => r.isFirst);
+    await t.pumpAndSettle();
+
+    await t.tap(find.byKey(const ValueKey('butang_profil')));
+    await t.pumpAndSettle();
+    expect(find.text('Aisyah'), findsOneWidget);
+    expect(find.text('1/15'), findsOneWidget);
+    expect(find.text('2/15'), findsOneWidget);
+
+    await t.tap(find.byKey(const ValueKey('butang_log_keluar')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('sah_log_keluar')));
+    await t.pumpAndSettle();
+    expect(k.logMasuk, isFalse);
+    expect(k.bintang, 0);
+    expect(find.text('Log Masuk'), findsOneWidget);
   });
 
   testWidgets('Mula Main → Pilih Bab (3 bab) → Nota → Peta 15 peringkat', (t) async {

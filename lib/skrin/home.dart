@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import '../bunyi.dart';
 import '../keadaan.dart';
 import '../tema.dart';
+import '../widgets/avatar_watak.dart';
 import '../widgets/ui.dart';
 import '../widgets/watak_pengembara.dart';
+import '../widgets/watak_perempuan.dart';
 import 'bab.dart';
 import 'papan_markah.dart';
 import 'masuk_cikgu.dart';
 import 'profil.dart';
+import 'profil_saya.dart';
 import 'tetapan.dart';
 
 /// Laman utama: tajuk, watak pengembara, "Log Masuk" dan "Mula Main".
@@ -33,7 +36,9 @@ class SkrinHome extends StatelessWidget {
           : null,
       child: Stack(
         children: [
+          // Budak lelaki di kiri (pandang kanan), budak perempuan di kanan (pandang kiri).
           const Positioned(left: 6, bottom: 8, child: WatakPengembara(lebar: 200)),
+          const Positioned(right: 6, bottom: 8, child: WatakPerempuan(lebar: 200)),
           Positioned(top: 16, left: 16, child: _TukarMod(cikgu: cikgu)),
           Positioned(
             top: 16,
@@ -41,17 +46,6 @@ class SkrinHome extends StatelessWidget {
             child: Row(
               children: [
                 if (k.logMasuk && !cikgu) ...[
-                  Pil(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(avatarIkon[k.avatar], size: 20, color: avatarWarna[k.avatar]),
-                        const SizedBox(width: 6),
-                        Text(k.nama, style: Fon.rumi(15)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                   PilBintang(bintang: k.bintang),
                   const SizedBox(width: 8),
                 ],
@@ -67,6 +61,21 @@ class SkrinHome extends StatelessWidget {
                   child: const Icon(Icons.emoji_events_rounded, size: 28, color: W.dakwat),
                 ),
                 const SizedBox(width: 8),
+                // Profil murid (kemajuan & log keluar); belum log masuk → skrin Log Masuk.
+                Timbul(
+                  key: const ValueKey('butang_profil'),
+                  width: 48,
+                  height: 48,
+                  radius: 24, // bulat, tanpa kotak
+                  padding: EdgeInsets.zero,
+                  warna: W.kuningPucat,
+                  label: 'Profil',
+                  onTap: () => pergi(context, k.logMasuk ? const SkrinProfilSaya() : const SkrinProfil()),
+                  child: k.logMasuk
+                      ? AvatarWatak(avatar: k.avatar, saiz: 42, sempadan: 0)
+                      : const Icon(Icons.person_rounded, size: 30, color: W.dakwat),
+                ),
+                const SizedBox(width: 8),
                 Timbul(
                   width: 48,
                   height: 48,
@@ -80,6 +89,7 @@ class SkrinHome extends StatelessWidget {
             ),
           ),
           Positioned.fill(
+            right: 200,
             left: 200,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
