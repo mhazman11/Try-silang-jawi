@@ -70,11 +70,35 @@ class SkrinHome extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('سيلڠ جاوي', textDirection: TextDirection.rtl, style: Fon.jawi(36, c: W.oren, h: 1.2, skala: false)),
-                Semantics(
-                  label: 'SilangJawi',
-                  image: true,
-                  child: Image.asset('assets/images/logo_silangjawi.png', height: 170, fit: BoxFit.contain),
+                // Logo dengan tulisan Jawi di tengah, tepat di atas perkataan Rumi "SilangJawi".
+                SizedBox(
+                  width: 504,
+                  height: 190,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Semantics(
+                          label: 'SilangJawi',
+                          image: true,
+                          child: Image.asset('assets/images/logo_silangjawi.png', height: 170, fit: BoxFit.contain),
+                        ),
+                      ),
+                      // Teks Rumi dalam logo merentang ~33%–99% lebar imej; pusatnya ~66%.
+                      Positioned(
+                        left: 504 * 0.33,
+                        right: 504 * 0.01,
+                        top: 24,
+                        child: Text('سيلڠ جاوي',
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
+                            style: Fon.jawi(36, c: W.oren, h: 1.2, skala: false)),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Pil(
