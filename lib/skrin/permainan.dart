@@ -897,16 +897,15 @@ class _SkrinPermainanState extends State<SkrinPermainan> with TickerProviderStat
           ),
           Text('Jawab betul untuk membuka semula huruf ini.', style: Fon.rumi(15, w: FontWeight.w600, c: W.kelabu)),
           const SizedBox(height: 8),
-          Text(q.rumi, style: Fon.rumi(17)),
           Container(
             width: double.infinity,
             margin: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(color: const Color(0xFFEFEAFF), borderRadius: BorderRadius.circular(12)),
-            child: Text(q.soalan,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: Fon.jawi(32, h: 1.6, skala: false)),
+            child: Text(q.rumi, textAlign: TextAlign.center, style: Fon.rumi(28, w: FontWeight.w800)),
           ),
+          Text('Pilih ejaan Jawi yang betul:', style: Fon.rumi(15, w: FontWeight.w700, c: W.kelabu)),
+          const SizedBox(height: 6),
           AnimatedBuilder(
             animation: _gegarKuiz,
             builder: (context, anak) => Transform.translate(
