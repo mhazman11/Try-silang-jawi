@@ -14,7 +14,7 @@ import '../widgets/grid_silang.dart';
 import '../widgets/haiwan_bab2.dart';
 import '../widgets/ui.dart';
 import '../widgets/kunci.dart';
-import '../widgets/watak_pengembara.dart';
+import '../widgets/watak_pemain.dart';
 
 /// Bab 2 peringkat 15: pertarungan dengan Raja Kelawar di sarang lahar.
 /// Ejaan betul → suar cahaya menyilaukan Raja Kelawar; salah → kawanan
@@ -314,8 +314,8 @@ class _SkrinLawanKelawarState extends State<SkrinLawanKelawar> with TickerProvid
                               Positioned(
                                 bottom: 34,
                                 child: _menang
-                                    ? Image.asset('assets/images/budak_sorak.png', height: 120)
-                                    : const WatakPengembara(lebar: 88),
+                                    ? const SorakPemain(tinggi: 120)
+                                    : const WatakPemain(lebar: 88),
                               ),
                               Positioned(
                                 bottom: 70,
@@ -550,7 +550,7 @@ class _SkrinLawanKelawarState extends State<SkrinLawanKelawar> with TickerProvid
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/images/budak_sorak.png', height: 72),
+          const SorakPemain(tinggi: 72),
           Text('Raja Kelawar Tewas!', style: Fon.rumi(32, w: FontWeight.w800, c: const Color(0xFF7F1D1D))),
           Text('Gua kembali aman. Kamu menguasai diftong, vokal berganding dan kata ganda.',
               textAlign: TextAlign.center, style: Fon.rumi(16, w: FontWeight.w600)),

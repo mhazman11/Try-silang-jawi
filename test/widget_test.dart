@@ -16,6 +16,7 @@ import 'package:silangjawi/skrin/destinasi.dart';
 import 'package:silangjawi/skrin/permainan.dart';
 import 'package:silangjawi/tema.dart';
 import 'package:silangjawi/widgets/kunci.dart';
+import 'package:silangjawi/widgets/watak_pengembara.dart';
 import 'package:silangjawi/widgets/watak_perempuan.dart';
 import 'package:silangjawi/widgets/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -270,6 +271,18 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Alamak, belum tepat!'), findsOneWidget);
     expect(find.bySemanticsLabel('Nyawa 2 daripada 3'), findsWidgets);
+  });
+
+  testWidgets('Lawan bos: watak pemain ikut pilihan (perempuan / lelaki)', (t) async {
+    _saizSkrin(t);
+    final k = Kemajuan()..simpanProfil('Aisyah', 1);
+    await t.pumpWidget(_bungkus(const SkrinLawanBos(), k));
+    expect(find.byType(WatakPerempuan), findsOneWidget);
+    expect(find.byType(WatakPengembara), findsNothing);
+    k.simpanProfil('Badrul', 0);
+    await t.pump();
+    expect(find.byType(WatakPengembara), findsOneWidget);
+    expect(find.byType(WatakPerempuan), findsNothing);
   });
 
   testWidgets('Lawan bos: semua ejaan betul menewaskan Kapten Lanun', (t) async {

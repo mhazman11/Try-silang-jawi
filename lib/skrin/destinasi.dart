@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../keadaan.dart';
 import '../tema.dart';
+import '../widgets/watak_pemain.dart';
 import '../widgets/kunci.dart';
 import '../widgets/ui.dart';
 import 'home.dart';
@@ -41,7 +42,7 @@ class _SkrinDestinasiState extends State<SkrinDestinasi> with SingleTickerProvid
           Positioned.fill(
             child: AnimatedBuilder(animation: _a, builder: (context, _) => CustomPaint(painter: _Konfeti(_a.value))),
           ),
-          Positioned(left: 40, bottom: 20, child: Image.asset('assets/images/budak_sorak.png', height: 300)),
+          Positioned(left: 40, bottom: 20, child: const SorakPemain(tinggi: 300)),
           Center(
             child: Padding(
               padding: const EdgeInsets.only(left: 180),

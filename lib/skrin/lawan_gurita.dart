@@ -14,7 +14,7 @@ import '../widgets/grid_silang.dart';
 import '../widgets/gurita.dart';
 import '../widgets/kunci.dart';
 import '../widgets/ui.dart';
-import '../widgets/watak_pengembara.dart';
+import '../widgets/watak_pemain.dart';
 
 /// Bab 3 peringkat 15: pertarungan dengan Raksasa Gurita di pelabuhan ribut.
 /// Ejaan betul → pengembara melontar bola api ke gurita; salah → gurita menyembur dakwat
@@ -310,8 +310,8 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
                               Positioned(
                                 bottom: 34,
                                 child: _menang
-                                    ? Image.asset('assets/images/budak_sorak.png', height: 120)
-                                    : const WatakPengembara(lebar: 88),
+                                    ? const SorakPemain(tinggi: 120)
+                                    : const WatakPemain(lebar: 88),
                               ),
                               const Positioned(bottom: 0, child: CustomPaint(size: Size(180, 52), painter: _Bot())),
                             ],
@@ -541,7 +541,7 @@ class _SkrinLawanGuritaState extends State<SkrinLawanGurita> with TickerProvider
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/images/budak_sorak.png', height: 72),
+          const SorakPemain(tinggi: 72),
           Text('Raksasa Gurita Tewas!', style: Fon.rumi(32, w: FontWeight.w800, c: const Color(0xFF5B21B6))),
           Text('Laut kembali tenang. Kamu menguasai kata serapan Inggeris dan Arab.',
               textAlign: TextAlign.center, style: Fon.rumi(16, w: FontWeight.w600)),

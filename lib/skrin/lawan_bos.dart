@@ -12,7 +12,7 @@ import '../widgets/cuaca.dart';
 import '../widgets/grid_silang.dart';
 import '../widgets/ui.dart';
 import '../widgets/kunci.dart';
-import '../widgets/watak_pengembara.dart';
+import '../widgets/watak_pemain.dart';
 
 /// Peringkat 15: pertarungan dengan Kapten Lanun.
 /// Setiap ejaan betul → serangan kilat; salah → lanun menyerang balas.
@@ -276,8 +276,8 @@ class _SkrinLawanBosState extends State<SkrinLawanBos> with TickerProviderStateM
                 child: _tint(
                   merahBudak,
                   _menang
-                      ? Image.asset('assets/images/budak_sorak.png', height: 150)
-                      : const WatakPengembara(lebar: 100),
+                      ? const SorakPemain(tinggi: 150)
+                      : const WatakPemain(lebar: 100),
                 ),
               ),
               // Watak lanun.
