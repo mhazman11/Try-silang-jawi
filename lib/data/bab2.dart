@@ -95,7 +95,7 @@ const senaraiPeringkatBab2 = <Peringkat>[
     Perkataan('برجالن-جالن', 'berjalan-jalan', 'berjalan - jalan', 'Kami ___ di hutan lipur pada hari Ahad.'),
     Perkataan('برکالي-کالي', 'berkali-kali', 'berkali - kali', 'Adik membaca buku cerita itu ___.'),
     Perkataan('ڤرلاهن-لاهن', 'perlahan-lahan', 'perlahan - lahan', 'Harimau itu melangkah ___ supaya rusa tidak sedar.'),
-    Perkataan('برسوک-سوک', 'bersuka-suka', 'bersuka - suka', 'Kanak-kanak ___ di taman rekreasi.'),
+    Perkataan('برسوکا-سوک', 'bersuka-suka', 'bersuka - suka', 'Kanak-kanak ___ di taman rekreasi.'),
   ], bab: 2),
   // BOS · Sarang Raja Kelawar
   Peringkat(15, 4, 'Bos: diftong, vokal berganding & kata ganda', [
